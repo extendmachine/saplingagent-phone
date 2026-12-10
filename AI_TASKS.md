@@ -258,6 +258,13 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 
 2026-10-11, Codex/root, detached .worktrees/branch-restart based on user-saved main07928eb. Runtime manager/gateway, Agent drain, frontend restart/draft/reconnect, workspace/builder drain, launcher/config/human docs implemented and self-checked with isolated tests and browser fixtures. No real inference/data/auth migration. Pending exact-version human test, main synchronization/push and first-adoption local launcher restart. Final test count and frozen SHA are recorded after freeze in .worktrees/coordination/{TODO,AI_TASKS}.md; main merge none. Other branch tips and independent canvas work preserved.
 
+### TASK-20261209-004 — Move the phone version to its own repository
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-09: manage the phone version in https://github.com/extendmachine/saplingagent-phone.git.
+- Done: pushed `main` (`6a1863a`), `release` (`56a4163`) and all 17 local tags (all within main/release history) to the new private repository; local `origin` now points to it, the previous repository stays as remote `saplingagent`; main/release track origin. `feat/kernel-android-termux` is local only (superseded by main).
+- Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); the new repository has no GitHub Release yet and its default branch is `main`.
+- Status: completed for the push and remote switch.
+
 ### TASK-20261209-003 — Publish v1.0.4 GitHub Release with APK; APK required in every release
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-09: upload the APK to GitHub Releases; from now on every release carries the source packages plus the APK.

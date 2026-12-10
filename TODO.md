@@ -1,5 +1,10 @@
 # Current progress of SeedAgent
 
+## Phone version repository — TASK-20261209-004
+
+- 2026-12-09: the phone version is managed in https://github.com/extendmachine/saplingagent-phone.git (private). main, release and all tags pushed and verified equal to local; local `origin` = new repository, `saplingagent` = previous repository.
+- Open decisions: recreate the v1.0.4 GitHub Release (source ZIPs + APK) in the new repository; whether installer/download URLs in 18 files should move from extendmachine/Saplingagent (note: the new repository is private, so anonymous downloads from it would fail); default branch (`main` now, project convention for public distribution is `release`).
+
 ## GitHub Release v1.0.4 with APK — TASK-20261209-003
 
 - Claude Code, 2026-12-09. Owner request: upload the APK to GitHub Releases; every future release ships source packages plus the APK.
