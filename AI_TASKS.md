@@ -262,7 +262,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-09: manage the phone version in https://github.com/extendmachine/saplingagent-phone.git.
 - Done: pushed `main` (`6a1863a`), `release` (`56a4163`) and all 17 local tags (all within main/release history) to the new private repository; local `origin` now points to it, the previous repository stays as remote `saplingagent`; main/release track origin. `feat/kernel-android-termux` is local only (superseded by main).
-- Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); the new repository has no GitHub Release yet and its default branch is `main`.
+- Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
 ### TASK-20261209-003 — Publish v1.0.4 GitHub Release with APK; APK required in every release

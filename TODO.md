@@ -3,7 +3,8 @@
 ## Phone version repository — TASK-20261209-004
 
 - 2026-12-09: the phone version is managed in https://github.com/extendmachine/saplingagent-phone.git (private). main, release and all tags pushed and verified equal to local; local `origin` = new repository, `saplingagent` = previous repository.
-- Open decisions: recreate the v1.0.4 GitHub Release (source ZIPs + APK) in the new repository; whether installer/download URLs in 18 files should move from extendmachine/Saplingagent (note: the new repository is private, so anonymous downloads from it would fail); default branch (`main` now, project convention for public distribution is `release`).
+- GitHub Release v1.0.4 recreated in the new repository on owner request (https://github.com/extendmachine/saplingagent-phone/releases/tag/v1.0.4, Latest): the same 10 assets from release `56a41635` (four source ZIPs, standalone APK, checksums); downloaded back, checksums and byte equality verified. The new repository is private, so only signed-in collaborators can download them.
+- Open decisions: whether installer/download URLs in 18 files should move from extendmachine/Saplingagent (note: the new repository is private, so anonymous downloads from it would fail); default branch (`main` now, project convention for public distribution is `release`).
 
 ## GitHub Release v1.0.4 with APK — TASK-20261209-003
 
