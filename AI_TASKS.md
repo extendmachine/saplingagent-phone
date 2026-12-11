@@ -258,6 +258,13 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 
 2026-10-11, Codex/root, detached .worktrees/branch-restart based on user-saved main07928eb. Runtime manager/gateway, Agent drain, frontend restart/draft/reconnect, workspace/builder drain, launcher/config/human docs implemented and self-checked with isolated tests and browser fixtures. No real inference/data/auth migration. Pending exact-version human test, main synchronization/push and first-adoption local launcher restart. Final test count and frozen SHA are recorded after freeze in .worktrees/coordination/{TODO,AI_TASKS}.md; main merge none. Other branch tips and independent canvas work preserved.
 
+### TASK-20261210-001 — Phone-version README with store link
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-10: rewrite README.md for the current phone version and add the store link https://clawtask.xin/.
+- Scope: README.md, README.zh-CN.md, TODO.md. Out of scope: release branch README (showcase) and docs pages unless asked.
+- Branch / checkout: `main`, root checkout, from `ab8ce80`.
+- Status: completed on main (pushed to saplingagent-phone); release branch README unchanged.
+
 ### TASK-20261209-004 — Move the phone version to its own repository
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-09: manage the phone version in https://github.com/extendmachine/saplingagent-phone.git.

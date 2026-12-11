@@ -1,5 +1,10 @@
 # Current progress of SeedAgent
 
+## Phone-version README — TASK-20261210-001
+
+- 2026-12-10, Claude Code, `main`. README.md and README.zh-CN.md rewritten for Saplingagent Phone: what it is, Seed Store link https://clawtask.xin/ (page title checked 2026-12-10: "种子商店 · 好应用，自己开发"), APK install steps from the saplingagent-phone latest release, phone-control safety, keeping it running, Termux/desktop alternatives, building the APK, layout, release assets, MIT license with the upstream URL kept. App and accessibility names match the APK strings; all relative links exist.
+- Not changed: the release branch README (showcase), docs pages and the 18 old-repository download URLs. The release page link works only for signed-in collaborators while the repository is private.
+
 ## Phone version repository — TASK-20261209-004
 
 - 2026-12-09: the phone version is managed in https://github.com/extendmachine/saplingagent-phone.git (private). main, release and all tags pushed and verified equal to local; local `origin` = new repository, `saplingagent` = previous repository.
