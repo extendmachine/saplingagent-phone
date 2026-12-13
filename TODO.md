@@ -1,5 +1,11 @@
 # Current progress of SeedAgent
 
+## Startup log on the Android start page — TASK-20261212-001 (continued)
+
+- 2026-12-12, Claude Code, `main` `42f2c6e`. Owner report: the MiniMax standalone build shows "start failed" on a customer phone that is not available here. The start page now shows a startup log (Refresh, Copy log) when starting fails or times out: app/device/storage/phase, the failure with its cause, extraction and start steps, and tails of the Android runtime, project launcher and runtime manager logs. Launcher revision 1 (versionCode 1000401) updates 1.0.4 installs in place.
+- Built `dist/Saplingagent-Android-Standalone-MiniMax.apk` from `42f2c6e` (MiniMax preset, changeable in Settings; sha256 `d45de133073e44a11c953eede1888c1b37f7dea4b8a0f1123bd8072a4cd9c629`).
+- Verified: launcher compile, Android policy tests, kernel 42/42, manifest `--check`; APK payload in an ARM64 container: Agent ready (Claude Agent, MiniMax-M3), chat completed. Not verified: the log panel on a real phone; the cause of the phone start failure (unknown until a log is collected). The owner's phone had the 1000400 MiniMax build freshly installed 2026-12-12 21:01 and then disconnected.
+
 ## Full standalone APK with MiniMax preset — TASK-20261212-001 (continued)
 
 - 2026-12-12, Claude Code, `main`. Owner clarified: the full standalone APK, with the AI part fixed to MiniMax (not the small chat app).

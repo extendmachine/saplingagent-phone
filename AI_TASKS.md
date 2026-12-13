@@ -279,7 +279,8 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Out of scope: the standalone/Termux APKs, the Agent runtime, GitHub Releases, release branch/tag. The key is never committed: the build reads it from `local-secrets/api-keys/minimax.json`.
 - Branch / checkout: `main`, root checkout, from `d56c04f`.
 - Continued 2026-12-12: owner wants the full standalone APK with MiniMax preset; scope extended to kernel/android-app (seed-ai.mjs, build-standalone.sh, README) and kernel/engines/providers/claude.mjs (root fix).
-- Status: implemented; both APKs built; full APK verified in an ARM64 container (see TODO.md). Phone install not verified.
+- Continued 2026-12-12: start-page startup log (kernel/android-app MainActivity, StandaloneRuntime, StandaloneService, StartupLog, strings, build.sh revision 1).
+- Status: implemented; MiniMax APK 1000401 built and verified in an ARM64 container (see TODO.md). Phone start failure cause not yet known; log panel not verified on a phone.
 
 ### TASK-20261209-003 — Publish v1.0.4 GitHub Release with APK; APK required in every release
 
