@@ -103,6 +103,28 @@ passwords; turn it off when you do not use it.
 - The MCP tools are project (application) code: an app extracted by an older APK
   needs a fresh install, or the AI can copy the new MCP files into its project.
 
+## Standalone APK with a preset AI (MiniMax)
+
+The same full standalone APK can ship with an AI connection already saved, so
+the Agent works on first launch without Configure AI:
+
+```bash
+SAPLING_ANDROID_AI_KEY_FILE=local-secrets/api-keys/minimax.json \
+  bash kernel/android-app/build-standalone.sh HEAD dist/Saplingagent-Android-Standalone-MiniMax.apk
+```
+
+`seed-ai.mjs` saves the preset through the normal AI configuration store:
+Claude Agent engine, Anthropic protocol, `https://api.minimaxi.com/anthropic/v1`,
+model `MiniMax-M3` (override with `SAPLING_AI_BASE_URL`, `SAPLING_AI_MODEL`,
+`SAPLING_AI_LABEL`, `SAPLING_AI_CONTEXT`, `SAPLING_AI_MAX_OUTPUT`). The files go
+into the packed project's `local-secrets/`; Settings can still change them.
+
+- **The key is inside the APK.** Keep it private, never attach it to GitHub
+  Releases, and rotate the key if the APK leaks.
+- The preset applies to a fresh install. An install updated over an older one
+  keeps its already unpacked project and its existing AI settings; uninstall
+  first (this deletes that app's data) to use the preset.
+
 ## Termux launcher build and signing
 
 Use a JDK 17 or later, Android SDK Platform 35, Build-Tools 36.0.0 and Node.

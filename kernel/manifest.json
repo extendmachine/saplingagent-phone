@@ -176,8 +176,8 @@
     },
     {
       "path": "kernel/android-app/build-standalone.sh",
-      "sha256": "b200fb0510f66a3ca6581e72d2c846fb4a3315e599e7705dde5ab773049f0f16",
-      "bytes": 5512,
+      "sha256": "df5182354fb228067ae38d4594bcf5f2044297dbdf34339a0953d869ec08efe1",
+      "bytes": 6289,
       "executable": false
     },
     {
@@ -188,8 +188,8 @@
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "95a28bd253a101c1cb4fed6e4dbfcbc5b987157b2cb39d1be4c76dee1563bc4d",
-      "bytes": 8619,
+      "sha256": "0da9c7876daf57ace1000d405a8dacfd251114e55b4ca59508c8b5d6e101e8e2",
+      "bytes": 9707,
       "executable": false
     },
     {
@@ -220,6 +220,12 @@
       "path": "kernel/android-app/res/xml/phone_control.xml",
       "sha256": "13f4ceb76856a1d9b6807e991e02bb744d547b9606a58fc56ad98cfa173259fb",
       "bytes": 530,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/seed-ai.mjs",
+      "sha256": "71264a2565dd899562f93f869c45b50129dca039a05c655eb72527f8f50bd446",
+      "bytes": 2188,
       "executable": false
     },
     {

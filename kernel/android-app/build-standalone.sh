@@ -40,6 +40,15 @@ unzip -q "$project_zip" -d "$stage/source"
 project="$stage/source/$(basename "$project_zip" .zip)"
 folder=Saplingagent
 
+# Optional preset AI (for example MiniMax): SAPLING_ANDROID_AI_KEY_FILE names a
+# local JSON key file. The preset is saved with the normal configuration store
+# and placed in the packed project's local-secrets, so the key is inside the APK.
+seed_mount=()
+if [[ -n "${SAPLING_ANDROID_AI_KEY_FILE:-}" ]]; then
+  (umask 077 && node "$native/seed-ai.mjs" "$SAPLING_ANDROID_AI_KEY_FILE" "$stage/seed")
+  seed_mount=(--mount "type=bind,src=$stage/seed/local-secrets,dst=/seed,readonly")
+fi
+
 # Use the ARM64 manifest rather than the mutable image tag. Android's Package
 # Manager extracts native binaries as APK-owned executables at installation.
 # The same container prepares the project at its in-app PRoot path
@@ -49,7 +58,8 @@ image=node:24.21.0-bookworm-slim@sha256:ba6b7d0ee561d9d49deb99e2b93c98632cc287b6
 docker run --rm --platform linux/arm64 --mount "type=bind,src=$libraries,dst=/apk-libs" \
   --mount "type=bind,src=$project,dst=/src,readonly" \
   --mount "type=bind,src=$native/standalone/start.sh,dst=/build/start.sh,readonly" \
-  --mount "type=bind,src=$assets,dst=/out" -e "FOLDER=$folder" "$image" \
+  --mount "type=bind,src=$assets,dst=/out" ${seed_mount[@]+"${seed_mount[@]}"} \
+  -e "FOLDER=$folder" "$image" \
   /bin/bash -euc '
     apt-get update -qq >&2
     apt-get install -y -qq --no-install-recommends ca-certificates curl git patchelf >&2
@@ -78,6 +88,12 @@ docker run --rm --platform linux/arm64 --mount "type=bind,src=$libraries,dst=/ap
       "$project/.runtime/go-path" "$project/.runtime/linux-node.flock" \
       "$project/.runtime/android-tools/staging" "$project/.runtime/android-tools/cache" \
       "$project/.runtime/android-tools/locks" /root/.npm /root/.cache
+    if [[ -d /seed ]]; then
+      cp -R /seed "$project/local-secrets"
+      chown -R 0:0 "$project/local-secrets"
+      find "$project/local-secrets" -type d -exec chmod 700 {} +
+      find "$project/local-secrets" -type f -exec chmod 600 {} +
+    fi
     tar --format=gnu --hard-dereference -C "$project" -czf /out/project.tar.gz .
     rm -rf -- /opt/saplingagent
     tar --format=gnu --hard-dereference --exclude=./dev --exclude=./proc --exclude=./sys \
