@@ -650,8 +650,8 @@
     },
     {
       "path": "kernel/engines/providers/claude.mjs",
-      "sha256": "2684e6daaed3abb1c2c9f049b815ebda339a2278431bba8dfd4e52ffb8511aa1",
-      "bytes": 13267,
+      "sha256": "41d4cc964c7e723b09f69c19e11c6b25c9a2cb70f5ef2b388ccede203fd51020",
+      "bytes": 13653,
       "executable": false
     },
     {

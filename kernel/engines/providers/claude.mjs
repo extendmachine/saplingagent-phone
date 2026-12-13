@@ -36,7 +36,11 @@ export function claudeEnvironment(root, profile, inherited = process.env) {
     if(typeof profile.sdkBaseUrl!=='string'||!profile.sdkBaseUrl)throw authFailure();
     auth={ANTHROPIC_API_KEY:profile.noAuth?'anonymous-local-endpoint':profile.apiKey,ANTHROPIC_BASE_URL:profile.sdkBaseUrl};
   }else throw authFailure();
-  return { ...env, ...auth,
+  // The standalone Android APK (the only runtime that sets SAPLING_CLIENT_SECRET)
+  // runs inside PRoot with -0, so the process is uid 0. Claude Code refuses
+  // bypassPermissions as root unless IS_SANDBOX=1; the app sandbox is the boundary.
+  const androidSandbox = Boolean(inherited.SAPLING_CLIENT_SECRET) && process.getuid?.() === 0 ? { IS_SANDBOX: '1' } : {};
+  return { ...env, ...auth, ...androidSandbox,
     XDG_CONFIG_HOME: path.join(root, 'local-secrets/claude/config'), XDG_DATA_HOME: path.join(root, 'local-secrets/claude/data'),
     XDG_CACHE_HOME: path.join(root, '.cache/claude'), XDG_STATE_HOME: path.join(root, 'local-secrets/claude/state'),
     TMPDIR: path.join(root, '.cache/claude/tmp'), TMP: path.join(root, '.cache/claude/tmp'), TEMP: path.join(root, '.cache/claude/tmp'),
