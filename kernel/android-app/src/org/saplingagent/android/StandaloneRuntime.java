@@ -20,9 +20,7 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.security.SecureRandom;
-import java.text.SimpleDateFormat;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
 
@@ -40,9 +38,8 @@ final class StandaloneRuntime {
     }
 
     ProcessBuilder prepare() throws IOException, InterruptedException {
-        File logDirectory = new File(files, "logs/android-runtime");
-        directory(logDirectory);
-        File log = new File(logDirectory, new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()) + ".log");
+        File log = StartupLog.runtimeLog(context);
+        StartupLog.append(context, "Preparing the local runtime");
         File rootfs = install("debian.tar.gz", "debian-v1", log);
         File project = install("project.tar.gz", folder, log);
         File work = new File(files, ".android-runtime");
@@ -72,6 +69,7 @@ final class StandaloneRuntime {
         env.put("PROOT_LOADER", new File(libraries, "libproot_loader.so").getPath());
         env.put("LD_LIBRARY_PATH", libraries.getPath());
         command.directory(files).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log));
+        StartupLog.append(context, "Starting the Linux runtime");
         return command;
     }
 
@@ -147,6 +145,7 @@ final class StandaloneRuntime {
     private File install(String asset, String name, File log) throws IOException, InterruptedException {
         File destination = new File(files, name);
         if (Files.isDirectory(destination.toPath(), LinkOption.NOFOLLOW_LINKS)) return destination;
+        StartupLog.append(context, "Extracting " + asset + " (first launch)");
         File stage = new File(files, ".extract-" + name);
         erase(stage.toPath());
         directory(stage);
@@ -156,7 +155,10 @@ final class StandaloneRuntime {
             try (InputStream source = context.getAssets().open(asset); OutputStream target = extractor.getOutputStream()) {
                 copy(source, target);
             }
-            if (extractor.waitFor() != 0 || !stage.renameTo(destination)) throw new IOException("Could not install " + asset);
+            int code = extractor.waitFor();
+            if (code != 0) throw new IOException("Could not extract " + asset + " (tar exit code " + code + ")");
+            if (!stage.renameTo(destination)) throw new IOException("Could not move the extracted " + asset + " into place");
+            StartupLog.append(context, "Extracted " + asset);
         } finally {
             if (extractor.isAlive()) extractor.destroy();
         }

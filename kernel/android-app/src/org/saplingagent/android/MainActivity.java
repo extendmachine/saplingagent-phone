@@ -30,6 +30,11 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.graphics.Typeface;
+import android.widget.Toast;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -68,6 +73,9 @@ public final class MainActivity extends Activity {
     private TextView status;
     private TextView reconnecting;
     private Button start;
+    private LinearLayout logPanel;
+    private TextView logText;
+    private String logReport = "";
     private ValueCallback<Uri[]> picker;
     private boolean visible;
     private boolean probing;
@@ -194,6 +202,7 @@ public final class MainActivity extends Activity {
         start.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(216, 241, 152)));
         start.setOnClickListener(view -> startProject(true));
         screen.addView(start, new LinearLayout.LayoutParams(-2, -2));
+        if (standalone) screen.addView(makeLogPanel(), new LinearLayout.LayoutParams(-1, 0, 1f));
         if (!standalone) {
             Button termux = new Button(this);
             termux.setText(R.string.open_termux);
@@ -201,6 +210,61 @@ public final class MainActivity extends Activity {
             screen.addView(termux, new LinearLayout.LayoutParams(-2, -2));
         }
         return screen;
+    }
+
+    /** Shown below the start button when starting fails, so the user can read and copy the log. */
+    private LinearLayout makeLogPanel() {
+        logPanel = new LinearLayout(this);
+        logPanel.setOrientation(LinearLayout.VERTICAL);
+        logPanel.setVisibility(View.GONE);
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label = new TextView(this);
+        label.setText(R.string.log_title);
+        label.setTextColor(Color.rgb(21, 62, 45));
+        label.setTextSize(15);
+        header.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+        Button refresh = new Button(this);
+        refresh.setText(R.string.log_refresh);
+        refresh.setOnClickListener(view -> showLog());
+        header.addView(refresh, new LinearLayout.LayoutParams(-2, -2));
+        Button copy = new Button(this);
+        copy.setText(R.string.log_copy);
+        copy.setOnClickListener(view -> {
+            ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+            clipboard.setPrimaryClip(ClipData.newPlainText("Saplingagent log", logReport));
+            Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show();
+        });
+        header.addView(copy, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams top = new LinearLayout.LayoutParams(-1, -2);
+        top.topMargin = dp(16);
+        logPanel.addView(header, top);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.rgb(28, 33, 27));
+        logText = new TextView(this);
+        logText.setTypeface(Typeface.MONOSPACE);
+        logText.setTextSize(11);
+        logText.setTextColor(Color.rgb(222, 228, 214));
+        logText.setTextIsSelectable(true);
+        logText.setPadding(dp(10), dp(8), dp(10), dp(8));
+        scroll.addView(logText);
+        logPanel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        return logPanel;
+    }
+
+    private void showLog() {
+        if (logPanel == null) return;
+        logPanel.setVisibility(View.VISIBLE);
+        logText.setText(R.string.log_loading);
+        network.execute(() -> {
+            String report = StartupLog.collect(this);
+            handler.post(() -> {
+                logReport = report;
+                logText.setText(report);
+                View scroll = (View) logText.getParent();
+                scroll.post(() -> ((ScrollView) scroll).fullScroll(View.FOCUS_DOWN));
+            });
+        });
     }
 
     @Override protected void onResume() {
@@ -324,6 +388,14 @@ public final class MainActivity extends Activity {
         connectionScreen.setVisibility(View.VISIBLE);
         status.setText(message);
         start.setEnabled(canStart);
+        if (logPanel != null) {
+            boolean failed = message == R.string.local_failed || message == R.string.unavailable || message == R.string.start_failed;
+            if (failed) {
+                if (logPanel.getVisibility() != View.VISIBLE) showLog();
+            } else {
+                logPanel.setVisibility(View.GONE);
+            }
+        }
     }
 
     private RuntimeAddress findOwnedRuntime(String folder) {

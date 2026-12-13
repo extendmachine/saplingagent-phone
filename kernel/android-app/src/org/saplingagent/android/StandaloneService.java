@@ -70,6 +70,7 @@ public final class StandaloneService extends Service {
         if (!scheduled) {
             scheduled = true;
             phase = Phase.PREPARING;
+            StartupLog.lastFailure = null;
             worker.execute(() -> runProject());
         }
         return START_NOT_STICKY;
@@ -122,7 +123,10 @@ public final class StandaloneService extends Service {
         } catch (IOException | InterruptedException | RuntimeException failure) {
             if (!stopping) {
                 phase = Phase.FAILED;
-                Log.w(TAG, "Local runtime: " + failure.getMessage());
+                String message = StartupLog.describe(failure);
+                StartupLog.lastFailure = message;
+                StartupLog.append(this, "FAILED: " + message);
+                Log.w(TAG, "Local runtime: " + message);
             }
         } finally {
             if (wake.isHeld()) wake.release();

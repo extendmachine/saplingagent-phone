@@ -33,6 +33,12 @@ installed alongside the Termux launcher and starts a separate app-private
 project. Reinstall with the same signing key to keep that project. Uninstalling
 the app deletes its Android app storage. Model usage needs internet access.
 
+If starting fails or takes too long, the start page shows a startup log
+(app version, device, free storage, the failure, and the tails of the Android
+runtime, project launcher and runtime manager logs) with Refresh and Copy log
+buttons, so a remote user can send it for diagnosis. It contains process
+output only, no credentials.
+
 The Android foreground service owns the Linux process and keeps running when
 the WebView is backgrounded. Device battery policy can still suspend or stop
 the service. Opening the app reconnects to the existing gateway or starts the
