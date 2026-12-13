@@ -17,11 +17,19 @@ mkdir -p "$assets" "$libraries" "$stage/source"
 # Each pinned package is from the official Termux source build. Only these
 # compatibility binaries are used. No Termux APK or prefix ships in this build.
 base=https://packages.termux.dev/apt/termux-main/pool/main
+# Termux removes superseded versions from its pool, so a verified copy is kept
+# in the ignored vendor cache and reused when its pinned hash still matches.
+vendor="$root/.cache/android-standalone/vendor"
 fetch_deb() {
-  local name="$1" relative="$2" hash="$3" downloaded="$stage/$1.deb"
-  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-    --retry 2 --connect-timeout 15 --max-time 90 "$base/$relative" -o "$downloaded"
+  local name="$1" relative="$2" hash="$3" downloaded="$stage/$1.deb" cached="$vendor/$1.deb"
+  if [[ -f "$cached" ]] && printf '%s  %s\n' "$hash" "$cached" | shasum -a 256 -c >/dev/null 2>&1; then
+    cp "$cached" "$downloaded"
+  else
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+      --retry 2 --connect-timeout 15 --max-time 90 "$base/$relative" -o "$downloaded"
+  fi
   printf '%s  %s\n' "$hash" "$downloaded" | shasum -a 256 -c
+  mkdir -p "$vendor" && cp "$downloaded" "$cached"
   mkdir "$stage/$name"
   bsdtar -xOf "$downloaded" data.tar.xz | bsdtar -xf - -C "$stage/$name"
 }
