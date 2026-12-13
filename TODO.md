@@ -1,5 +1,12 @@
 # Current progress of SeedAgent
 
+## Simple MiniMax chat APK — TASK-20261212-001
+
+- 2026-12-12, Claude Code, `main`. Owner request: a simple version with the MiniMax API written in. New `kernel/android-simple/` (see its README): native WebView chat page, Java streaming requests to `https://api.minimaxi.com/v1/chat/completions`, model `MiniMax-M3`. The key is saved in ignored `local-secrets/api-keys/minimax.json` (ledger id `minimax-api`) and injected only at build time.
+- Built `dist/Saplingagent-Android-MiniMax.apk` (25 KB, package `org.saplingagent.simple`, versionCode 1000400, signed with the existing local key, sha256 `29e3a3974455ebd5e94a1d7d862a4f80218b61682972f981d3d61d360169504f`).
+- Verified: endpoint and model with a live call (MiniMax-M2/M2.1 are retired; `api.minimax.io` rejects the key); APK badging, contents and signature; the key is in the APK and in no tracked file; chat page in headless Chrome with a mock bridge (streaming, folded thinking, code blocks, saved history). Not verified: installing and chatting on a phone (no device or emulator image attached).
+- Risk: the key ships inside the APK; keep the APK private and rotate the key if it leaks.
+
 ## Phone-version README — TASK-20261210-001
 
 - 2026-12-10, Claude Code, `main`. README.md and README.zh-CN.md rewritten for Saplingagent Phone: what it is, Seed Store link https://clawtask.xin/ (page title checked 2026-12-10: "种子商店 · 好应用，自己开发"), APK install steps from the saplingagent-phone latest release, phone-control safety, keeping it running, Termux/desktop alternatives, building the APK, layout, release assets, MIT license with the upstream URL kept. App and accessibility names match the APK strings; all relative links exist.

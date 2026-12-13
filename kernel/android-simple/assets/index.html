@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saplingagent Lite</title>
+<style>
+  :root { --green:#153E2D; --leaf:#D8F198; --bg:#F6F7F4; --line:#E2E5DE; --muted:#6B7368; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:#1C211B;
+    font:16px/1.55 -apple-system, "Noto Sans SC", "PingFang SC", Roboto, sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { background:var(--green); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px; }
+  header .title { flex:1; min-width:0; }
+  header b { display:block; font-size:17px; }
+  header small { color:var(--leaf); font-size:12px; }
+  header button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4);
+    border-radius:8px; padding:6px 10px; font-size:14px; }
+  #log { flex:1; overflow-y:auto; padding:14px 12px 8px; }
+  .empty { color:var(--muted); text-align:center; margin-top:30vh; font-size:15px; }
+  .msg { max-width:88%; margin:0 0 12px; padding:10px 13px; border-radius:14px; word-wrap:break-word; overflow-wrap:anywhere; }
+  .user { margin-left:auto; background:var(--green); color:#fff; border-bottom-right-radius:4px; white-space:pre-wrap; }
+  .bot { background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .bot p { margin:0 0 8px; } .bot p:last-child { margin-bottom:0; }
+  .bot pre { background:#F0F2EE; padding:8px 10px; border-radius:8px; overflow-x:auto; font-size:13px; white-space:pre; }
+  .bot code { font-family:ui-monospace, Menlo, monospace; font-size:.9em; background:#F0F2EE; padding:1px 4px; border-radius:4px; }
+  .bot pre code { background:none; padding:0; }
+  .err { background:#FDECEA; border-color:#F5C2BC; color:#8A1C12; }
+  details.think { color:var(--muted); font-size:13px; margin-bottom:8px; }
+  details.think summary { cursor:pointer; }
+  details.think div { white-space:pre-wrap; border-left:3px solid var(--line); padding-left:8px; margin-top:4px; }
+  .cursor::after { content:"▍"; color:var(--green); animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  form { display:flex; gap:8px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); }
+  textarea { flex:1; resize:none; border:1px solid var(--line); border-radius:12px; padding:9px 12px;
+    font:inherit; max-height:140px; outline:none; background:var(--bg); }
+  textarea:focus { border-color:var(--green); }
+  #send { background:var(--green); color:#fff; border:0; border-radius:12px; padding:0 16px; font-size:15px; min-width:64px; }
+  #send.stop { background:#8A1C12; }
+  #send:disabled { opacity:.45; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><b id="name">树苗助手 简版</b><small id="meta"></small></div>
+  <button id="clear" type="button">新对话</button>
+</header>
+<div id="log"></div>
+<form id="form">
+  <textarea id="input" rows="1" placeholder="输入消息…"></textarea>
+  <button id="send" type="submit" disabled>发送</button>
+</form>
+<script>
+(function () {
+  var zh = /^zh/i.test(navigator.language || "zh");
+  var T = zh
+    ? { name:"树苗助手 简版", clear:"新对话", ph:"输入消息…", send:"发送", stop:"停止",
+        empty:"你好！有什么可以帮你？", think:"思考过程", err:"出错了：", confirm:"清空当前对话？",
+        ver:"版本 " }
+    : { name:"Saplingagent Lite", clear:"New chat", ph:"Type a message…", send:"Send", stop:"Stop",
+        empty:"Hi! How can I help?", think:"Thinking", err:"Error: ", confirm:"Clear this chat?",
+        ver:"Version " };
+  var KEY = "sapling-lite-chat-v1";
+  var log = document.getElementById("log"), input = document.getElementById("input"),
+      send = document.getElementById("send"), form = document.getElementById("form");
+  document.getElementById("name").textContent = T.name;
+  document.getElementById("clear").textContent = T.clear;
+  input.placeholder = T.ph; send.textContent = T.send;
+  var bridge = window.MiniMax;
+  document.getElementById("meta").textContent =
+    (bridge ? bridge.model() : "MiniMax") + (bridge && bridge.version() ? " · " + T.ver + bridge.version() : "");
+
+  var history = [];
+  try { history = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { history = []; }
+  var current = null; // { id, text, el }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(history.slice(-200))); } catch (e) {} }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+
+  function inline(s) {
+    return esc(s)
+      .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  }
+  function markdown(s) {
+    var out = [], parts = s.split(/```/);
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2) {
+        var code = parts[i].replace(/^[^\n]*\n/, "");
+        out.push("<pre><code>" + esc(code.replace(/\n$/, "")) + "</code></pre>");
+      } else {
+        parts[i].split(/\n{2,}/).forEach(function (p) {
+          if (p.trim()) out.push("<p>" + inline(p.trim()).replace(/\n/g, "<br>") + "</p>");
+        });
+      }
+    }
+    return out.join("");
+  }
+  // MiniMax reasoning models put their thinking inside <think>…</think>.
+  function split(text) {
+    var m = text.match(/^\s*<think>([\s\S]*?)(<\/think>|$)([\s\S]*)$/);
+    if (!m) return { think:"", answer:text, thinking:false };
+    return { think:m[1].trim(), answer:m[3].trim(), thinking:!m[2] };
+  }
+  function renderBot(el, text, live) {
+    var r = split(text), html = "";
+    if (r.think) {
+      html += '<details class="think"' + (r.thinking ? " open" : "") + "><summary>" + T.think +
+        "</summary><div>" + esc(r.think) + "</div></details>";
+    }
+    html += markdown(r.answer);
+    el.innerHTML = html;
+    el.classList.toggle("cursor", !!live);
+  }
+  function bubble(role, text) {
+    var el = document.createElement("div");
+    el.className = "msg " + (role === "user" ? "user" : "bot");
+    if (role === "user") el.textContent = text; else renderBot(el, text, false);
+    log.appendChild(el);
+    return el;
+  }
+  function bottom() { log.scrollTop = log.scrollHeight; }
+  function renderAll() {
+    log.innerHTML = "";
+    if (!history.length) {
+      var e = document.createElement("div"); e.className = "empty"; e.textContent = T.empty; log.appendChild(e);
+    }
+    history.forEach(function (m) { bubble(m.role, m.content); });
+    bottom();
+  }
+  function setBusy(busy) {
+    send.textContent = busy ? T.stop : T.send;
+    send.classList.toggle("stop", busy);
+    refresh();
+  }
+  function refresh() { send.disabled = !current && !input.value.trim(); }
+
+  // Only the visible answer goes back to the model, not its earlier thinking.
+  function apiMessages() {
+    return history.map(function (m) {
+      return { role:m.role, content:m.role === "assistant" ? split(m.content).answer : m.content };
+    }).filter(function (m) { return m.content; }).slice(-40);
+  }
+
+  function finish(errorText) {
+    if (!current) return;
+    var c = current; current = null;
+    if (c.text) {
+      history.push({ role:"assistant", content:c.text });
+      renderBot(c.el, c.text, false);
+    } else if (!errorText) {
+      c.el.remove();
+    }
+    if (errorText) {
+      var e = bubble("assistant", ""); e.classList.add("err"); e.textContent = T.err + errorText;
+    }
+    save(); setBusy(false); bottom();
+  }
+
+  window.onMiniMaxChunk = function (id, text) {
+    if (!current || current.id !== id) return;
+    current.text += text; renderBot(current.el, current.text, true); bottom();
+  };
+  window.onMiniMaxDone = function (id) { if (current && current.id === id) finish(""); };
+  window.onMiniMaxError = function (id, msg) { if (current && current.id === id) finish(msg || "unknown"); };
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (current) { bridge && bridge.stop(current.id); finish(""); return; }
+    var text = input.value.trim();
+    if (!text || !bridge) return;
+    if (!history.length) log.innerHTML = "";
+    history.push({ role:"user", content:text }); save();
+    bubble("user", text);
+    input.value = ""; input.style.height = "";
+    current = { id:String(Date.now()), text:"", el:bubble("assistant", "") };
+    renderBot(current.el, "", true);
+    setBusy(true); bottom();
+    bridge.send(current.id, JSON.stringify(apiMessages()));
+  });
+  input.addEventListener("input", function () {
+    input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; refresh();
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    if (!history.length && !current) return;
+    if (!confirm(T.confirm)) return;
+    if (current) { bridge && bridge.stop(current.id); current = null; setBusy(false); }
+    history = []; save(); renderAll();
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>

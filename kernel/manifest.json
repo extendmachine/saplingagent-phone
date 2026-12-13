@@ -295,6 +295,54 @@
       "executable": false
     },
     {
+      "path": "kernel/android-simple/AndroidManifest.xml",
+      "sha256": "bdc9d557c10be8a35a0f046ca34a273ef98d581929084c54cc3c7506ea67b850",
+      "bytes": 869,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-simple/assets/index.html",
+      "sha256": "fdb0ae14f00781b46de8e3ae1a1e2d3e200b979faf9384fb146def5803d2a73c",
+      "bytes": 9120,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-simple/build.sh",
+      "sha256": "cf04f93d6126079dd8eedc61e99036f073078787e55b13a0ac2bfae41096388e",
+      "bytes": 4677,
+      "executable": true
+    },
+    {
+      "path": "kernel/android-simple/README.md",
+      "sha256": "6b5bdb0a786ba3a47c53bb6aff3ce9ccb7cd7ecf6c9dc898835c3b3072dba20b",
+      "bytes": 1549,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-simple/res/drawable/ic_sapling.xml",
+      "sha256": "96b6c71264802eb0ba41b9ec33535037b1d5f9c964d49ab224014f92f1d92139",
+      "bytes": 476,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-simple/res/values-zh/strings.xml",
+      "sha256": "020fb438879b3656f74c93e1a435613529323c7b6d4cc26107cc40c9cbe0e50d",
+      "bytes": 82,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-simple/res/values/strings.xml",
+      "sha256": "c57b888e574921f65fa284ad128469929882d093125c19d062c8cfa44db1e67e",
+      "bytes": 80,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-simple/src/org/saplingagent/simple/MainActivity.java",
+      "sha256": "a2fd9632036bd93b33b07c06d6a875597441f20ffbfdacbd45ae783e73e5d529",
+      "bytes": 7932,
+      "executable": false
+    },
+    {
       "path": "kernel/build-manifest.mjs",
       "sha256": "1a8edee62ee148f0ee9ff6db1edd822030e6c25f50b480598a6db2df322a3d76",
       "bytes": 4437,

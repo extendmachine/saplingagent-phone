@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261212-001 — Simple MiniMax chat APK with a build-time API key
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-12: a simple version with the MiniMax API written in.
+- Scope: new `kernel/android-simple/` (manifest, Java source, chat page asset, resources, build script, README); local-secrets key file and ledger entry (ignored); TODO.md; build into ignored `dist/`.
+- Out of scope: the standalone/Termux APKs, the Agent runtime, GitHub Releases, release branch/tag. The key is never committed: the build reads it from `local-secrets/api-keys/minimax.json`.
+- Branch / checkout: `main`, root checkout, from `d56c04f`.
+- Status: implemented; APK built and checked off-device (see TODO.md). Phone install not verified.
+
 ### TASK-20261209-003 — Publish v1.0.4 GitHub Release with APK; APK required in every release
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-09: upload the APK to GitHub Releases; from now on every release carries the source packages plus the APK.
