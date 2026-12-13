@@ -1,5 +1,15 @@
 # Current progress of SeedAgent
 
+## Full standalone APK with MiniMax preset — TASK-20261212-001 (continued)
+
+- 2026-12-12, Claude Code, `main`. Owner clarified: the full standalone APK, with the AI part fixed to MiniMax (not the small chat app).
+- `build-standalone.sh` takes `SAPLING_ANDROID_AI_KEY_FILE`; `kernel/android-app/seed-ai.mjs` saves an active Claude Agent API scheme (`https://api.minimaxi.com/anthropic/v1`, `MiniMax-M3`) through the normal ConfigurationStore into the packed project's `local-secrets/` (`615f7b8`).
+- Build fix: Termux removed proot 5.1.107.104 (404); `fetch_deb` reuses the ignored vendor cache when it matches the pinned SHA-256 (`28860a4`).
+- Engine fix: PRoot `-0` makes the Agent uid 0 and Claude Code refused bypassPermissions as root (exit 1), so the Claude engine could never start in the standalone APK. `IS_SANDBOX=1` is set only when `SAPLING_CLIENT_SECRET` is present and uid is 0 (`b6c4b64`).
+- Built `dist/Saplingagent-Android-Standalone-MiniMax.apk` from `b6c4b64` (428 MB, package `org.saplingagent.android.standalone`, versionCode 1000400, existing signing key, sha256 `12c375c90809bae43192c1c0c8805dd4f9046c915398cca6a1fe955f34960ffd`).
+- Verified: kernel 42/42 and manifest `--check`; claude adapter tests 15/18 with the same 3 failures before the change (pre-existing); APK payload in an ARM64 container with the client secret set: Agent ready (Claude Agent, MiniMax-M3), a chat completed through MiniMax with a tool call (patched run) and again from the final unpatched APK. Not verified: install and chat on a phone.
+- Limits: the key is inside the APK (keep private, never attach to GitHub Releases); the preset applies only to a fresh install (an update keeps the unpacked project and its AI settings). The earlier small app `kernel/android-simple/` remains on main pending the owner's decision.
+
 ## Simple MiniMax chat APK — TASK-20261212-001
 
 - 2026-12-12, Claude Code, `main`. Owner request: a simple version with the MiniMax API written in. New `kernel/android-simple/` (see its README): native WebView chat page, Java streaming requests to `https://api.minimaxi.com/v1/chat/completions`, model `MiniMax-M3`. The key is saved in ignored `local-secrets/api-keys/minimax.json` (ledger id `minimax-api`) and injected only at build time.

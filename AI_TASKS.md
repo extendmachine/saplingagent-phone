@@ -278,7 +278,8 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Scope: new `kernel/android-simple/` (manifest, Java source, chat page asset, resources, build script, README); local-secrets key file and ledger entry (ignored); TODO.md; build into ignored `dist/`.
 - Out of scope: the standalone/Termux APKs, the Agent runtime, GitHub Releases, release branch/tag. The key is never committed: the build reads it from `local-secrets/api-keys/minimax.json`.
 - Branch / checkout: `main`, root checkout, from `d56c04f`.
-- Status: implemented; APK built and checked off-device (see TODO.md). Phone install not verified.
+- Continued 2026-12-12: owner wants the full standalone APK with MiniMax preset; scope extended to kernel/android-app (seed-ai.mjs, build-standalone.sh, README) and kernel/engines/providers/claude.mjs (root fix).
+- Status: implemented; both APKs built; full APK verified in an ARM64 container (see TODO.md). Phone install not verified.
 
 ### TASK-20261209-003 — Publish v1.0.4 GitHub Release with APK; APK required in every release
 
