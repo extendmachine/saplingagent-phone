@@ -101,6 +101,74 @@ public final class ApkDeriverTest {
             new ApkDeriver.Entry("assets/derivation.json", "{\"schemaVersion\":1}\n".getBytes(StandardCharsets.UTF_8))), null);
         ApkDeriver.sign(unsigned, new File(work, "derived.apk"), key, Collections.singletonList(certificate), 26);
         System.out.println("ApkDeriverTest: derived " + new File(work, "derived.apk") + " label " + label);
+        kernelRefresh(new File(work, "kernel-refresh"));
+    }
+
+    /** An APK update brings unedited kernel files up to date and keeps local edits and app files. */
+    private static void kernelRefresh(File root) throws Exception {
+        Path fresh = root.toPath().resolve("apk-project"), installed = root.toPath().resolve("installed");
+        write(fresh, "a.txt", "new A");
+        write(fresh, "b.txt", "new B");
+        write(fresh, "c.txt", "new C");
+        write(fresh, "bin/run.sh", "new run");
+        write(fresh, "front/app.js", "apk app");
+        write(fresh, "kernel/node_modules/dep/index.js", "dependency");
+        write(fresh, "kernel/manifest.json", manifest(fresh, "a.txt", "b.txt", "c.txt", "bin/run.sh"));
+        write(installed, "a.txt", "old A");
+        write(installed, "b.txt", "edited B");
+        write(installed, "front/app.js", "user app");
+        write(installed, "kernel/manifest.json", "{\"files\": [" + entry("a.txt", sha("old A"), false) + "," + entry("b.txt", sha("old B"), false) + "]}");
+        File archive = new File(root, "project.tar.gz");
+        try (TarGzWriter tar = new TarGzWriter(archive, Collections.<String, String>emptyMap())) {
+            tar.addTree(fresh, new TarGzWriter.Filter() {
+                @Override public boolean skip(String relative, boolean directory) { return false; }
+                @Override public boolean emptyDirectory(String relative) { return false; }
+                @Override public byte[] replace(String relative) { return null; }
+            });
+        }
+        String summary;
+        try (java.io.InputStream input = new java.io.FileInputStream(archive)) {
+            summary = KernelRefresh.apply(input, new File(root, "stage"), installed.toFile());
+        }
+        expect(read(installed, "a.txt").equals("new A"), "unedited kernel file updated");
+        expect(read(installed, "b.txt").equals("edited B"), "local kernel edit kept: " + summary);
+        expect(read(installed, "c.txt").equals("new C"), "new kernel file added");
+        expect(installed.resolve("bin/run.sh").toFile().canExecute(), "executable bit");
+        expect(read(installed, "front/app.js").equals("user app"), "application file untouched");
+        expect(!Files.exists(installed.resolve("kernel/node_modules")), "dependency trees not copied");
+        expect(read(installed, "kernel/manifest.json").equals(read(fresh, "kernel/manifest.json")), "manifest replaced");
+        expect(!new File(root, "stage").exists(), "stage removed");
+        expect(summary.contains("updated: 3") && summary.contains("kept local edits: 1"), summary);
+        expect(!KernelRefresh.safe("../x") && !KernelRefresh.safe("/x") && KernelRefresh.safe("kernel/a.mjs"), "path safety");
+    }
+
+    private static String manifest(Path root, String... paths) throws Exception {
+        StringBuilder files = new StringBuilder();
+        for (String path : paths) {
+            if (files.length() > 0) files.append(",\n");
+            files.append(entry(path, sha(read(root, path)), path.endsWith(".sh")));
+        }
+        return "{\n  \"schemaVersion\": 3,\n  \"files\": [\n" + files + "\n  ]\n}\n";
+    }
+
+    private static String entry(String path, String sha, boolean executable) {
+        return "    {\n      \"path\": \"" + path + "\",\n      \"sha256\": \"" + sha + "\",\n      \"bytes\": 1,\n      \"executable\": " + executable + "\n    }";
+    }
+
+    private static String sha(String text) throws Exception {
+        StringBuilder hex = new StringBuilder();
+        for (byte value : java.security.MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8))) hex.append(String.format("%02x", value));
+        return hex.toString();
+    }
+
+    private static void write(Path root, String path, String text) throws Exception {
+        Path file = root.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.write(file, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String read(Path root, String path) throws Exception {
+        return new String(Files.readAllBytes(root.resolve(path)), StandardCharsets.UTF_8);
     }
 
     private static void suffixRules() {

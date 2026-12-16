@@ -253,9 +253,15 @@
       "executable": false
     },
     {
+      "path": "kernel/android-app/src/org/saplingagent/android/KernelRefresh.java",
+      "sha256": "d98c4348a041b44641c39c94f254f724b64e99d78c5c965229491b4679630ef0",
+      "bytes": 10874,
+      "executable": false
+    },
+    {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "4297ad175f217b4a96f1ddb7fe4fdafcac569f5f88a7d961ce57f06c04734a2f",
-      "bytes": 30534,
+      "sha256": "dd662d9db9f6c0a0d3e9beb1102a9805122943e699091717e0cf79f3e6a17a51",
+      "bytes": 30612,
       "executable": false
     },
     {
@@ -284,8 +290,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneRuntime.java",
-      "sha256": "dac6d86fcf6109c210ec78e5634de96504238f773214d1b2e9a108069e9711d7",
-      "bytes": 9305,
+      "sha256": "ab0a05a75ee69bfa530a568d53685f84d8b193307d0b1272775e49c1dbd4f23c",
+      "bytes": 9439,
       "executable": false
     },
     {
@@ -332,8 +338,8 @@
     },
     {
       "path": "kernel/android-app/test/ApkDeriverTest.java",
-      "sha256": "ebd46c36178e1c4c6a648baf59ea9b06c8797aa6a9c335f2427ac95d3013a137",
-      "bytes": 6499,
+      "sha256": "ce7c4a6b23ce2b9c9db4810a419ce2f32b74894c0855e466cd027e4c515fc1ab",
+      "bytes": 10637,
       "executable": false
     },
     {
@@ -1208,8 +1214,8 @@
     },
     {
       "path": "kernel/localization/runtime-messages.mjs",
-      "sha256": "c7c4423bbccee3c2408a8ad673757b197ad9d911424aa127d92a324c813ad29c",
-      "bytes": 24258,
+      "sha256": "c3aee7d42dab64e63b96d561cd34963118e22206e317f931625dd819915c26ae",
+      "bytes": 24516,
       "executable": false
     },
     {
@@ -1796,8 +1802,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/status-page.mjs",
-      "sha256": "1b364f2009bb508dfe17275878f38bbca9dced93d60a3515751cf6c432fbcdb7",
-      "bytes": 17381,
+      "sha256": "89f8dda391200ad6c8f249f371d0b45e2954e448f80050c73f777d0f32363f67",
+      "bytes": 25990,
       "executable": false
     },
     {
@@ -2084,8 +2090,8 @@
     },
     {
       "path": "kernel/ui/setup/main.tsx",
-      "sha256": "33e6f5163986c0b41d49fade2436e48a9341ad8f639dfc9dcf5d89438a01bffc",
-      "bytes": 33193,
+      "sha256": "7fe04fca0b1ec1fd1c681c5d92b249314fd5e3a4f82cb4fb56fd29b8d92d3a10",
+      "bytes": 34329,
       "executable": false
     },
     {
@@ -2150,8 +2156,8 @@
     },
     {
       "path": "kernel/ui/setup/styles.css",
-      "sha256": "056a658b88ca96fa974122916b8459d6d80815fc145b014ee80e47beb7d9893e",
-      "bytes": 8741,
+      "sha256": "3eb1be9b86b6b11ce9d616c6930d82bc446472d7c42b2bfabefd4bda48850e3b",
+      "bytes": 13780,
       "executable": false
     },
     {

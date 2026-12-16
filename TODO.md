@@ -1,5 +1,27 @@
 # Current progress of SeedAgent
 
+## Phone-friendly settings and AI configuration pages — TASK-20261215-002
+
+- 2026-12-15, Claude Code, `main`. Owner request: phone layout for the runtime settings page and the AI configuration page, waiting states on buttons, a smoother feel; free design.
+- Settings page (`kernel/services/runtime-manager/status-page.mjs`), same ids, keys and logic:
+  - sticky top bar with logo, language and help icon;
+  - hero card with project name, a colored status badge (pulsing while starting) and a full-width Open app button;
+  - controls as a two-column icon grid (three columns on wide screens), Stop app as its own red button;
+  - services as compact rows with a status dot, PID and a port chip;
+  - notes folded into "About these controls" / "What these states mean";
+  - spinner on the pressed control until its request settles; light and dark themes; reduced-motion support;
+  - on Android, Package as app is shown and Open logs hidden.
+- AI configuration page (`kernel/ui/setup/styles.css`, `main.tsx`): mobile-first stylesheet with the same class names (light/dark), tabs as one scrollable segmented row that keeps the selected tab in view, 46 px inputs, sticky Save bar on phones, two-row header on phones, spinner on the pressed button while the page is busy, a spinner on progress messages.
+- Android: `KernelRefresh` updates the kernel files of an already extracted project after an APK update (unedited files only), so the phone gets the new pages; see `kernel/android-app/README.md`.
+- Fixed on the way: the Package as app line added in TASK-20261215-001 referenced `window` directly and broke 11 status page tests (`node --test kernel/services/runtime-manager/test/status.test.mjs`).
+- Verified on the Mac:
+  - status page tests 12/12; kernel 42/42; manifest `--check`;
+  - setup UI typecheck and all 54 setup tests (`node --test --experimental-vm-modules kernel/ui/setup/*.test.mjs`);
+  - derive-test with the new kernel refresh test (untouched file updated, local edit kept, new executable file added, app files and dependency trees untouched);
+  - both pages rendered at 390 px in light and dark mode with mock data; the spinner shows on Restart and on Save.
+- Seen, not fixed: 3 runtime-manager tests fail before and after this change (`registered independent frontend/backend…`, two static mode tests).
+- Not verified yet: the new pages on the phone (needs the rebuilt standalone APK).
+
 ## On-phone packaging of a derived app — TASK-20261215-001
 
 - 2026-12-15, Claude Code, `main`. Owner request with five decisions:

@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261215-002 — Phone-friendly settings and AI configuration pages
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-15: redesign the runtime settings page and the AI configuration page for phones (less wrapping, not the desktop layout), add waiting states to buttons and make the app feel smoother; free design, owner reviews the result.
+- Scope: kernel/services/runtime-manager/status-page.mjs, kernel/ui/setup (styles and button states), kernel/localization strings, kernel/android-app (refresh kernel-owned files of an extracted project after an APK upgrade, so the phone gets the new pages), kernel/manifest.json, docs and records.
+- Out of scope: chat UI (front/), release branch/tag, GitHub Releases.
+- Branch / checkout: `main`, root checkout, from `783ffe0`.
+- Status: in progress.
+
 ### TASK-20261215-001 — Package a derived APK on the phone
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-15 with five decisions: rebuild from the installed APK on the phone; always remove `local-secrets/` (AI credentials), keep everything else the user put in; derived name contains the original (`appv1` → `appv1.01-<suffix>`); package everything the project uses (no engine left outside the package); third-party licensing confirmed by the owner, user-made packages are not for sale.

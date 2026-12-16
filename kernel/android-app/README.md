@@ -78,6 +78,18 @@ The packaged PRoot executables and Debian image are documented in
 - Android 13+ shows the service notification only after the user allows
   notifications. The APK does not request this permission yet.
 
+### Kernel update after an APK update
+
+The project is extracted on the first start only, so an APK update would not
+reach it. On the first start after an update (the package's `lastUpdateTime`
+changed), `KernelRefresh` reads the APK's `project.tar.gz`, stages its source
+files (no dependency trees, `.runtime/` or `data/`) and updates each file that
+`kernel/manifest.json` lists: a file is replaced only when it still matches the
+installed manifest or is missing, so local edits are kept and logged in the
+startup log. Application files (chat UI, Skills, data) are never touched. The
+configuration page rebuilds itself when its sources change. Changed kernel
+dependencies are not installed by this step.
+
 ### Phone control (standalone only)
 
 The standalone APK has an accessibility service, "Saplingagent phone control",

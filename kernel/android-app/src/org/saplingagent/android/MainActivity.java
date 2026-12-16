@@ -586,7 +586,8 @@ public final class MainActivity extends Activity {
             view.evaluateJavascript("(function(label){var b=document.getElementById('package-app');"
                 + "if(!b){var a=document.querySelector('.actions');if(!a)return;b=document.createElement('button');"
                 + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"
-                + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};})("
+                + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};"
+                + "var l=document.getElementById('logs');if(l)l.hidden=true;})("
                 + org.json.JSONObject.quote(getString(R.string.package_app)) + ")", null);
         }
 

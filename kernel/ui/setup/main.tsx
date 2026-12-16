@@ -81,6 +81,12 @@ function App(){
  const updateMcp=useCallback((value:McpState)=>setState(current=>current&&(!current.mcp||value.revision>=current.mcp.revision)?{...current,mcp:{revision:value.revision,enabled:value.enabled,externalOnly:value.externalOnly,available:value.available}}:current),[]);
  const apiForm=useRef<HTMLFormElement>(null);
  const pending=['starting','pending','completing'].includes(state?.login.phase||'');
+ // Waiting state: the button pressed just before the page became busy shows a spinner until the work settles.
+ const pressed=useRef<{button:HTMLButtonElement;at:number}|null>(null),working=busy||directory.busy||mcpStatus.busy;
+ useEffect(()=>{if(typeof document.addEventListener!=='function')return;const remember=(event:Event)=>{const button=(event.target as Element|null)?.closest?.('button');if(button)pressed.current={button:button as HTMLButtonElement,at:Date.now()};};document.addEventListener('click',remember,true);return()=>document.removeEventListener('click',remember,true);},[]);
+ // Keep the selected tab visible in the scrollable tab row on phones.
+ useEffect(()=>{if(typeof document.querySelector!=='function')return;const active=document.querySelector<HTMLElement>('.tabs button.active');active?.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'smooth'});},[method,draft.engine]);
+ useEffect(()=>{const last=pressed.current;if(!last)return;if(working){if(Date.now()-last.at<1500)last.button.setAttribute('aria-busy','true');}else{last.button.removeAttribute('aria-busy');pressed.current=null;}},[working]);
  const refresh=async()=>{try{const value=await request('state');acceptState(value);setError(null);}catch(e){setError(e);}};
  useEffect(()=>{void refresh();},[]);
  useEffect(()=>{if(!pending||done)return;const timer=setInterval(()=>void refresh(),1500);return()=>clearInterval(timer);},[pending,done]);

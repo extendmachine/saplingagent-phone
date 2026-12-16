@@ -41,7 +41,9 @@ final class StandaloneRuntime {
         File log = StartupLog.runtimeLog(context);
         StartupLog.append(context, "Preparing the local runtime");
         File rootfs = install("debian.tar.gz", "debian-v1", log);
+        boolean projectExisted = new File(files, folder).isDirectory();
         File project = install("project.tar.gz", folder, log);
+        KernelRefresh.run(context, project, !projectExisted);
         File work = new File(files, ".android-runtime");
         directory(work);
         File startup = new File(work, "start.sh");
