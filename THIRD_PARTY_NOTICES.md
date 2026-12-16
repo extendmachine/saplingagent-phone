@@ -26,6 +26,8 @@ User-generated code and applications are not automatically relicensed by this pr
 
 - **Claude Agent SDK 0.3.296 and its native platform packages** (`@anthropic-ai/claude-agent-sdk`): Anthropic. SDK use is governed by Anthropic Commercial Terms, with individual dependency licensing as supplied by the packages. This project's MIT license does not replace those terms or grant authentication rights. Official overview/terms entry: https://code.claude.com/docs/en/agent-sdk/overview ; package: https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk . Native binaries are installed locally by npm and are not bundled into the source ZIP.
 
+- **apksig** (Android SDK Build-Tools 36.0.0): The Android Open Source Project, Apache License 2.0. It is compiled into the Android APKs to sign apps packaged on the phone. Source and license: https://android.googlesource.com/platform/tools/apksig/ (checked 2026-12-15).
+
 ## Project-local Go toolchain
 
 Customer launcher compilation downloads official Go1.27.2 archives from https://go.dev/dl/ with pinned SHA256 verification. Go uses its BSD-style license; the downloaded distribution includes its LICENSE/PATENTS and remains in the customer's .runtime directory. The source package ships launcher source and checksum metadata, not a Go distribution or customer-generated executable. See kernel/launcher/REFERENCES.md.

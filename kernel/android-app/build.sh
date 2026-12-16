@@ -36,8 +36,8 @@ if [[ ! -x "$jdk/bin/javac" || ! -x "$jdk/bin/keytool" ]]; then
 fi
 tools="$sdk/build-tools/36.0.0"
 platform="$sdk/platforms/android-35/android.jar"
-for tool in aapt2 d8 zipalign apksigner; do
-  if [[ ! -x "$tools/$tool" ]]; then
+for tool in aapt2 d8 zipalign apksigner lib/apksigner.jar; do
+  if [[ ! -e "$tools/$tool" ]]; then
     printf '%s\n' 'Install Android SDK Build-Tools 36.0.0 and set SAPLING_ANDROID_SDK.' >&2
     exit 1
   fi
@@ -97,11 +97,15 @@ env JAVA_HOME="$jdk" "$tools/aapt2" link -I "$platform" \
   ${link_options[@]+"${link_options[@]}"} \
   --min-sdk-version 26 --target-sdk-version 34 --version-code "$version_code" --version-name "$version" \
   -o "$stage/resources.apk" "$stage/res.zip"
-"$jdk/bin/javac" --release 8 -classpath "$platform" -d "$stage/classes" \
+# apksig (Apache-2.0, AOSP) from Build-Tools signs apps packaged on the phone.
+mkdir -p "$stage/apksig"
+(cd "$stage/apksig" && unzip -q "$tools/lib/apksigner.jar" 'com/android/apksig/*')
+"$jdk/bin/jar" cf "$stage/apksig.jar" -C "$stage/apksig" .
+"$jdk/bin/javac" --release 8 -classpath "$platform:$stage/apksig.jar" -d "$stage/classes" \
   "$stage/gen/org/saplingagent/android/R.java" "$native"/src/org/saplingagent/android/*.java
 "$jdk/bin/jar" cf "$stage/classes.jar" -C "$stage/classes" .
 env JAVA_HOME="$jdk" "$tools/d8" --min-api 26 --lib "$platform" \
-  --output "$stage/dex" "$stage/classes.jar"
+  --output "$stage/dex" "$stage/classes.jar" "$stage/apksig.jar"
 (
   cd "$stage/dex"
   zip -q -0 "$stage/resources.apk" classes.dex

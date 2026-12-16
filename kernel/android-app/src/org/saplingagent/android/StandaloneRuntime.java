@@ -175,7 +175,7 @@ final class StandaloneRuntime {
         if (!path.isDirectory() && !path.mkdirs()) throw new IOException("Could not create " + path.getName());
     }
 
-    private static void erase(Path path) throws IOException {
+    static void erase(Path path) throws IOException {
         if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return;
         Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
             @Override public FileVisitResult visitFile(Path file, BasicFileAttributes ignored) throws IOException {

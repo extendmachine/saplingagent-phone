@@ -40,5 +40,9 @@
             </intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/phone_control" />
         </service>
+        <!-- Shares packaged derived apps. A derived APK renames this authority with the package. -->
+        <provider android:name="org.saplingagent.android.ShareProvider"
+            android:authorities="org.saplingagent.android.standalone.share"
+            android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>

@@ -29,4 +29,26 @@
     <string name="log_copy">复制日志</string>
     <string name="log_copied">日志已复制</string>
     <string name="log_loading">正在读取日志…</string>
+    <string name="package_app">打包为新 App</string>
+    <string name="package_title">把当前项目打包成新 App</string>
+    <string name="package_message">在本机生成一个可安装的新 App，包含项目里的全部内容（页面、Skills、对话和文件），以及带有项目所用全部 AI 引擎的 Linux 系统。local-secrets 文件夹（AI 账号和密钥）一定会被删除，安装的人需要登录自己的账号。打包的 App 用于分享，不得售卖。</string>
+    <string name="package_suffix_hint">名称后缀，例如 修改</string>
+    <string name="package_preview">名称：%1$s\n包名：%2$s</string>
+    <string name="package_start">开始打包</string>
+    <string name="package_cancel">取消</string>
+    <string name="package_close">关闭</string>
+    <string name="package_share">分享</string>
+    <string name="package_invalid_suffix">请输入 1–24 个字符，不能包含 / \\ : * ? \" &lt; &gt; |</string>
+    <string name="package_need_runtime">请先启动一次项目再打包。</string>
+    <string name="package_no_space">存储空间不足，请再清理约 %1$s 后重试。</string>
+    <string name="package_preparing">正在准备…</string>
+    <string name="package_system">正在打包 Linux 系统和 AI 引擎… %1$s</string>
+    <string name="package_project">正在打包项目… %1$s</string>
+    <string name="package_building">正在生成 App… %1$d%%</string>
+    <string name="package_signing">正在签名…</string>
+    <string name="package_saving">正在保存到“下载”…</string>
+    <string name="package_keep_open">请保持此界面打开，打包可能需要几分钟。</string>
+    <string name="package_done">已保存 %1$s（%2$s）到 下载/Saplingagent。可以分享，或在“文件”里打开安装。</string>
+    <string name="package_done_private">已打包 %1$s（%2$s）。请用“分享”发送或保存。</string>
+    <string name="package_failed">打包失败：%1$s</string>
 </resources>

@@ -29,4 +29,26 @@
     <string name="log_copy">Copy log</string>
     <string name="log_copied">Log copied</string>
     <string name="log_loading">Reading the log…</string>
+    <string name="package_app">Package as app</string>
+    <string name="package_title">Package this project as an app</string>
+    <string name="package_message">Builds a new installable app on this phone with everything in the project (pages, Skills, chats and files) and the Linux system with every AI engine it uses. The local-secrets folder (AI accounts and keys) is always removed, so whoever installs it signs in with their own account. Packaged apps are for sharing, not for sale.</string>
+    <string name="package_suffix_hint">Name suffix, for example edited</string>
+    <string name="package_preview">Name: %1$s\nPackage: %2$s</string>
+    <string name="package_start">Package</string>
+    <string name="package_cancel">Cancel</string>
+    <string name="package_close">Close</string>
+    <string name="package_share">Share</string>
+    <string name="package_invalid_suffix">Enter 1–24 characters without / \\ : * ? \" &lt; &gt; |</string>
+    <string name="package_need_runtime">Start the project once before packaging it.</string>
+    <string name="package_no_space">Not enough free storage. Free about %1$s and try again.</string>
+    <string name="package_preparing">Preparing…</string>
+    <string name="package_system">Packing the Linux system and AI engines… %1$s</string>
+    <string name="package_project">Packing the project… %1$s</string>
+    <string name="package_building">Building the app… %1$d%%</string>
+    <string name="package_signing">Signing the app…</string>
+    <string name="package_saving">Saving to Downloads…</string>
+    <string name="package_keep_open">Keep this screen open. Packaging can take several minutes.</string>
+    <string name="package_done">Saved %1$s (%2$s) to Downloads/Saplingagent. Share it, or open it in Files to install it.</string>
+    <string name="package_done_private">Packaged %1$s (%2$s). Use Share to send or save it.</string>
+    <string name="package_failed">Packaging failed: %1$s</string>
 </resources>

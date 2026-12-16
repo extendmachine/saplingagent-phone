@@ -19,3 +19,8 @@ Source links and versions checked on 2026-12-07.
   and verified against the pinned SHA-256 in `start.sh`. Its official CLI
   and the user's account remain subject to the provider's terms.
   [Grok Build CLI requirements](https://docs.grok.com/build/overview)
+- apksig (Apache-2.0, The Android Open Source Project) signs apps packaged on
+  the phone (APK Signature Scheme v2/v3). The classes come from Android SDK
+  Build-Tools 36.0.0 `lib/apksigner.jar`. Checked 2026-12-15, TASK-20261215-001.
+  [apksig source](https://android.googlesource.com/platform/tools/apksig/) ·
+  [LICENSE](https://android.googlesource.com/platform/tools/apksig/+/refs/heads/main/LICENSE)

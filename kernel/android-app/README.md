@@ -131,6 +131,62 @@ into the packed project's `local-secrets/`; Settings can still change them.
   keeps its already unpacked project and its existing AI settings; uninstall
   first (this deletes that app's data) to use the preset.
 
+## Packaging a derived app on the phone (standalone only)
+
+Users can turn their modified project into a new app that others install.
+**Package as app** is on the start screen and on the runtime page, where it
+uses the `SaplingagentAndroid.packageApp()` WebView bridge (it only opens the
+native dialog). The user enters a name suffix and taps **Package**:
+
+- **Base:** the installed APK (`ApplicationInfo.sourceDir`). Its entries are
+  copied byte for byte, keeping their compression (`ApkDeriver`).
+- **Name:** `<this app's name>.<NN>-<suffix>`, for example
+  `Saplingagent（本机）.01-修改`. `NN` is a per-phone sequence. The label is
+  written as a literal into every `android:label` (`AxmlPatcher`).
+- **Package:** `<this package>.d<NN><first 6 hex of the signer SHA-256>`. The
+  share provider authority `<package>.share` is renamed with it. Class names
+  stay the same. The versionCode stays the same.
+- **Contents:**
+  - `assets/debian.tar.gz`: the live Linux system, with Grok Build and
+    anything installed with apt or npm. `dev`, `proc`, `sys`, `run`, `tmp`
+    and the project mount point are kept as empty directories. `root/.npm`
+    and `root/.cache` are left out.
+  - `assets/project.tar.gz`: the live project, including pages, Skills,
+    chats, files, Git and the AI tools in `.runtime/android-tools`.
+  - Always removed: `local-secrets/` (AI accounts, keys and the MiniMax
+    preset), `.cache/`, `logs/`, and runtime state (`.runtime/tmp`, launcher
+    temp/build, `go-path`, `mcp-access`, `*.lock`/`*.flock`, address and
+    session files, android-tools staging/cache/locks). Whoever installs the
+    app signs in with their own account.
+  - `assets/derivation.json`: name, package, number, time, base app and signer.
+    No user data.
+- **Links:** PRoot records symbolic links as host paths
+  (`/data/user/0/<package>/files/...`). `TarGzWriter` writes them back as
+  in-PRoot paths (`/usr/...`, `/opt/saplingagent/<folder>/...`), so they work
+  under the new package. Times are whole seconds, and the archived
+  `.runtime/tool-bindings.json` fingerprints are rounded to match, as the APK
+  build does.
+- **Signing:** APK Signature Scheme v2 and v3 with apksig (from Build-Tools
+  `lib/apksigner.jar`; `build.sh` includes `com/android/apksig/**`). The key
+  is an RSA key in this phone's Android Keystore. It cannot be exported, and
+  it is lost when the app is uninstalled.
+- **Output:** the result is kept in `files/derived/` (only the latest one) and
+  shared through the system share sheet (`ShareProvider`, read-only, not
+  exported). On Android 10 and later it is also saved to
+  `Download/Saplingagent`. Temporary files are in `files/.derive` and are
+  removed afterwards. Packaging needs about three times the base APK's size in
+  free storage.
+- **Limits:**
+  - The project keeps running while it is packed. Finish AI runs first.
+  - Each package is a new app. Installing over an earlier derived app does not
+    replace its unpacked project.
+  - Packaged apps are for sharing, not for sale.
+
+Host test: `bash kernel/android-app/test/derive-test.sh` builds a small
+standalone APK, derives from it with a throwaway key, and checks the result
+with `apksigner verify`, `zipalign -c`, `aapt2 dump badging/xmltree` and the
+archive contents.
+
 ## Termux launcher build and signing
 
 Use a JDK 17 or later, Android SDK Platform 35, Build-Tools 36.0.0 and Node.

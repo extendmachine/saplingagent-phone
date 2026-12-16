@@ -20,6 +20,7 @@ import android.system.OsConstants;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -119,6 +120,9 @@ public final class MainActivity extends Activity {
             }
             // Lets the page show Android-only guidance such as the keep-screen-on reminder.
             web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " SaplingagentAndroid/1");
+            // The runtime page offers "Package as app" when this object exists. It only opens
+            // the native confirmation dialog; nothing is packaged without the user's tap there.
+            web.addJavascriptInterface(new PageBridge(), "SaplingagentAndroid");
         }
         web.setWebViewClient(new ProjectWebClient());
         web.setWebChromeClient(new FileChooser());
@@ -184,7 +188,8 @@ public final class MainActivity extends Activity {
         icon.setImageResource(R.drawable.ic_sapling);
         screen.addView(icon, new LinearLayout.LayoutParams(dp(68), dp(68)));
         TextView title = new TextView(this);
-        title.setText(standalone ? R.string.standalone_name : R.string.app_name);
+        // A packaged (derived) app carries its own name in the manifest label.
+        title.setText(standalone ? getApplicationInfo().loadLabel(getPackageManager()) : getString(R.string.app_name));
         title.setTextSize(26);
         title.setTextColor(Color.rgb(21, 62, 45));
         title.setGravity(Gravity.CENTER);
@@ -202,6 +207,12 @@ public final class MainActivity extends Activity {
         start.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(216, 241, 152)));
         start.setOnClickListener(view -> startProject(true));
         screen.addView(start, new LinearLayout.LayoutParams(-2, -2));
+        if (standalone) {
+            Button pack = new Button(this);
+            pack.setText(R.string.package_app);
+            pack.setOnClickListener(view -> AppPackager.begin(this));
+            screen.addView(pack, new LinearLayout.LayoutParams(-2, -2));
+        }
         if (standalone) screen.addView(makeLogPanel(), new LinearLayout.LayoutParams(-1, 0, 1f));
         if (!standalone) {
             Button termux = new Button(this);
@@ -274,6 +285,7 @@ public final class MainActivity extends Activity {
         web.onResume();
         handler.removeCallbacks(poll);
         handler.post(poll);
+        if (standalone) AppPackager.resume(this);
     }
 
     @Override protected void onPause() {
@@ -290,6 +302,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        AppPackager.detach(this);
         visible = false;
         handler.removeCallbacksAndMessages(null);
         network.shutdownNow();
@@ -632,5 +645,14 @@ public final class MainActivity extends Activity {
         boolean isProject() { return port != 0; }
         static RuntimeAddress absent() { return new RuntimeAddress(0, "", Health.ABSENT); }
         static RuntimeAddress uncertain() { return new RuntimeAddress(0, "", Health.UNCERTAIN); }
+    }
+
+    /** Called from the local runtime page in the WebView (background thread). */
+    private final class PageBridge {
+        @JavascriptInterface public void packageApp() {
+            runOnUiThread(() -> {
+                if (!isFinishing()) AppPackager.begin(MainActivity.this);
+            });
+        }
     }
 }

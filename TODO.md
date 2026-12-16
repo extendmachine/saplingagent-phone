@@ -1,5 +1,28 @@
 # Current progress of SeedAgent
 
+## On-phone packaging of a derived app — TASK-20261215-001
+
+- 2026-12-15, Claude Code, `main`. Owner request with five decisions:
+  - rebuild from the installed APK;
+  - always remove `local-secrets/`;
+  - name `<original>.<NN>-<suffix>`;
+  - package everything the project uses;
+  - licensing is confirmed by the owner, and packages are not for sale.
+- New standalone feature **Package as app**, on the start screen and on the runtime page through the `SaplingagentAndroid.packageApp()` bridge:
+  - packs the live rootfs (Grok and apt/npm tools included) and the live project, without local-secrets, caches, logs or runtime state;
+  - rewrites the manifest package, the share authority and the labels;
+  - copies the other APK entries raw;
+  - signs v2/v3 with apksig and a key kept in the Android Keystore;
+  - saves to `Download/Saplingagent` and offers the share sheet.
+- New files: `AxmlPatcher`, `ApkDeriver`, `TarGzWriter`, `AppPackager`, `ShareProvider`, the manifest provider and strings (en/zh). `build.sh` bundles `com/android/apksig/**`. apksig (Apache-2.0) is recorded in REFERENCES and THIRD_PARTY_NOTICES.
+- Verified:
+  - `kernel/android-app/test/derive-test.sh` passes: v2 signature, zipalign, package `…standalone.d01abc123`, label `Saplingagent（本机）.01-修改`, renamed provider authority, class names unchanged, old v1 signature dropped, local-secrets and locks excluded, PRoot host-path links translated, long paths, replaced bindings;
+  - full sources compile;
+  - Android policy tests pass;
+  - kernel 42/42;
+  - manifest `--check`.
+- Not verified: packaging on the phone (Android Keystore signing, real rootfs/project size and time, Downloads/share), and installing and starting a derived app.
+
 ## Startup log on the Android start page — TASK-20261212-001 (continued)
 
 - 2026-12-12, Claude Code, `main` `42f2c6e`. Owner report: the MiniMax standalone build shows "start failed" on a customer phone that is not available here. The start page now shows a startup log (Refresh, Copy log) when starting fails or times out: app/device/storage/phase, the failure with its cause, extraction and start steps, and tails of the Android runtime, project launcher and runtime manager logs. Launcher revision 1 (versionCode 1000401) updates 1.0.4 installs in place.

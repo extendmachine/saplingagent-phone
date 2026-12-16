@@ -97,7 +97,7 @@ public final class StandaloneService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1,
             new Intent(this, StandaloneService.class).setAction(STOP), flags);
         return new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_sapling)
-            .setContentTitle(getString(R.string.standalone_name)).setContentText(getString(R.string.local_running))
+            .setContentTitle(getApplicationInfo().loadLabel(getPackageManager())).setContentText(getString(R.string.local_running))
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true)
             .addAction(new Notification.Action.Builder(null, getString(R.string.local_stop), stop).build()).build();
     }
