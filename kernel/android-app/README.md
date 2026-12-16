@@ -165,11 +165,13 @@ into the packed project's `local-secrets/`; Settings can still change them.
   only while `front/` is being edited and stops after a background rebuild.
 - Background tiers: when the app leaves the screen the runtime is told
   (idle services stop after 1 minute); after 5 minutes with no AI run the
-  page's JavaScript timers pause; after 30 minutes with no AI run the whole
-  project stops and the notification goes away. Reopening the app starts it
-  again. Memory-pressure callbacks stop idle services at once.
+  page is parked on a blank document, which stops its polls and releases the
+  page's renderer memory (a page with an unsent draft is kept and only its
+  timers pause); returning reloads the same page. After 30 minutes with no AI
+  run the whole project stops and the notification goes away; reopening the
+  app starts it again. Memory-pressure callbacks stop idle services at once.
 - "保持常驻 / Keep running" on the settings page (next to Package as app)
-  skips the 30-minute stop. Page timers still pause while hidden.
+  skips the 30-minute stop. The page is still parked while hidden.
 - Startup time per service and memory per process are on the settings page
   (services table) and in `logs/runtime-manager/`.
 

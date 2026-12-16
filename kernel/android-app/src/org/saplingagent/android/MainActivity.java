@@ -79,18 +79,31 @@ public final class MainActivity extends Activity {
     private String logReport = "";
     private ValueCallback<Uri[]> picker;
     private boolean visible;
-    // JavaScript timers of the page (heartbeats, status polls) pause after this long in the
-    // background with no AI running, so sleeping-capable services can actually go idle.
+    // After this long in the background with no AI running, the page is parked on a blank
+    // document so its polls (heartbeat, page-reading long poll) stop, sleeping-capable
+    // services go idle and the page's renderer memory is released. Returning reloads it.
+    // A page with an unsent draft is kept and only its timers pause.
     private static final long PAUSE_TIMERS_MS = 5 * 60_000L;
     // pauseTimers() applies to every WebView in the process and outlives this activity
     // (a configuration change such as night mode recreates it), so the flag is static.
     private static boolean timersPaused;
+    private String parkedUrl;
     private final Runnable pauseTimers = new Runnable() {
         @Override public void run() {
-            if (visible || timersPaused) return;
+            if (visible || timersPaused || parkedUrl != null) return;
             if (StandaloneService.aiActive) { handler.postDelayed(this, 60_000L); return; }
-            web.pauseTimers();
-            timersPaused = true;
+            web.evaluateJavascript("(function(){var f=document.querySelectorAll('textarea,input[type=text],input:not([type])');"
+                + "for(var i=0;i<f.length;i++)if(f[i].value&&f[i].value.trim())return true;return false;})()", draft -> {
+                if (visible || timersPaused || parkedUrl != null) return;
+                String current = web.getUrl();
+                if ("true".equals(draft) || current == null || !inApp(Uri.parse(current))) {
+                    web.pauseTimers();
+                    timersPaused = true;
+                    return;
+                }
+                parkedUrl = current;
+                web.loadUrl("about:blank");
+            });
         }
     };
     private boolean probing;
@@ -299,6 +312,11 @@ public final class MainActivity extends Activity {
         // Always resume: a previous activity instance may have paused the timers.
         web.resumeTimers();
         timersPaused = false;
+        if (parkedUrl != null) {
+            // Reload the parked page once the runtime answers (see updateRuntime).
+            loadedPort = 0;
+            loadedInstance = "";
+        }
         StandaloneService.appVisible(true);
     }
 
@@ -378,7 +396,10 @@ public final class MainActivity extends Activity {
                 loadedPort = found.port;
                 loadedInstance = found.instance;
                 pageFailed = false;
-                web.loadUrl("http://127.0.0.1:" + loadedPort + "/");
+                String parked = parkedUrl;
+                parkedUrl = null;
+                Uri previous = parked == null ? null : Uri.parse(parked);
+                web.loadUrl(previous != null && previous.getPort() == loadedPort ? parked : "http://127.0.0.1:" + loadedPort + "/");
             }
             return;
         }
