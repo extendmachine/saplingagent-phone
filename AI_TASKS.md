@@ -278,7 +278,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Scope: kernel/ui/setup/select-sheet.mjs (new, shared), kernel/ui/setup/main.tsx and styles.css, kernel/services/runtime-manager/status-page.mjs, kernel/manifest.json, records.
 - Out of scope: chat UI selects (front/, application-owned and not refreshed on the phone by KernelRefresh), release branch/tag, GitHub Releases.
 - Branch / checkout: `main`, root checkout, from `3381b38`.
-- Status: implemented; host tests and browser preview pass; phone check pending.
+- Status: implemented and pushed (`ffb633a`); host tests, browser preview and phone check pass (see TODO.md); dark mode not checked on the phone.
 
 ### TASK-20261215-002 — Phone-friendly settings and AI configuration pages
 

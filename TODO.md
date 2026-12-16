@@ -6,7 +6,7 @@
 - New `kernel/ui/setup/select-sheet.mjs`: on touch screens a tap on a `<select>` opens a bottom sheet (grip, title from the field label, large rows, check mark on the current choice, slide-up, closes on backdrop tap or Escape). The `<select>` stays the source of truth: choosing sets its value and fires `input`/`change`, so page logic and React state are unchanged. A finger that moves (scrolling) does not open it; mouse and desktop keep the normal list.
 - Used by the AI configuration page (`main.tsx`, language, start-from, engine, protocol) and embedded in the runtime settings page (language). Selects now have a drawn arrow instead of the system arrow on both pages.
 - Checks: setup UI 54/54, `tsc` OK, status page 12/12, kernel 42/42, manifest `--check` OK (378). Browser preview at 360 px: sheet opens with the right title and options, choosing updates React state (engine change disables the protocol field) and fires the settings page language request, Escape closes.
-- Phone: pending.
+- Phone (OnePlus, 360 dp, standalone APK built from `ffb633a` without a preset key, `adb install -r`): settings page and AI page both opened the styled sheet instead of the system list; choosing English on the settings page switched the page and back to 中文; the Agent engine sheet on the AI page showed the three engines with OpenCode checked; tapping outside closed it with the value unchanged; scrolling over the fields did not open it. Nothing was saved. Dark mode not checked on the phone.
 - Not covered: the chat page (`front/`) selects; they are application-owned and the phone's project copy of `front/` is not refreshed on APK update.
 
 ## Phone-friendly settings and AI configuration pages — TASK-20261215-002
