@@ -278,7 +278,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Scope: kernel/android-app (Java packager, manifest provider, strings, build.sh apksig inclusion, host test, README, REFERENCES), standalone start page entry, kernel/manifest.json, TODO.md.
 - Out of scope: GitHub Releases, release branch/tag, installing derived APKs on behalf of the user, store publication.
 - Branch / checkout: `main`, root checkout, from `1b1aaa0`.
-- Status: implemented and host-verified (see TODO.md); phone packaging and derived-app install not yet verified.
+- Status: implemented; phone packaging verified on 2026-12-15 after fixing the `/seed` key leak and ZIP modes (see TODO.md); derived-app install not yet verified.
 
 ### TASK-20261212-001 — Simple MiniMax chat APK with a build-time API key
 

@@ -106,7 +106,7 @@ docker run --rm --platform linux/arm64 --mount "type=bind,src=$libraries,dst=/ap
     rm -rf -- /opt/saplingagent
     tar --format=gnu --hard-dereference --exclude=./dev --exclude=./proc --exclude=./sys \
       --exclude=./run --exclude=./etc/hosts --exclude=./etc/hostname --exclude=./etc/resolv.conf \
-      --exclude=./.dockerenv --exclude=./apk-libs --exclude=./src --exclude=./build --exclude=./out \
+      --exclude=./.dockerenv --exclude=./apk-libs --exclude=./src --exclude=./build --exclude=./out --exclude=./seed \
       --exclude=./tmp/* --exclude=./usr/local/lib/node_modules/yarn -C / -czf /out/debian.tar.gz .
   '
 cp "$native/standalone/start.sh" "$assets/start.sh"

@@ -176,8 +176,8 @@
     },
     {
       "path": "kernel/android-app/build-standalone.sh",
-      "sha256": "858fecc593250d2dc1fd697b3380441a7c3363b3545130db27b89dc5b2202d5d",
-      "bytes": 6719,
+      "sha256": "e5e70ef298dd78d1b4bc90f4d0e735526de922dd6f2d0bf463a1dce346e9aa80",
+      "bytes": 6736,
       "executable": false
     },
     {
@@ -236,14 +236,14 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/ApkDeriver.java",
-      "sha256": "4d0be1ed67d7545b33ee8fde3e12842e93577d489b1d0094d9e53b77b7738214",
-      "bytes": 13900,
+      "sha256": "ee880f7745b5a92090a5fb3e4c919ee54a2f32f66db1fa1e0eec6ca4a4952569",
+      "bytes": 14109,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/AppPackager.java",
-      "sha256": "b9ecc7f66b935a6485382fe5f626aa3d0f363afe1ef70d2785c382654decdf19",
-      "bytes": 25581,
+      "sha256": "af1782f7a6c0ec76a859402be9b885952b8183f3f1d9382a1e6c300b3ef4890b",
+      "bytes": 26081,
       "executable": false
     },
     {
@@ -332,14 +332,14 @@
     },
     {
       "path": "kernel/android-app/test/ApkDeriverTest.java",
-      "sha256": "811afff22496089c4e86e034da61e81ebbc71073d92d685644d217196c534771",
-      "bytes": 5930,
+      "sha256": "ebd46c36178e1c4c6a648baf59ea9b06c8797aa6a9c335f2427ac95d3013a137",
+      "bytes": 6499,
       "executable": false
     },
     {
       "path": "kernel/android-app/test/derive-test.sh",
-      "sha256": "781c118eade11d21e53388f3876ffebcdc2c743d55f9b3abc8b6e47fd4abec68",
-      "bytes": 4893,
+      "sha256": "8c8e6b8f15539ff044ddb4f00fd1a3227e4771c577cb736bc51f33a155817d1d",
+      "bytes": 5026,
       "executable": true
     },
     {

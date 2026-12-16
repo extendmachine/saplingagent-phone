@@ -358,7 +358,7 @@ final class AppPackager {
             .put("signerSha256", signer)
             .put("base", new JSONObject().put("label", baseLabel).put("package", context.getPackageName())
                 .put("versionName", info.versionName).put("versionCode", info.versionCode))
-            .put("removed", new org.json.JSONArray().put("local-secrets"));
+            .put("removed", new org.json.JSONArray().put("local-secrets").put("/seed"));
         List<ApkDeriver.Entry> entries = new ArrayList<>();
         entries.add(new ApkDeriver.Entry("AndroidManifest.xml", manifest));
         entries.add(new ApkDeriver.Entry("assets/debian.tar.gz", system, systemCrc));
@@ -477,7 +477,7 @@ final class AppPackager {
 
         @Override public boolean skip(String relative, boolean directory) {
             owner.packing(R.string.package_system, relative, tar.compressedBytes());
-            return relative.equals("root/.npm") || relative.equals("root/.cache");
+            return skipsSystem(relative);
         }
 
         @Override public boolean emptyDirectory(String relative) {
@@ -488,6 +488,21 @@ final class AppPackager {
         @Override public byte[] replace(String relative) {
             return null;
         }
+    }
+
+    /**
+     * Linux system paths left out of a derived app. seed/ holds a preset AI key
+     * copy left by older preset builds: it is credentials, like local-secrets.
+     */
+    static boolean skipsSystem(String relative) {
+        return relative.equals("seed") || relative.equals("root/.npm") || relative.equals("root/.cache");
+    }
+
+    /** Project paths left out of a derived app: local-secrets and runtime state. */
+    static boolean skipsProject(String relative) {
+        if (ProjectFilter.SKIPPED.contains(relative)) return true;
+        return relative.startsWith(".runtime/") && relative.indexOf('/', 9) < 0
+            && (relative.endsWith(".lock") || relative.endsWith(".flock"));
     }
 
     /** The project without local-secrets (AI accounts and keys) and runtime state. */
@@ -509,9 +524,7 @@ final class AppPackager {
 
         @Override public boolean skip(String relative, boolean directory) {
             owner.packing(R.string.package_project, relative, tar.compressedBytes());
-            if (SKIPPED.contains(relative)) return true;
-            return relative.startsWith(".runtime/") && relative.indexOf('/', 9) < 0
-                && (relative.endsWith(".lock") || relative.endsWith(".flock"));
+            return skipsProject(relative);
         }
 
         @Override public boolean emptyDirectory(String relative) {

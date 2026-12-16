@@ -46,6 +46,13 @@ public final class ApkDeriverTest {
         expect(strings.contains(label), "literal label");
         expect(ByteBuffer.wrap(manifest).order(ByteOrder.LITTLE_ENDIAN).getInt(4) == manifest.length, "manifest size");
 
+        expect(AppPackager.skipsSystem("seed"), "preset key seed skipped");
+        expect(AppPackager.skipsSystem("root/.npm") && !AppPackager.skipsSystem("root/.grok"), "system cache rules");
+        expect(AppPackager.skipsProject("local-secrets"), "local-secrets skipped");
+        expect(AppPackager.skipsProject(".runtime/kernel-operation.lock"), "runtime lock skipped");
+        expect(!AppPackager.skipsProject(".runtime/android-tools/runtimes"), "AI tools kept");
+        expect(!AppPackager.skipsProject("data/logs") && AppPackager.skipsProject("logs"), "only top-level logs skipped");
+
         Path files = work.toPath().resolve("files");
         Path project = files.resolve("Saplingagent");
         Files.createDirectories(project.resolve("local-secrets"));
@@ -71,7 +78,7 @@ public final class ApkDeriverTest {
         try (TarGzWriter tar = new TarGzWriter(archive, hostToGuest)) {
             tar.addTree(project, new TarGzWriter.Filter() {
                 @Override public boolean skip(String relative, boolean directory) {
-                    return relative.equals("local-secrets") || relative.endsWith(".lock");
+                    return AppPackager.skipsProject(relative);
                 }
                 @Override public boolean emptyDirectory(String relative) {
                     return false;

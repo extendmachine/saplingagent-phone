@@ -70,6 +70,7 @@ final class ApkDeriver {
         long crc;
         long compressed;
         long size;
+        int madeBy;
         long external;
         long localOffset;
     }
@@ -119,7 +120,7 @@ final class ApkDeriver {
                 target.write(localHeader(name, flags, original.method, original.time, original.date, original.crc, original.compressed, original.size));
                 copy(new RandomAccessInput(source), target, original.compressed, progress);
                 central.add(centralHeader(name, flags, original.method, original.time, original.date, original.crc,
-                    original.compressed, original.size, original.external, offset));
+                    original.compressed, original.size, original.madeBy, original.external, offset));
             }
             for (Entry entry : pending.values()) central.add(writeNew(target, entry, progress));
             long start = target.count;
@@ -165,7 +166,8 @@ final class ApkDeriver {
                 if (copied != entry.size) throw new IOException(entry.name + " changed while it was being packaged");
             }
         }
-        return centralHeader(name, flags, 0, 0, date, entry.crc, entry.size, entry.size, 0, offset);
+        // Made by version 2.0 on MS-DOS: no Unix mode, so unzip tools use their defaults.
+        return centralHeader(name, flags, 0, 0, date, entry.crc, entry.size, entry.size, 20, 0, offset);
     }
 
     private static byte[] localHeader(byte[] name, int flags, int method, int time, int date, long crc, long compressed, long size) throws IOException {
@@ -178,10 +180,10 @@ final class ApkDeriver {
     }
 
     private static byte[] centralHeader(byte[] name, int flags, int method, int time, int date, long crc, long compressed,
-                                        long size, long external, long offset) throws IOException {
+                                        long size, int madeBy, long external, long offset) throws IOException {
         if (offset > LIMIT) throw new IOException("The derived app is larger than 4 GB, which this packager does not support.");
         ByteBuffer header = ByteBuffer.allocate(46 + name.length).order(ByteOrder.LITTLE_ENDIAN);
-        header.putInt(CENTRAL).putShort((short) (3 << 8 | 20)).putShort((short) 20).putShort((short) flags)
+        header.putInt(CENTRAL).putShort((short) madeBy).putShort((short) 20).putShort((short) flags)
             .putShort((short) method).putShort((short) time).putShort((short) date).putInt((int) crc)
             .putInt((int) compressed).putInt((int) size).putShort((short) name.length).putShort((short) 0)
             .putShort((short) 0).putShort((short) 0).putShort((short) 0).putInt((int) external).putInt((int) offset).put(name);
@@ -226,6 +228,7 @@ final class ApkDeriver {
                 int nameLength = records.getShort(position + 28) & 0xffff;
                 int extraLength = records.getShort(position + 30) & 0xffff;
                 int commentLength = records.getShort(position + 32) & 0xffff;
+                entry.madeBy = records.getShort(position + 4) & 0xffff;
                 entry.external = records.getInt(position + 38) & LIMIT;
                 entry.localOffset = records.getInt(position + 42) & LIMIT;
                 if (entry.compressed == LIMIT || entry.size == LIMIT || entry.localOffset == LIMIT) {

@@ -55,6 +55,7 @@ grep -q 'android:name(0x01010003)="org.saplingagent.android.MainActivity"' <<<"$
 unzip -l "$derived" | grep -q 'assets/derivation.json' || fail 'derivation.json'
 unzip -l "$derived" | grep -q 'META-INF/.*\.RSA' && fail 'old v1 signature kept'
 unzip -l "$derived" | grep -q 'classes.dex' || fail 'classes.dex'
+(cd "$work" && unzip -o -q "$derived" assets/derivation.json && [[ -r assets/derivation.json ]]) || fail 'unzip mode of new entries'
 mkdir "$work/out"
 unzip -p "$derived" assets/project.tar.gz | tar -xzf - -C "$work/out"
 listing="$(unzip -p "$derived" assets/project.tar.gz | tar -tvzf -)"

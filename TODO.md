@@ -21,7 +21,12 @@
   - Android policy tests pass;
   - kernel 42/42;
   - manifest `--check`.
-- Not verified: packaging on the phone (Android Keystore signing, real rootfs/project size and time, Downloads/share), and installing and starting a derived app.
+- Phone test 2026-12-15 (OnePlus PGKM10, over the MiniMax install, data kept):
+  - Packaging works: Android Keystore signing, 607 MB APK in about 40 s, saved to `Download/Saplingagent`; v2/v3 signature, zipalign, package `…standalone.d017090f5`, label and share authority checked on the Mac.
+  - **Found and fixed a key leak**: the first package contained the MiniMax key at rootfs `/seed/api-keys/…`. `build-standalone.sh` bind-mounts the preset key at `/seed` and its rootfs tar did not exclude it, so the private MiniMax APK carries an extra copy there. Fix: `--exclude=./seed` in `build-standalone.sh`; the on-device packager skips `seed` (`AppPackager.skipsSystem`, unit-tested with the project rules). The leaked package was deleted from the phone and the Mac. The second package (`.02-2`) has 0 key matches and no `/seed`.
+  - Fixed: central records claimed Unix with mode 0, so desktop unzip produced mode-000 files. Copied entries now keep their made-by; new entries use MS-DOS.
+  - Not verified: installing and starting a derived app. `adb install` waited on the phone's install confirmation and was stopped; the second package is still in `Download/Saplingagent` for a manual install.
+  - Follow-up: the existing private MiniMax APK still has `/seed` in its rootfs (the key is in that APK anyway). Rebuild it with the fixed script before handing it out again. Installs from it keep `/seed` on the phone, but derived packages now skip it.
 
 ## Startup log on the Android start page — TASK-20261212-001 (continued)
 
