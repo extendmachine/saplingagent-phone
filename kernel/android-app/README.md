@@ -136,7 +136,10 @@ into the packed project's `local-secrets/`; Settings can still change them.
 Users can turn their modified project into a new app that others install.
 **Package as app** is on the start screen and on the runtime page, where it
 uses the `SaplingagentAndroid.packageApp()` WebView bridge (it only opens the
-native dialog). The user enters a name suffix and taps **Package**:
+native dialog). The runtime page comes from the project's kernel, which an APK
+update does not replace, so the app also adds the button to that page after it
+loads (projects extracted by an older APK show it too). The user enters a name
+suffix and taps **Package**:
 
 - **Base:** the installed APK (`ApplicationInfo.sourceDir`). Its entries are
   copied byte for byte, keeping their compression (`ApkDeriver`).

@@ -577,6 +577,19 @@ public final class MainActivity extends Activity {
             return true;
         }
 
+        /**
+         * The runtime settings page comes from the project's kernel, which an APK update
+         * does not replace. Add the Package as app button there so every project has it.
+         */
+        @Override public void onPageFinished(WebView view, String url) {
+            if (!standalone || url == null || !"/__saplingagent/runtime".equals(Uri.parse(url).getPath())) return;
+            view.evaluateJavascript("(function(label){var b=document.getElementById('package-app');"
+                + "if(!b){var a=document.querySelector('.actions');if(!a)return;b=document.createElement('button');"
+                + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"
+                + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};})("
+                + org.json.JSONObject.quote(getString(R.string.package_app)) + ")", null);
+        }
+
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (request.isForMainFrame() && visible) {
                 pageFailed = true;

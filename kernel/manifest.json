@@ -188,8 +188,8 @@
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "26db1ce5a0f72d4e8801cbaddcde0e023f6c30abfcacbd59bef02a7e14d2b19a",
-      "bytes": 13310,
+      "sha256": "405505726882c8768b33b11dc73872ea647c5fe74ecb552e51283e596c7d1dda",
+      "bytes": 13508,
       "executable": false
     },
     {
@@ -254,8 +254,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "fe8b334957fc069f8701b89b9dea869b2ba090e8726d8e4d5a757fd85e19b4fd",
-      "bytes": 29626,
+      "sha256": "4297ad175f217b4a96f1ddb7fe4fdafcac569f5f88a7d961ce57f06c04734a2f",
+      "bytes": 30534,
       "executable": false
     },
     {
