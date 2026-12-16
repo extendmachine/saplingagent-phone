@@ -278,7 +278,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Scope: kernel/ui/setup/select-sheet.mjs, kernel/control-page.mjs, kernel/localization/help.mjs, kernel/android-app (bundle and inject the picker; build and host-test scripts; README), front/ (application copy of the picker, touch-sized controls, duplicate status texts), kernel/manifest.json, front/SERVICE.md, records.
 - Out of scope: replacing unchanged application files on APK update (ownership decision left to the owner), the kernel maintenance worker page (runs from a copied file set; covered on the phone by injection), release branch/tag, GitHub Releases.
 - Branch / checkout: `main`, root checkout, from `3d4a43e`.
-- Status: implemented; host tests and browser preview pass; phone check pending.
+- Status: implemented and pushed (`4517ce2`); host tests, browser preview and phone check pass (see TODO.md).
 
 ### TASK-20261215-003 — Styled picker instead of the system dropdown list
 

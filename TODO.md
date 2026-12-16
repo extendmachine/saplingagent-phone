@@ -7,7 +7,8 @@
 - Everywhere: the Android app bundles the picker (`res/raw/select_sheet.js`, made by `build.sh`) and runs it on every project page it loads, so the chat page, help, maintenance and the user's own pages get it even with old project files. The kernel control page and help page also embed it; the chat page installs its own application copy (`front/select-sheet.mjs`) for phone browsers.
 - Chat page on touch screens: header language/settings, conversation selector, new-conversation, engine/model selectors and buttons are finger-sized (36–38 px, 13 px text); "正在加载模型…" no longer shows twice; "历史记录不可用" no longer shows twice.
 - Checks: front tests 105/105 and `tsc -b` OK; kernel 42/42; status page 12/12; setup UI 54/54 and `tsc` OK; launcher language 5/5; localization 9/9; ai-config 99/99; derive-test OK; manifest `--check` OK (378). Browser preview of the chat page at 360 px: picker opens with the right title and options, back closes it, search filters a 30-entry list and shows an empty state, choosing fires `change`, controls 36–38 px, no horizontal overflow.
-- Phone: pending.
+- Phone (standalone APK from `4517ce2`, no preset key, `adb install -r`): on the phone's existing, older chat page the engine dropdown opened the styled sheet (Codex / OpenCode / Claude Agent ✓ / Grok Build) through the app's injection; the Android back button closed it and left the page and selection unchanged; the help page language dropdown opened the sheet ("语言", 简体中文 ✓) and back closed it. Nothing was changed or saved; the phone was left on the chat page.
+- Noticed, not changed: the help page still describes only the desktop install (macOS/Windows terminal); there is no Android section.
 - Not done: an APK update still does not replace the phone project's own chat-page files, so the chat-page size fixes reach new installs only (the picker reaches every install through injection).
 
 ## Styled picker instead of the system dropdown list — TASK-20261215-003
