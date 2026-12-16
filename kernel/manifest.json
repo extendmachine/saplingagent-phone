@@ -1760,8 +1760,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/manager.mjs",
-      "sha256": "2c8c3e92182dcc4c0aa56294f6595c1ac3a2b251d725d420f51cb2f1e3a8760d",
-      "bytes": 43003,
+      "sha256": "c7cb6b17fdd566ad029d64b3af4f2e079afcc581491a52026bd0d01bed49ff78",
+      "bytes": 43533,
       "executable": false
     },
     {
@@ -1820,8 +1820,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/status.mjs",
-      "sha256": "b1fec8cc674143e82a4fbc4ab8927b47af50f0ec3e6074233d73d4d3cb950249",
-      "bytes": 2843,
+      "sha256": "77cdb188bfb479aeeaef388c0e06a7bc2d005a166d34d23acf91d4b349a6c317",
+      "bytes": 2913,
       "executable": false
     },
     {

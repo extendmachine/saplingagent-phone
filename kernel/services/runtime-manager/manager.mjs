@@ -318,22 +318,22 @@ export class RuntimeManager {
     if (this.waking.has(name) || this.sleeping.has(name)) return this.sleeping.get(name);
     const child = this.children.get(name);
     const definition = this.activeDefinitions.find(x => x.name === name);
-    if (!alive(child) || !child.internalPort || !definition) return Promise.resolve(false);
+    if (!alive(child) || !child.internalPort || !definition) return Promise.resolve('not-running');
     const work = (async () => {
       let gated = false;
       if (!definition.project || definition.drain) {
         try { await this.json(child.internalPort, '/internal/runtime/prepare', 'POST'); gated = true; }
-        catch (error) { if (error.status !== 404) return false; }
+        catch (error) { if (error.status !== 404) return error.code === 'RUNTIME_BUSY' ? 'busy' : 'prepare-failed:' + (error.code || error.name || 'ERROR'); }
       }
       // A request that arrived meanwhile keeps the service running.
       if (this.proxies.get(name)?.active || this.closed) {
         if (gated) await this.json(child.internalPort, '/internal/runtime/release', 'POST').catch(() => {});
-        return false;
+        return 'connection';
       }
       await this.stopChild(name);
       void this.log('service_slept', { service: name, activity: this.activity });
-      return true;
-    })().finally(() => this.sleeping.delete(name));
+      return 'slept';
+    })().catch(error => 'failed:' + (error.code || 'ERROR')).finally(() => this.sleeping.delete(name));
     this.sleeping.set(name, work);
     return work;
   }
@@ -342,8 +342,15 @@ export class RuntimeManager {
     this.reclaiming = true;
     try {
       const limit = force ? 0 : this.activity === 'background' ? 60000 : this.idleMs();
-      for (const [name, proxy] of this.proxies)
-        if (alive(this.children.get(name)) && !proxy.active && proxy.idleFor() >= limit) await this.sleepService(name);
+      // Kept for status: why each running service is still awake.
+      const services = {};
+      for (const [name, proxy] of this.proxies) {
+        if (!alive(this.children.get(name))) continue;
+        const idleMs = proxy.idleFor();
+        services[name] = { connections: proxy.active, idleMs };
+        if (!proxy.active && idleMs >= limit) services[name].result = await this.sleepService(name) || 'pending';
+      }
+      this.lastReclaim = { at: new Date().toISOString(), activity: this.activity, limitMs: limit, services };
     } finally { this.reclaiming = false; }
   }
   // The host app reports foreground/background, and memory pressure as "trim".
