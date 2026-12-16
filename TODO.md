@@ -20,7 +20,8 @@
   - derive-test with the new kernel refresh test (untouched file updated, local edit kept, new executable file added, app files and dependency trees untouched);
   - both pages rendered at 390 px in light and dark mode with mock data; the spinner shows on Restart and on Save.
 - Seen, not fixed: 3 runtime-manager tests fail before and after this change (`registered independent frontend/backend…`, two static mode tests).
-- Not verified yet: the new pages on the phone (needs the rebuilt standalone APK).
+- Phone check 2026-12-15 (OnePlus PGKM10): standalone APK built from `ad3e22f` (no preset key) installed over the existing install with data kept. On the first start the kernel refresh brought the new pages into the extracted project: settings page shows the new layout with Package as app and without Open logs; Configure AI shows a spinner while preparing; the AI settings page rebuilt itself with the new styles; at 360 dp the header first clipped Finish AI settings, fixed in `ad3e22f` (compact controls that wrap) and rechecked on the phone.
+- Not verified on the phone: dark mode (the phone is in light mode), the waiting spinner on Save in the AI settings page (checked in the browser only).
 
 ## On-phone packaging of a derived app — TASK-20261215-001
 

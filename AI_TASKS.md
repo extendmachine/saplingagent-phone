@@ -278,7 +278,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Scope: kernel/services/runtime-manager/status-page.mjs, kernel/ui/setup (styles and button states), kernel/localization strings, kernel/android-app (refresh kernel-owned files of an extracted project after an APK upgrade, so the phone gets the new pages), kernel/manifest.json, docs and records.
 - Out of scope: chat UI (front/), release branch/tag, GitHub Releases.
 - Branch / checkout: `main`, root checkout, from `783ffe0`.
-- Status: in progress.
+- Status: implemented; host tests pass and both pages checked on the phone (see TODO.md); dark mode not checked on the phone.
 
 ### TASK-20261215-001 — Package a derived APK on the phone
 
