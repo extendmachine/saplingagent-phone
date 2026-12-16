@@ -272,6 +272,15 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261216-001 — Resident or on-demand services, auto frontend, phone memory tiers
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-16: implement the agreed plan (slow-starting parts stay resident, fast ones start on use; share common parts). This task covers plan phases 0–3; phase 4 (one main app hosting several projects) and phase 5 (shared application dependencies, needs a rule change) are not started.
+- Scope: kernel/services/runtime-manager (on-demand.mjs, front-auto.mjs, manager, gateway, server, services, static-frontend, status, status page, tests, CONTRACT/SERVICE), kernel/scripts/dev.mjs and launcher/cli.mjs, kernel/localization/runtime-messages.mjs, kernel/android-app (start.sh, StandaloneService, MainActivity, strings, README), kernel/manifest.json, docs/project-services.html, records.
+- Out of scope: phase 4/5, application services under backend/ (unchanged), release branch/tag, GitHub Releases.
+- Branch / checkout: `main`, root checkout, from `e92a283`.
+- Scope added during the task: front/features/page-context/PageContextBridge.tsx (stop while hidden), backend/app-builder/CONTRACT.md (note).
+- Status: implemented and phone-checked (`ea6394e` … `4b6eeed`); host tests pass apart from failures that already existed; details and unverified points in TODO.md. Phase 4/5 not started.
+
 ### TASK-20261215-004 — Styled picker on every page, plus phone fixes on the chat page
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-15: give every page (chat page included) the same styled dropdown, and fix whatever else needs fixing.
