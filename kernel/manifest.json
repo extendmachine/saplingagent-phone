@@ -260,8 +260,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "6a6b6a000fea7890ddef70615c35cb8a9ed6236389b9c19f893705f21ca8427c",
-      "bytes": 34789,
+      "sha256": "d1b6c42af672ad4c555ceb10806dc02be8e55351c5d7b894422e1b41ab355274",
+      "bytes": 35041,
       "executable": false
     },
     {

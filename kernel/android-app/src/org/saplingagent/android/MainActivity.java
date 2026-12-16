@@ -82,7 +82,9 @@ public final class MainActivity extends Activity {
     // JavaScript timers of the page (heartbeats, status polls) pause after this long in the
     // background with no AI running, so sleeping-capable services can actually go idle.
     private static final long PAUSE_TIMERS_MS = 5 * 60_000L;
-    private boolean timersPaused;
+    // pauseTimers() applies to every WebView in the process and outlives this activity
+    // (a configuration change such as night mode recreates it), so the flag is static.
+    private static boolean timersPaused;
     private final Runnable pauseTimers = new Runnable() {
         @Override public void run() {
             if (visible || timersPaused) return;
@@ -294,7 +296,9 @@ public final class MainActivity extends Activity {
         super.onStart();
         if (!standalone) return;
         handler.removeCallbacks(pauseTimers);
-        if (timersPaused) { web.resumeTimers(); timersPaused = false; }
+        // Always resume: a previous activity instance may have paused the timers.
+        web.resumeTimers();
+        timersPaused = false;
         StandaloneService.appVisible(true);
     }
 
