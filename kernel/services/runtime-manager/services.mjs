@@ -7,7 +7,7 @@ import { portKeys } from './ports.mjs';
 const invalid = (message, service) => Object.assign(new Error(message), { code: 'INVALID_SERVICES', ...(service ? { service } : {}) });
 const names = /^[a-z][a-z0-9_-]{0,63}$/;
 const excluded = new Set(['runtime-manager', 'mcp-runtime', 'ai-config']);
-const fields = new Set(['name', 'enabled', 'cwd', 'command', 'file', 'args', 'port', 'dependsOn', 'env', 'healthPath', 'healthCheck', 'drain', 'timeoutMs']);
+const fields = new Set(['name', 'enabled', 'cwd', 'command', 'file', 'args', 'port', 'dependsOn', 'env', 'healthPath', 'healthCheck', 'drain', 'timeoutMs', 'lifecycle']);
 const strings = value => Array.isArray(value) && value.every(x => typeof x === 'string' && !x.includes('\0'));
 const exists = file => fs.access(file).then(() => true, () => false);
 export const servicePortEnv = name => `SEED_${name.replaceAll('-', '_').toUpperCase()}_PORT`;
@@ -57,6 +57,8 @@ export async function loadProjectServices(root, builtins) {
       if (entry.healthCheck !== undefined && !['http', 'tcp', 'process'].includes(entry.healthCheck)) throw invalid('Use http, tcp or process readiness.', name);
       if (entry.healthPath !== undefined && (typeof entry.healthPath !== 'string' || !entry.healthPath.startsWith('/') || /[\r\n\0]/.test(entry.healthPath))) throw invalid('Service healthPath must be a local HTTP path.', name);
       if (entry.drain !== undefined && typeof entry.drain !== 'boolean') throw invalid('Service drain must be a boolean.', name);
+      if (entry.lifecycle !== undefined && !['resident', 'on-demand'].includes(entry.lifecycle)) throw invalid('Service lifecycle must be resident or on-demand.', name);
+      if (entry.lifecycle === 'on-demand' && entry.healthCheck === 'process') throw invalid('An on-demand service needs a port with http or tcp readiness.', name);
       if (entry.timeoutMs !== undefined && (!Number.isInteger(entry.timeoutMs) || entry.timeoutMs < 100 || entry.timeoutMs > 300000)) throw invalid('Service timeoutMs must be between 100 and 300000.', name);
       const check = entry.healthCheck || 'http';
       project.set(name, { ...entry, healthCheck: check, healthPath: entry.healthPath || '/', ...(check !== 'process' && entry.port === undefined ? { port: 4500 } : {}), project: true, drain: entry.drain === true });

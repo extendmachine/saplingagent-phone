@@ -86,6 +86,17 @@ export function createControlHandler(options) {
         else await manager.releaseAgentForConfiguration(ownerPid);
         return send(res,200,{ instanceId: manager.instanceId, prepared });
       }
+      if (req.method === 'POST' && route === '/api/runtime/activity') {
+        // The host app (Android) reports foreground, background or memory pressure.
+        requireBearer(req, options.token);
+        let bytes = 0; const chunks = [];
+        for await (const chunk of req) { bytes += chunk.length; if (bytes > 256) return send(res,400,{error:{code:'INVALID_ACTIVITY',message:'Use foreground, background or trim.'}}); chunks.push(chunk); }
+        let input; try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch {}
+        if (!input || Array.isArray(input) || typeof input !== 'object' || Object.keys(input).length !== 1 || !['foreground','background','trim'].includes(input.state))
+          return send(res,400,{error:{code:'INVALID_ACTIVITY',message:'Use foreground, background or trim.'}});
+        manager.setActivity?.(input.state);
+        return send(res,200,{ activity: manager.activity || 'foreground' });
+      }
       if (await kernelRequest(req,res,options,route,send)) return;
       if (req.method === 'GET' && route === '/health') return send(res, 200, { ready: true, service: 'runtime-manager' });
       if (req.method === 'GET' && route === '/api/runtime/status') return send(res, 200, await projectStatus(manager));

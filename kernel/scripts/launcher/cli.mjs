@@ -5,7 +5,7 @@ import { normalizeLanguage, describeError, formatMessage } from '../../localizat
 import { launcherMessages } from '../../localization/launcher-messages.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -278,6 +278,14 @@ async function start(noOpen) {
   }
   await localSetup();
   const config = JSON.parse(await fs.readFile(path.join(root, 'config/runtime.json'), 'utf8'));
+  if (process.env.SAPLING_SINGLE_PROCESS === '1') {
+    // Host apps (Android) run the runtime manager in this process instead of a
+    // second Node process; it owns signals and exits on its own.
+    Object.assign(process.env, env);
+    process.chdir(root);
+    await import(pathToFileURL(path.join(root, 'scripts/dev.mjs')).href);
+    return;
+  }
   const child = spawn(process.execPath, [path.join(root, 'scripts/dev.mjs')], { cwd: root, env, detached: false, stdio: ['inherit', 'pipe', 'pipe'] });
   let ended = false, interrupted = false, stopRequested = false, launched = false, startupOutput = '', frontPort = config.frontPort;
   child.stdout.on('data', chunk => {

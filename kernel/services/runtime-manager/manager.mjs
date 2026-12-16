@@ -10,6 +10,9 @@ import {prepareProviderTools,runtimeEngines} from '../../tooling/providers.mjs';
 import {buildStaticFrontend, frontendSettings} from './static-frontend.mjs';
 import { readMcpAccess } from '../../contracts/mcp-access.mjs';
 import { alive as capsuleAlive, storedSession } from '../../configuration/session.mjs';
+import { readFileSync } from 'node:fs';
+import { ActivationProxy, freePort, portEnvNames } from './on-demand.mjs';
+import { FrontFingerprint, readStamp, writeStamp, modeWatchScript } from './front-auto.mjs';
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const failure = (code, message, service) => Object.assign(new Error(message), { code, service });
@@ -18,6 +21,12 @@ const alive = child => child && child.exitCode === null && child.signalCode === 
 const bindConflict = /\bEADDRINUSE\b|listen EACCES|Port \d+ is already in use/i;
 const readinessGraceMs = 200;
 const listenerPreload = new URL('./listener-ready.mjs', import.meta.url).href;
+// Resident memory of a process in MB (Linux only; used for the status page).
+export function rssMb(pid) {
+  if (process.platform !== 'linux' || !pid) return undefined;
+  try { const match = /VmRSS:\s+(\d+)/.exec(readFileSync(`/proc/${pid}/status`, 'utf8')); return match ? Math.round(Number(match[1]) / 1024) : undefined; }
+  catch { return undefined; }
+}
 export async function availablePort(port) {
   await new Promise((resolve, reject) => {
     const probe = net.createServer();
@@ -33,19 +42,26 @@ export class RuntimeManager {
     this.intentional = new Set(); this.error = null; this.operation = null; this.closed = false;
     this.gatewayWrites = 0; this.activeDefinitions = definitions; this.projectPorts = {};
     this.controlAbort = new AbortController();
+    this.proxies = new Map(); this.waking = new Map(); this.sleeping = new Map();
+    this.timings = {}; this.activity = 'foreground'; this.frontState = null;
   }
   state() {
     return { applicationRoot:path.resolve(this.root),instanceId: this.instanceId, generation: this.generation, phase: this.phase, busy: !!this.operation || !!this.maintenance, canRestart: !this.operation && !this.maintenance && !this.aiHold && !this.closed, jobId: this.jobId || null, scope: this.scope || 'all', error: this.error,
       frontendMode: this.config?.frontendMode || 'development',
       aiConfiguring: Boolean(this.aiHold),
       aiConnection: this.config?.externalMcpOnly ? 'external-mcp' : 'builtin',
+      frontendServing: this.servingStatic() ? 'static' : 'development',
+      activity: this.activity,
+      timings: this.timings,
       ports: this.config ? Object.fromEntries(portKeys.map(key => [key, this.config[key]])) : null,
-      services: [...this.children].map(([name, child]) => {
+      services: [...[...this.children].map(([name, child]) => {
         const definition = name === 'front' ? this.frontDefinition : this.activeDefinitions.find(x => x.name === name);
         const portKey = definition?.portKey || (name === 'front' ? 'frontPort' : null);
         const port = portKey ? this.config?.[portKey] : definition?.port;
-        return { name, pid: child.pid || null, running: !!alive(child), healthCheck: definition?.healthCheck || 'http', ...(Number.isInteger(port) ? { port } : {}), ...(definition?.project ? { project: true } : {}) };
-      }) };
+        return { name, pid: child.pid || null, running: !!alive(child), healthCheck: definition?.healthCheck || 'http', ...(Number.isInteger(port) ? { port } : {}), ...(definition?.project ? { project: true } : {}), ...(this.proxies.has(name) ? { onDemand: true } : {})};
+      }), ...this.activeDefinitions.filter(definition => this.proxies.has(definition.name) && !this.children.has(definition.name)).map(definition => ({
+        name: definition.name, pid: null, running: false, sleeping: true, onDemand: true, healthCheck: definition.healthCheck || 'http', ...(Number.isInteger(definition.port) ? { port: definition.port } : {}), ...(definition.project ? { project: true } : {})
+      }))] };
   }
   async log(event, fields = {}) {
     try {
@@ -97,6 +113,11 @@ export class RuntimeManager {
     }
     const failed = () => {
       if (this.closed || this.intentional.has(child)) return;
+      if (definition.lifecycle === 'on-demand' && this.proxies.has(definition.name)) {
+        // A sleeping-capable service that exits is started again by its next request.
+        if (this.children.get(definition.name) === child) this.children.delete(definition.name);
+        void this.log('on_demand_exited', { service: definition.name }); return;
+      }
       this.error = { code: 'SERVICE_EXITED', message: `${definition.name} stopped. Check its local terminal diagnostics and retry.`, service: definition.name };
       this.phase = 'failed'; void this.log('service_exited', { service: definition.name });
     };
@@ -171,6 +192,7 @@ export class RuntimeManager {
     this.children.delete(name);
   }
   async stopOwnedServices({includeFront = false} = {}) {
+    await this.closeProxies();
     const names = [...this.children.keys()].reverse().filter(name => name !== 'front');
     if (includeFront && this.children.has('front')) names.push('front');
     const pending = [];
@@ -216,13 +238,124 @@ export class RuntimeManager {
     for (const definition of plan) {
       this.activeDefinitions.push(definition);
       if (definition.port) await availablePort(definition.port);
-      this.phase = 'starting'; this.launch(definition, config);
+      if (this.onDemand(definition)) { await this.openProxy(definition); continue; }
+      this.phase = 'starting';
+      const began = Date.now();
+      this.launch(definition, config);
       // The Agent's HTTP service can serve project requests while its model is offline.
       await this.waitHealth(definition, definition.timeoutMs || this.healthTimeout);
+      this.recordTiming(definition.name, began);
     }
-    for (const definition of this.activeDefinitions) await this.requireLiveChild(definition.name);
+    for (const definition of this.activeDefinitions) if (!this.proxies.has(definition.name)) await this.requireLiveChild(definition.name);
     if (this.closed) throw failure('MANAGER_STOPPED', 'Runtime manager is stopping.');
     this.config = config;
+  }
+  recordTiming(name, began, woke = false) {
+    const ms = Date.now() - began;
+    this.timings[name] = { ms, woke, at: new Date().toISOString() };
+    void this.log(woke ? 'service_woken' : 'service_ready', { service: name, ms, ...(rssMb(this.children.get(name)?.pid) !== undefined ? { rssMb: rssMb(this.children.get(name)?.pid) } : {}) });
+  }
+  idleMs() {
+    const minutes = this.config?.idleStopMinutes;
+    return (Number.isFinite(minutes) && minutes >= 1 && minutes <= 1440 ? minutes : 10) * 60000;
+  }
+  // Fast-starting services sleep until first used (see on-demand.mjs).
+  onDemand(definition) {
+    return definition.lifecycle === 'on-demand' && this.config?.serviceLifecycle !== 'resident' && Number.isInteger(definition.port) &&
+      definition.healthCheck !== 'process' && (definition.project || !!portEnvNames[definition.portKey]);
+  }
+  async openProxy(definition) {
+    const proxy = new ActivationProxy({ name: definition.name, wake: () => this.wakeService(definition.name) });
+    try { await proxy.listen(definition.port); }
+    catch (error) { throw failure(['EADDRINUSE', 'EACCES'].includes(error.code) ? 'PORT_OCCUPIED' : 'SERVICE_EXITED', `${definition.name} could not reserve its port.`, definition.name); }
+    this.proxies.set(definition.name, proxy);
+    this.reclaimTimer ??= setInterval(() => { void this.reclaim().catch(() => {}); }, 30000);
+    this.reclaimTimer.unref?.();
+  }
+  async closeProxies() {
+    const proxies = [...this.proxies.values()];
+    this.proxies.clear();
+    await Promise.all(proxies.map(proxy => proxy.close()));
+    await Promise.allSettled([...this.waking.values(), ...this.sleeping.values()]);
+  }
+  readyPort(name) {
+    const child = this.children.get(name);
+    return child && alive(child) && this.readyChildren.has(child) && child.internalPort ? child.internalPort : null;
+  }
+  wakeService(name) {
+    const ready = this.readyPort(name);
+    if (ready) return Promise.resolve(ready);
+    if (this.waking.has(name)) return this.waking.get(name);
+    const pending = (async () => {
+      await this.sleeping.get(name)?.catch(() => {});
+      const again = this.readyPort(name);
+      if (again) return again;
+      const definition = this.activeDefinitions.find(x => x.name === name);
+      // A running service always passes connections through; a sleeping one is not
+      // started while the runtime is stopping, restarting or under maintenance.
+      if (!definition || !this.proxies.has(name) || this.closed || this.maintenance || ['preparing', 'stopping'].includes(this.phase))
+        throw failure('SERVICE_EXITED', `${name} is not available.`, name);
+      const port = await freePort();
+      const clone = { ...definition, port };
+      if (definition.project) clone.launchSpec = await serviceCommand(this.root, definition, port);
+      else clone.env = { ...(definition.env || {}), [portEnvNames[definition.portKey]]: String(port) };
+      const began = Date.now();
+      const child = this.launch(clone, this.config);
+      child.internalPort = port;
+      try { await this.waitHealth(clone, definition.timeoutMs || this.healthTimeout); }
+      catch (error) {
+        if (this.children.get(name) === child) await this.stopChild(name).catch(() => {});
+        void this.log('service_wake_failed', { service: name, code: error.code });
+        throw error;
+      }
+      this.recordTiming(name, began, true);
+      return port;
+    })().finally(() => this.waking.delete(name));
+    this.waking.set(name, pending);
+    return pending;
+  }
+  sleepService(name) {
+    if (this.waking.has(name) || this.sleeping.has(name)) return this.sleeping.get(name);
+    const child = this.children.get(name);
+    const definition = this.activeDefinitions.find(x => x.name === name);
+    if (!alive(child) || !child.internalPort || !definition) return Promise.resolve(false);
+    const work = (async () => {
+      let gated = false;
+      if (!definition.project || definition.drain) {
+        try { await this.json(child.internalPort, '/internal/runtime/prepare', 'POST'); gated = true; }
+        catch (error) { if (error.status !== 404) return false; }
+      }
+      // A request that arrived meanwhile keeps the service running.
+      if (this.proxies.get(name)?.active || this.closed) {
+        if (gated) await this.json(child.internalPort, '/internal/runtime/release', 'POST').catch(() => {});
+        return false;
+      }
+      await this.stopChild(name);
+      void this.log('service_slept', { service: name, activity: this.activity });
+      return true;
+    })().finally(() => this.sleeping.delete(name));
+    this.sleeping.set(name, work);
+    return work;
+  }
+  async reclaim(force = false) {
+    if (this.closed || this.operation || this.maintenance || this.reclaiming) return;
+    this.reclaiming = true;
+    try {
+      const limit = force ? 0 : this.activity === 'background' ? 60000 : this.idleMs();
+      for (const [name, proxy] of this.proxies)
+        if (alive(this.children.get(name)) && !proxy.active && proxy.idleFor() >= limit) await this.sleepService(name);
+    } finally { this.reclaiming = false; }
+  }
+  // The host app reports foreground/background, and memory pressure as "trim".
+  setActivity(state) {
+    if (state === 'trim') { void this.log('activity', { state }); return void this.reclaim(true).catch(() => {}); }
+    if (this.activity === state) return;
+    this.activity = state; void this.log('activity', { state });
+    if (state === 'background') void this.reclaim().catch(() => {});
+  }
+  servingStatic() {
+    const mode = this.config?.frontendMode;
+    return mode === 'static' || (mode === 'auto' && this.frontState === 'static');
   }
   startOperation(work) {
     if (this.operation) return this.jobId;
@@ -236,6 +369,7 @@ export class RuntimeManager {
     return this.jobId;
   }
   async start() {
+    this.startedAt = Date.now();
     const config = await this.loadConfig(); this.config = config;
     this.scope = 'all';
     this.startOperation(() => this.startServices(config, 'all', 'startup_port_retry'));
@@ -250,6 +384,7 @@ export class RuntimeManager {
     const isStatic = config.frontendMode === 'static';
     const frontReady = isStatic
       ? !this.staticBuildRequired && this.staticSite && this.staticSite.base === config.frontendBase && this.staticSite.dist === config.frontendDist
+      : config.frontendMode === 'auto' && this.frontState === 'static' ? !!this.staticSite && this.staticSite.dist === config.frontendDist
       : this.upstreamReady('front');
     let restartFront = scope === 'all' || !frontReady || config[frontKey] !== previousConfig[frontKey];
     if (restartFront) await this.stopChild('front');
@@ -306,6 +441,82 @@ export class RuntimeManager {
       await previous?.retire();
       return;
     }
+    if (config.frontendMode === 'auto') return this.startAutoFrontend(config);
+    return this.startDevFrontend(config);
+  }
+  async startAutoFrontend(config) {
+    const began = Date.now();
+    if (this.frontPrint?.dist !== config.frontendDist.split('/')[0]) this.frontPrint = new FrontFingerprint(this.root, config.frontendDist);
+    let fingerprint = null;
+    try { fingerprint = await this.frontPrint.compute(); } catch (error) { await this.log('front_fingerprint_failed', { code: error.code || 'FRONT_FINGERPRINT' }); }
+    const stamp = await readStamp(this.root);
+    this.frontSource = fingerprint; this.frontFailed = null;
+    if (fingerprint && stamp?.fingerprint === fingerprint && stamp.dist === config.frontendDist) {
+      try {
+        const next = await buildStaticFrontend(this.root, config, { signal: this.controlAbort.signal, build: false, inject: modeWatchScript });
+        await this.stopChild('front');
+        const previous = this.staticSite;
+        this.staticSite = next; this.frontState = 'static'; this.frontChangedAt = 0;
+        await previous?.retire();
+        this.recordTiming('front', began);
+        this.watchFront();
+        return;
+      } catch (error) { await this.log('front_saved_build_unusable', { code: error.code || 'FRONTEND_BUILD_FAILED' }); }
+    }
+    await this.startDevFrontend(config);
+    this.frontState = 'development';
+    this.recordTiming('front', began);
+    // No matching build yet: build soon instead of waiting a full idle period.
+    this.frontChangedAt = Date.now() - Math.max(0, this.idleMs() - 120000);
+    this.watchFront();
+  }
+  watchFront() {
+    this.frontTimer ??= setInterval(() => { void this.checkFront().catch(error => this.log('front_check_failed', { code: error.code || 'FRONT_CHECK' })); }, 20000);
+    this.frontTimer.unref?.();
+  }
+  // Auto mode: edits to front/ switch to the development server; after the
+  // idle period the page is built in the background and served statically.
+  async checkFront() {
+    const config = this.config;
+    if (this.closed || config?.frontendMode !== 'auto' || !this.frontPrint || this.operation || this.maintenance || this.frontBusy) return;
+    this.frontBusy = true;
+    try {
+      const fingerprint = await this.frontPrint.compute();
+      if (fingerprint !== this.frontSource) {
+        this.frontSource = fingerprint; this.frontChangedAt = Date.now();
+        if (this.frontState === 'static') {
+          await this.startDevFrontend(config);
+          this.frontState = 'development';
+          await this.log('front_development', { reason: 'source_changed' });
+        }
+        return;
+      }
+      if (this.frontState !== 'development' || Date.now() - this.frontChangedAt < this.idleMs() || this.frontFailed === fingerprint) return;
+      const began = Date.now(), generation = this.generation;
+      let next;
+      try {
+        next = await buildStaticFrontend(this.root, config, { signal: this.controlAbort.signal, endpointEnv: this.endpointEnv(config), inject: modeWatchScript,
+          onOutput: chunk => { if (this.output) process.stdout.write(chunk); } });
+      } catch (error) {
+        this.frontFailed = fingerprint;
+        await this.log('front_build_failed', { code: error.code || 'FRONTEND_BUILD_FAILED' });
+        return;
+      }
+      const after = await this.frontPrint.compute();
+      if (after !== fingerprint || this.closed || this.operation || this.generation !== generation || this.config !== config) {
+        await next.retire();
+        if (after !== fingerprint) { this.frontSource = after; this.frontChangedAt = Date.now(); }
+        return;
+      }
+      await writeStamp(this.root, { fingerprint, dist: config.frontendDist, builtAt: new Date().toISOString() });
+      const previous = this.staticSite;
+      this.staticSite = next; this.frontState = 'static';
+      await previous?.retire();
+      await this.stopChild('front');
+      await this.log('front_static', { buildMs: Date.now() - began });
+    } finally { this.frontBusy = false; }
+  }
+  async startDevFrontend(config) {
     if (!this.frontDefinition) return;
     const port = config[this.frontDefinition.portKey || 'frontPort'];
     await availablePort(port);
@@ -336,6 +547,7 @@ export class RuntimeManager {
     for (const name of this.children.keys()) await this.requireLiveChild(name);
     if (this.closed) throw failure('MANAGER_STOPPED', 'Runtime manager is stopping.');
     this.phase = 'ready'; this.error = null; this.generation++;
+    if (this.generation === 1 && this.startedAt) this.timings.startup = { ms: Date.now() - this.startedAt, at: new Date().toISOString() };
     this.sourcePorts = this.nextSourcePorts;
     this.portOverrides = Object.fromEntries(portKeys.map(key => [key, this.config[key]]));
     const file = path.join(this.root, '.runtime/runtime-address.json');
@@ -346,7 +558,7 @@ export class RuntimeManager {
         await fs.writeFile(temporary, JSON.stringify({ ...record, ports: this.portOverrides }) + '\n', { mode: 0o600 }); await fs.rename(temporary, file);
       }
     } catch (error) { if (error.code !== 'ENOENT') await this.log('discovery_update_failed', { code: error.code || 'INVALID_DISCOVERY' }); }
-    await this.log('ready', { generation: this.generation, jobId: this.jobId, scope: this.scope });
+    await this.log('ready', { generation: this.generation, jobId: this.jobId, scope: this.scope, ...(this.generation === 1 && this.timings.startup ? { startupMs: this.timings.startup.ms, managerRssMb: Math.round(process.memoryUsage().rss / 1048576) } : {}) });
   }
   async prepareLegacy(definition) {
     if (definition.name !== 'agent') return;
@@ -491,6 +703,7 @@ export class RuntimeManager {
   async close() {
     if (this.closing) return this.closing;
     this.closed = true; this.phase = 'stopping'; this.controlAbort.abort();
+    clearInterval(this.reclaimTimer); clearInterval(this.frontTimer);
     this.closing = (async () => {
       await this.operation;
       const hold = this.aiHold;

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { rssMb } from './manager.mjs';
 
 async function readMetadata(file) {
   try {
@@ -16,6 +17,11 @@ export async function projectStatus(manager) {
   ]);
   // These reads intentionally do not use the launcher identity writer/initializer.
   const state = manager.state();
+  // Memory per process (Linux only), read when the status is requested.
+  if (process.platform === 'linux') {
+    state.manager = { pid: process.pid, rssMb: Math.round(process.memoryUsage().rss / 1048576) };
+    state.services = state.services.map(service => { const memory = service.running ? rssMb(service.pid) : undefined; return memory === undefined ? service : { ...service, rssMb: memory }; });
+  }
   const name = typeof identity?.name === 'string' && identity.name.trim() ? identity.name.trim().slice(0, 160) : path.basename(manager.root);
   const folderName = typeof identity?.folderName === 'string' && identity.folderName.trim() ? identity.folderName.trim().slice(0, 160) : path.basename(manager.root);
   const version = typeof manifest?.version === 'string' && /^\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?$/.test(manifest.version) ? manifest.version : null;

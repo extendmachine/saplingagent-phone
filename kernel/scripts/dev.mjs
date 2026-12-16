@@ -35,18 +35,23 @@ async function launch() {
 			{
 				name: "workspace",
 				portKey: "workspacePort",
-				file: "backend/workspace/server.mjs"
+				file: "backend/workspace/server.mjs",
+				// Starts on first use and sleeps when idle (see on-demand.mjs).
+				lifecycle: "on-demand"
 			},
 			{
 				name: "builder",
 				portKey: "builderPort",
-				file: "backend/app-builder/server.mjs"
+				file: "backend/app-builder/server.mjs",
+				// Starts on first use and sleeps when idle (see on-demand.mjs).
+				lifecycle: "on-demand"
 			},
 			{
 				name: "pdf-editor",
 				portKey: "pdfEditorPort",
 				file: "backend/pdf-editor/server.mjs",
-				optional: true
+				optional: true,
+				lifecycle: "on-demand"
 			},
 			{
 				name: "agent",

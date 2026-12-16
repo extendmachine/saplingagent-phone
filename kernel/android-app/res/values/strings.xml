@@ -30,6 +30,9 @@
     <string name="log_copied">Log copied</string>
     <string name="log_loading">Reading the log…</string>
     <string name="package_app">Package as app</string>
+    <string name="keep_resident_on">Keep running: on</string>
+    <string name="keep_resident_off">Keep running: off</string>
+    <string name="idle_stopped">Stopped after 30 minutes in the background. Starting again…</string>
     <string name="package_title">Package this project as an app</string>
     <string name="package_message">Builds a new installable app on this phone with everything in the project (pages, Skills, chats and files) and the Linux system with every AI engine it uses. The local-secrets folder (AI accounts and keys) is always removed, so whoever installs it signs in with their own account. Packaged apps are for sharing, not for sale.</string>
     <string name="package_suffix_hint">Name suffix, for example edited</string>

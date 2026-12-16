@@ -699,3 +699,38 @@ test('an exited configuration capsule releases its own Agent without restarting 
   assert.equal(manager.generation,before.generation);
   assert.deepEqual(manager.state().services.filter(service => service.name !== 'agent'),before.services.filter(service => service.name !== 'agent'));
 });
+// Plain request on a fresh connection, so no keep-alive socket holds a sleeping-capable service awake.
+function plainGet(port, route) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path: route, agent: false }, res => { let text = ''; res.setEncoding('utf8'); res.on('data', c => text += c); res.on('end', () => resolve({ status: res.statusCode, body: text ? JSON.parse(text) : null })); });
+    req.once('error', reject); req.end();
+  });
+}
+test('on-demand services sleep until used, wake on first connection, sleep again when idle and survive restart',async t=>{
+ const {root,config,manager,request}=await fixture(t,{beforeStart:m=>{for(const d of m.definitions)if(['workspace','builder'].includes(d.name))d.lifecycle='on-demand';}});
+ assert.equal(manager.phase,'ready');
+ assert.equal(manager.children.has('workspace'),false);assert.ok(manager.children.has('agent'));
+ assert.deepEqual(manager.state().services.find(s=>s.name==='workspace'),{name:'workspace',pid:null,running:false,sleeping:true,onDemand:true,healthCheck:'http',port:config.workspacePort});
+ const first=await plainGet(config.workspacePort,'/health');assert.equal(first.status,200);assert.equal(first.body.name,'workspace');
+ assert.ok(manager.children.has('workspace'));assert.equal(manager.state().services.find(s=>s.name==='workspace').running,true);assert.equal(manager.timings.workspace.woke,true);
+ // Other services keep the public port in their environment.
+ assert.equal((await plainGet(config.agentPort,'/health')).body.ports.workspace,config.workspacePort);
+ await until(()=>!manager.proxies.get('workspace').active);
+ await fs.writeFile(path.join(root,'workspace.busy'),'busy');await manager.reclaim(true);assert.ok(manager.children.has('workspace'),'busy service keeps running');
+ await fs.unlink(path.join(root,'workspace.busy'));
+ const pid=manager.children.get('workspace').pid;
+ assert.equal((await plainGet(config.workspacePort,'/release')).status,200);await until(()=>!manager.proxies.get('workspace').active);
+ await manager.reclaim(true);assert.equal(manager.children.has('workspace'),false);assert.equal(manager.phase,'ready');assert.equal(manager.error,null);
+ const again=await plainGet(config.workspacePort,'/health');assert.equal(again.status,200);assert.notEqual(manager.children.get('workspace').pid,pid);
+ manager.restart();await manager.operation;assert.equal(manager.phase,'ready');assert.equal(manager.children.has('workspace'),false);
+ assert.equal((await plainGet(config.workspacePort,'/health')).status,200);
+ const auth={'Authorization':'Bearer fixture-token','Content-Type':'application/json'};
+ assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'background'})).status,200);assert.equal(manager.activity,'background');
+ assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'asleep'})).status,400);
+ assert.equal((await request('/api/runtime/activity',{'Content-Type':'application/json'},'POST',{state:'foreground'})).status,401);
+ assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'foreground'})).status,200);assert.equal(manager.activity,'foreground');
+});
+test('serviceLifecycle resident keeps every service running from startup',async t=>{
+ const {manager}=await fixture(t,{beforeStart:async m=>{const file=path.join(m.root,'config/runtime.json');const c=JSON.parse(await fs.readFile(file,'utf8'));await fs.writeFile(file,JSON.stringify({...c,serviceLifecycle:'resident'}));for(const d of m.definitions)d.lifecycle='on-demand';}});
+ assert.equal(manager.phase,'ready');for(const name of ['workspace','builder','agent'])assert.ok(manager.children.has(name),name);assert.equal(manager.proxies.size,0);
+});

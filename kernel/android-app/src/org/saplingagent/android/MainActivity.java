@@ -79,6 +79,18 @@ public final class MainActivity extends Activity {
     private String logReport = "";
     private ValueCallback<Uri[]> picker;
     private boolean visible;
+    // JavaScript timers of the page (heartbeats, status polls) pause after this long in the
+    // background with no AI running, so sleeping-capable services can actually go idle.
+    private static final long PAUSE_TIMERS_MS = 5 * 60_000L;
+    private boolean timersPaused;
+    private final Runnable pauseTimers = new Runnable() {
+        @Override public void run() {
+            if (visible || timersPaused) return;
+            if (StandaloneService.aiActive) { handler.postDelayed(this, 60_000L); return; }
+            web.pauseTimers();
+            timersPaused = true;
+        }
+    };
     private boolean probing;
     private boolean pageFailed;
     private long waitingSince;
@@ -278,9 +290,26 @@ public final class MainActivity extends Activity {
         });
     }
 
+    @Override protected void onStart() {
+        super.onStart();
+        if (!standalone) return;
+        handler.removeCallbacks(pauseTimers);
+        if (timersPaused) { web.resumeTimers(); timersPaused = false; }
+        StandaloneService.appVisible(true);
+    }
+
     @Override protected void onResume() {
         super.onResume();
         visible = true;
+        if (standalone && StandaloneService.idleStopped) {
+            // The project stopped itself after a long time in the background; start it again.
+            StandaloneService.idleStopped = false;
+            loadedPort = 0;
+            loadedInstance = "";
+            recovery.resumed();
+            startProject(false);
+            if (waitingSince != 0) showStatus(R.string.idle_stopped, false);
+        }
         recovery.resumed();
         web.onResume();
         handler.removeCallbacks(poll);
@@ -297,7 +326,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onStop() {
         // The display may be turning off: let the service confirm AI work before the CPU sleeps.
-        if (standalone) StandaloneService.checkBeforeSuspend();
+        if (standalone) {
+            StandaloneService.checkBeforeSuspend();
+            StandaloneService.appVisible(false);
+            handler.removeCallbacks(pauseTimers);
+            handler.postDelayed(pauseTimers, PAUSE_TIMERS_MS);
+        }
         super.onStop();
     }
 
@@ -607,12 +641,18 @@ public final class MainActivity extends Activity {
             String picker = selectSheet();
             if (picker != null && inApp(address)) view.evaluateJavascript("(" + picker + ")(document);", null);
             if (!standalone || !"/__saplingagent/runtime".equals(address.getPath())) return;
-            view.evaluateJavascript("(function(label){var b=document.getElementById('package-app');"
+            view.evaluateJavascript("(function(label,onLabel,offLabel){var b=document.getElementById('package-app');"
                 + "if(!b){var a=document.querySelector('.actions');if(!a)return;b=document.createElement('button');"
                 + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"
                 + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};"
-                + "var l=document.getElementById('logs');if(l)l.hidden=true;})("
-                + org.json.JSONObject.quote(getString(R.string.package_app)) + ")", null);
+                + "var l=document.getElementById('logs');if(l)l.hidden=true;"
+                + "var k=document.getElementById('keep-resident');if(!k){var a2=document.querySelector('.actions');if(!a2)return;"
+                + "k=document.createElement('button');k.id='keep-resident';k.type='button';a2.appendChild(k);}"
+                + "var show=function(){var on=window.SaplingagentAndroid.keepResident();k.textContent=on?onLabel:offLabel;k.setAttribute('aria-pressed',String(on));};"
+                + "k.hidden=false;k.onclick=function(){window.SaplingagentAndroid.setKeepResident(!window.SaplingagentAndroid.keepResident());show();};show();})("
+                + org.json.JSONObject.quote(getString(R.string.package_app)) + ","
+                + org.json.JSONObject.quote(getString(R.string.keep_resident_on)) + ","
+                + org.json.JSONObject.quote(getString(R.string.keep_resident_off)) + ")", null);
         }
 
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -687,6 +727,15 @@ public final class MainActivity extends Activity {
 
     /** Called from the local runtime page in the WebView (background thread). */
     private final class PageBridge {
+        /** "Keep running" on the settings page: skip the 30-minute background stop. */
+        @JavascriptInterface public boolean keepResident() {
+            return StandaloneService.keepResident(MainActivity.this);
+        }
+
+        @JavascriptInterface public void setKeepResident(boolean on) {
+            getSharedPreferences("android-app", MODE_PRIVATE).edit().putBoolean(StandaloneService.KEEP_RESIDENT, on).apply();
+        }
+
         @JavascriptInterface public void packageApp() {
             runOnUiThread(() -> {
                 if (!isFinishing()) AppPackager.begin(MainActivity.this);

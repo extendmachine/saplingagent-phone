@@ -30,6 +30,9 @@
     <string name="log_copied">日志已复制</string>
     <string name="log_loading">正在读取日志…</string>
     <string name="package_app">打包为新 App</string>
+    <string name="keep_resident_on">保持常驻：开</string>
+    <string name="keep_resident_off">保持常驻：关</string>
+    <string name="idle_stopped">后台闲置 30 分钟后已自动停止，正在重新启动…</string>
     <string name="package_title">把当前项目打包成新 App</string>
     <string name="package_message">在本机生成一个可安装的新 App，包含项目里的全部内容（页面、Skills、对话和文件），以及带有项目所用全部 AI 引擎的 Linux 系统。local-secrets 文件夹（AI 账号和密钥）一定会被删除，安装的人需要登录自己的账号。打包的 App 用于分享，不得售卖。</string>
     <string name="package_suffix_hint">名称后缀，例如 修改</string>

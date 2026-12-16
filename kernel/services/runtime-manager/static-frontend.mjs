@@ -10,8 +10,9 @@ const invalid = message => Object.assign(new Error(message), {code:'INVALID_CONF
 const buildError = message => Object.assign(new Error(message), {code:'FRONTEND_BUILD_FAILED', service:'front'});
 
 export function frontendSettings(config) {
-  const frontendMode = config.frontendMode ?? 'development';
-  if (!['static','development'].includes(frontendMode)) throw invalid('Choose development or static for frontendMode in config/runtime.json.');
+  // The host platform may choose the default (the Android app uses auto).
+  const frontendMode = config.frontendMode ?? (['static','development','auto'].includes(process.env.SAPLING_FRONTEND_MODE) ? process.env.SAPLING_FRONTEND_MODE : 'development');
+  if (!['static','development','auto'].includes(frontendMode)) throw invalid('Choose development, static or auto for frontendMode in config/runtime.json.');
   if (frontendMode === 'development') return {frontendMode};
   const frontendDist = config.frontendDist ?? 'dist';
   const frontendBase = config.frontendBase ?? '/';
@@ -54,7 +55,7 @@ async function clearAbandoned(cache) {
   }
 }
 
-export async function buildStaticFrontend(root, config, {signal, onOutput, endpointEnv} = {}) {
+export async function buildStaticFrontend(root, config, {signal, onOutput, endpointEnv, build = true, inject} = {}) {
   // Load npm and the HTTP middleware only for projects using this mode.
   const {command, buildEnv} = await import('../../launcher/build.mjs');
   const {default:serveStatic} = await import('serve-static').catch(error => {
@@ -69,14 +70,16 @@ export async function buildStaticFrontend(root, config, {signal, onOutput, endpo
   await clearAbandoned(cache);
   await checkDirectory(root, 'front', true);
   await checkDirectory(root, output, false);
-  const npm = npmCommand();
-  const env = {...buildEnv(root), ...endpointEnv};
-  env.PATH = path.dirname(process.execPath) + path.delimiter + env.PATH;
-  try {
-    await command(root, npm.command, [...npm.args,'run','build'], {cwd:path.join(root,'front'), env, onOutput, signal});
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw buildError('The frontend build failed. Run npm run build in front/ to inspect the error, then retry Restart app.');
+  if (build) {
+    const npm = npmCommand();
+    const env = {...buildEnv(root), ...endpointEnv};
+    env.PATH = path.dirname(process.execPath) + path.delimiter + env.PATH;
+    try {
+      await command(root, npm.command, [...npm.args,'run','build'], {cwd:path.join(root,'front'), env, onOutput, signal});
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw buildError('The frontend build failed. Run npm run build in front/ to inspect the error, then retry Restart app.');
+    }
   }
   signal?.throwIfAborted();
   const snapshot = await fs.mkdtemp(path.join(cache, process.pid + '-'));
@@ -92,7 +95,7 @@ export async function buildStaticFrontend(root, config, {signal, onOutput, endpo
     }});
     const index = await fs.stat(path.join(snapshot, 'index.html'));
     if (!index.isFile() || !index.size) throw buildError('The frontend build has no index.html. Check frontendDist and retry Restart app.');
-    return staticSite(snapshot, config, serveStatic);
+    return staticSite(snapshot, config, serveStatic, inject);
   } catch (error) {
     await fs.rm(snapshot,{recursive:true,force:true});
     if (error.code === 'ENOENT') throw buildError('The frontend build has no index.html. Check frontendDist and retry Restart app.');
@@ -100,7 +103,7 @@ export async function buildStaticFrontend(root, config, {signal, onOutput, endpo
   }
 }
 
-function staticSite(directory, config, serveStatic) {
+function staticSite(directory, config, serveStatic, inject) {
   const base = config.frontendBase;
   const serve = serveStatic(directory,{index:false,redirect:false, dotfiles:'ignore',maxAge:0});
   let requests = 0, retired = false;
@@ -142,6 +145,11 @@ function staticSite(directory, config, serveStatic) {
       }
       if (await fs.realpath(target).catch(() => null) !== target) return end(404);
       if (res.destroyed) return;
+      if (inject && target === path.join(directory, 'index.html')) {
+        const html = (await fs.readFile(target, 'utf8')).replace(/<\/head>/i, match => inject + match);
+        res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+        return req.method === 'HEAD' ? res.end() : res.end(html);
+      }
       req.url = '/' + path.relative(directory, target).split(path.sep).map(encodeURIComponent).join('/') + url.search;
       serve(req,res,error => { if (res.headersSent) res.destroy(); else end(error?.statusCode || 404); });
     }

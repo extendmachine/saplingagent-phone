@@ -6,7 +6,9 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.ComponentCallbacks2;
 import android.os.IBinder;
+import android.os.SystemClock;
 import android.os.PowerManager;
 import android.util.Log;
 
@@ -17,6 +19,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -35,12 +38,22 @@ public final class StandaloneService extends Service {
     // Renewed on every confirmed active report; bounds the hold if the runtime stops answering.
     private static final long AI_HOLD_MS = 10 * 60_000L;
     private static final long BRIEF_HOLD_MS = 15_000;
+    // Everything stops after this long in the background with no AI running, unless the
+    // user turned on "Keep running" on the settings page.
+    static final long BACKGROUND_STOP_MS = 30 * 60_000L;
+    static final String KEEP_RESIDENT = "keep-resident";
+    /** 0 while the app is on screen, otherwise when it left the screen (elapsedRealtime). */
+    static volatile long backgroundSince;
+    /** Set when the background stop ended the project, so reopening the app starts it again. */
+    static volatile boolean idleStopped;
+    static volatile boolean aiActive;
     private static final Object PREPARATION = new Object();
     private static final Object SIGNAL = new Object();
     static volatile Phase phase = Phase.STOPPED;
     private static volatile StandaloneService current;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService monitor = Executors.newSingleThreadExecutor();
+    private final ExecutorService reporter = Executors.newSingleThreadExecutor();
     private final Object lifecycle = new Object();
     private volatile boolean stopping;
     private boolean scheduled;
@@ -86,6 +99,30 @@ public final class StandaloneService extends Service {
         if (service == null || service.stopping) return;
         service.briefWake.acquire(BRIEF_HOLD_MS);
         synchronized (SIGNAL) { SIGNAL.notifyAll(); }
+    }
+
+    static boolean keepResident(android.content.Context context) {
+        return context.getSharedPreferences("android-app", MODE_PRIVATE).getBoolean(KEEP_RESIDENT, false);
+    }
+
+    /** The app came on screen or left it; the runtime shortens idle times while hidden. */
+    static void appVisible(boolean visible) {
+        backgroundSince = visible ? 0 : Math.max(1, SystemClock.elapsedRealtime());
+        report(visible ? "foreground" : "background");
+    }
+
+    static void report(String state) {
+        StandaloneService service = current;
+        if (service == null || service.stopping) return;
+        try { service.reporter.execute(() -> postActivity(service, state)); }
+        catch (java.util.concurrent.RejectedExecutionException ignored) { }
+    }
+
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // Memory pressure (not merely the UI hiding): stop sleeping-capable services now.
+        if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+            || level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) report("trim");
     }
 
     private Notification notification() {
@@ -160,7 +197,18 @@ public final class StandaloneService extends Service {
         boolean held = false;
         try {
             while (!stopping && process != null && process.isAlive()) {
-                AiWakePolicy.Decision decision = AiWakePolicy.decide(activeRuns(project));
+                Integer runs = activeRuns(project);
+                aiActive = runs != null && runs > 0;
+                long hidden = backgroundSince;
+                if (hidden != 0 && runs != null && runs == 0 && !keepResident(this)
+                    && SystemClock.elapsedRealtime() - hidden >= BACKGROUND_STOP_MS) {
+                    idleStopped = true;
+                    StartupLog.append(this, "Stopped after 30 minutes in the background with no AI running");
+                    Log.i(TAG, "Background idle: stopping the local project");
+                    stopSelf();
+                    break;
+                }
+                AiWakePolicy.Decision decision = AiWakePolicy.decide(runs);
                 if (decision == AiWakePolicy.Decision.HOLD) {
                     aiWake.acquire(AI_HOLD_MS);
                     if (!held) Log.i(TAG, "AI running: keeping the CPU awake");
@@ -178,6 +226,35 @@ public final class StandaloneService extends Service {
         } finally {
             if (aiWake.isHeld()) aiWake.release();
             if (briefWake.isHeld()) briefWake.release();
+        }
+    }
+
+    /** Tells the runtime manager about foreground, background or memory pressure. Best effort. */
+    private static void postActivity(StandaloneService service, String state) {
+        HttpURLConnection connection = null;
+        try {
+            File project = new File(service.getFilesDir(), service.getString(R.string.project_folder));
+            JSONObject address = new JSONObject(read(new File(project, ".runtime/runtime-address.json"), 16_384));
+            int port = address.getJSONObject("ports").getInt("frontPort");
+            if (port < 1024 || port > 65535) return;
+            String token = read(new File(project, "local-secrets/runtime/service-token"), 1_024).trim();
+            if (token.isEmpty()) return;
+            connection = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/api/runtime/activity")
+                .openConnection(java.net.Proxy.NO_PROXY);
+            connection.setConnectTimeout(1_000);
+            connection.setReadTimeout(3_000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestMethod("POST");
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setRequestProperty("Content-Type", "application/json");
+            try (OutputStream body = connection.getOutputStream()) {
+                body.write(("{\"state\":" + JSONObject.quote(state) + "}").getBytes(StandardCharsets.UTF_8));
+            }
+            connection.getResponseCode();
+        } catch (IOException | JSONException | RuntimeException ignored) {
+        } finally {
+            if (connection != null) connection.disconnect();
         }
     }
 
@@ -230,6 +307,8 @@ public final class StandaloneService extends Service {
         synchronized (SIGNAL) { SIGNAL.notifyAll(); }
         worker.shutdownNow();
         monitor.shutdownNow();
+        reporter.shutdownNow();
+        aiActive = false;
         PhoneBridge bridge;
         synchronized (lifecycle) {
             bridge = phoneBridge;

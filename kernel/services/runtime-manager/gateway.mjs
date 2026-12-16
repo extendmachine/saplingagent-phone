@@ -25,10 +25,11 @@ export function createGateway(options) {
     }
     if (route === '/__saplingagent/kernel' && req.method === 'GET') { res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"frame-ancestors 'self'"}); return res.end(kernelControlPage); }
     if (route.startsWith('/api/runtime/')) return void control(req, res);
+    if (route === '/__saplingagent/front-mode' && req.method === 'GET') return send(res, 200, { mode: manager.config?.frontendMode || 'development', serving: manager.servingStatic?.() ? 'static' : 'development' });
     const page = () => { if (res.headersSent || res.destroyed) return; res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "frame-ancestors 'self'" }); res.end(renderRuntimeStatusPage(manager)); };
     if (route === '/__saplingagent/runtime' && req.method === 'GET') return page();
     const api = route.startsWith('/api/');
-    if (!api && manager.config.frontendMode === 'static') {
+    if (!api && (manager.servingStatic ? manager.servingStatic() : manager.config.frontendMode === 'static')) {
       if (route === '/api' || route === '/__saplingagent' || route.startsWith('/__saplingagent/')) return send(res,404,{error:{code:'NOT_FOUND'}});
       if (manager.staticSite) return void manager.staticSite.handle(req,res,url).catch(() => {
         if (res.headersSent) return res.destroy();
@@ -79,7 +80,7 @@ export function createGateway(options) {
   });
   server.on('upgrade', (req, socket, head) => {
     try { localAccess(req, options); } catch { socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return; }
-    if (manager.config.frontendMode === 'static') {
+    if (manager.servingStatic ? manager.servingStatic() : manager.config.frontendMode === 'static') {
       socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return;
     }
     if (!manager.upstreamReady('front')) {

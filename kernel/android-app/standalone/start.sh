@@ -26,6 +26,11 @@ install_grok() (
 )
 
 export SAPLING_RUNTIME_MODE=shared SAPLING_RUNTIME_HOME="$project/.runtime/android-tools" SAPLING_NO_OPEN=1
+# Phone memory: one Node process for launcher and runtime manager, the built
+# chat page unless front/ is being edited (config/runtime.json frontendMode
+# overrides this), and a smaller young generation in every Node process.
+export SAPLING_SINGLE_PROCESS=1 SAPLING_FRONTEND_MODE=auto
+export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-semi-space-size=4"
 if [[ "$mode" == prepare ]]; then
   install_grok
   exec /bin/bash "$project/kernel/scripts/linux/bootstrap.sh" ensure-dependencies
