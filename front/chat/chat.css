@@ -122,3 +122,5 @@ button:focus-visible { outline: 2px solid #647954; outline-offset: 4px; }
 .chat-dock .context-usage { position: static; width: auto; min-width: 0; margin: 12px 18px 2px; flex-shrink: 0; }
 .conversation-navigation { flex-shrink: 0; }
 .session-navigation-error { padding: 0 18px; color: #9b5d46; font-size: 11px; }
+/* Touch screens: finger-sized controls; the styled picker (select-sheet.mjs) replaces the system list. */
+@media(pointer: coarse) { .engine-picker select, .engine-apply { height: 36px; border-radius: 10px; font-size: 13px; } .engine-picker select { padding: 0 24px 0 10px; } .engine-refresh { min-height: 36px; padding: 0 8px; font-size: 12px; } .model-observation { font-size: 11px; } .engine-note { font-size: 12px; } .session-switcher { grid-template-columns: auto minmax(0, 1fr) 36px 36px; gap: 6px; } .session-switcher label { font-size: 12px; } .session-switcher select { height: 38px; border-radius: 10px; font-size: 13px; } .session-switcher button { width: 36px; height: 36px; border-radius: 10px; } .session-switcher-error { top: 50px; font-size: 11px; } .session-actions button { min-height: 36px; font-size: 13px; } }

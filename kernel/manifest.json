@@ -182,14 +182,14 @@
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "6a37742bb5a36f6cedd9496d415bdf694a9a1bc1fd3a1755b3b2633929d6aa1c",
-      "bytes": 5560,
+      "sha256": "1dfb6861bbdfd8e2f36ec125bdd004014b2e4ebfa868467c9f097d5836b9c9f4",
+      "bytes": 5812,
       "executable": false
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "0cf3f27345a8f603b52b3c8cfe7c954852cd07e91171aae6da5d6b3178d1af3a",
-      "bytes": 14213,
+      "sha256": "6c9a625fc46657a5928571ba4923503deae3010e233df9eb7079c43a28ee9db0",
+      "bytes": 14788,
       "executable": false
     },
     {
@@ -260,8 +260,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "dd662d9db9f6c0a0d3e9beb1102a9805122943e699091717e0cf79f3e6a17a51",
-      "bytes": 30612,
+      "sha256": "82f4ad5f2baeadac6baf92d4e2d51856841735dd7eb8ba4d75b159af4e0ac282",
+      "bytes": 32018,
       "executable": false
     },
     {
@@ -344,8 +344,8 @@
     },
     {
       "path": "kernel/android-app/test/derive-test.sh",
-      "sha256": "8c8e6b8f15539ff044ddb4f00fd1a3227e4771c577cb736bc51f33a155817d1d",
-      "bytes": 5026,
+      "sha256": "629ce021a02c1706be205042e33ba400cf7259529ae446f29682322ae1801a4a",
+      "bytes": 5178,
       "executable": true
     },
     {
@@ -662,8 +662,8 @@
     },
     {
       "path": "kernel/control-page.mjs",
-      "sha256": "aca51bd98cb6307a78d6f57ea603564d51233cdda1349c70b921f2540f3b9f35",
-      "bytes": 10619,
+      "sha256": "a3532e487eea6cc4ea2b000fe999c3fd6d5e11fb220b4d8db23c61edf60551fa",
+      "bytes": 10766,
       "executable": false
     },
     {
@@ -1178,8 +1178,8 @@
     },
     {
       "path": "kernel/localization/help.mjs",
-      "sha256": "e89e7e2bbb75acca37beab3fc43cf9b5ef142f016e350858b030c1f1d3ec0a5b",
-      "bytes": 15475,
+      "sha256": "ca838f1e03f38e3c5999d320f1700b4093a4ed819e7c63ae820db726ecbacf0c",
+      "bytes": 15621,
       "executable": false
     },
     {
@@ -2144,8 +2144,8 @@
     },
     {
       "path": "kernel/ui/setup/select-sheet.mjs",
-      "sha256": "2e0abd1cbfd8021fb6637dc2e489798dde539fc65ae3d963374eb90ddd6248ee",
-      "bytes": 7395,
+      "sha256": "df0a0fcc49ac877fdb9cfac759986d4926e85a5928ac381233f5be6b4f074c6d",
+      "bytes": 11361,
       "executable": false
     },
     {

@@ -88,6 +88,9 @@ if [[ ! -f "$password" ]]; then
 fi
 
 cp -R "$native/res" "$stage/res"
+# The touch picker for <select> fields, shared with the kernel pages; injected into every page.
+mkdir -p "$stage/res/raw"
+sed -e '/^\/\//d' -e 's/^export function /function /' "$root/kernel/ui/setup/select-sheet.mjs" > "$stage/res/raw/select_sheet.js"
 printf '<resources><string name="project_folder" translatable="false">%s</string><bool name="standalone">%s</bool></resources>\n' \
   "$folder" "$standalone" > "$stage/res/values/project.xml"
 mkdir -p "$stage/gen" "$stage/classes" "$stage/dex"

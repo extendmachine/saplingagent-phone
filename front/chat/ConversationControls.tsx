@@ -63,7 +63,7 @@ export function ConversationControls({ agent, composer, onChanging }: { agent: A
       <button type="button" title={t('session.rename')} aria-label={t('session.rename')} disabled={!agent.activeSessionId || disabled} onClick={beginEdit}><Pencil size={13} /></button>
       <button type="button" title={t('session.refresh')} aria-label={t('session.refresh')} disabled={agent.sessionsLoading} onClick={() => { void agent.refreshSessions(); }}><RotateCcw size={13} className={agent.sessionsLoading ? 'spinning' : ''} /></button>
     </div>
-    <div className="session-actions"><button type="button" disabled={disabled || agent.isRunning} onClick={() => { void change(null); }}><Plus size={12} />{t('session.new')}</button>{agent.sessionsError && <span role="status" title={t('session.historyError')}>{t('session.historyError')}</span>}</div>
+    <div className="session-actions"><button type="button" disabled={disabled || agent.isRunning} onClick={() => { void change(null); }}><Plus size={12} />{t('session.new')}</button></div>
     {editing && <div className="session-title-editor">
       <input aria-label={t('session.title')} value={title} maxLength={200} autoFocus onChange={event => setTitle(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void save(); } else if (event.key === 'Escape') { ++operation.current; setEditing(null); setSaving(false); setError(''); } }} />
       <button type="button" aria-label={t('session.saveTitle')} title={t('session.saveTitle')} disabled={saving} onClick={() => { void save(); }}>{saving ? <LoaderCircle size={13} className="spinning" /> : <Save size={13} />}</button>

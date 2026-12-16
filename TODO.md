@@ -1,5 +1,15 @@
 # Current progress of SeedAgent
 
+## Styled picker on every page, plus phone fixes on the chat page — TASK-20261215-004
+
+- 2026-12-15, Claude Code, `main`. Owner request: the chat page and every other page should get the same styled dropdown; fix whatever else needs fixing.
+- Picker (`kernel/ui/setup/select-sheet.mjs`): title from the field's own label (`<label for>` too), search box for lists over ten entries (model catalogues), Android back button closes it, light or dark sheet to match the page, dark backdrop on dark pages.
+- Everywhere: the Android app bundles the picker (`res/raw/select_sheet.js`, made by `build.sh`) and runs it on every project page it loads, so the chat page, help, maintenance and the user's own pages get it even with old project files. The kernel control page and help page also embed it; the chat page installs its own application copy (`front/select-sheet.mjs`) for phone browsers.
+- Chat page on touch screens: header language/settings, conversation selector, new-conversation, engine/model selectors and buttons are finger-sized (36–38 px, 13 px text); "正在加载模型…" no longer shows twice; "历史记录不可用" no longer shows twice.
+- Checks: front tests 105/105 and `tsc -b` OK; kernel 42/42; status page 12/12; setup UI 54/54 and `tsc` OK; launcher language 5/5; localization 9/9; ai-config 99/99; derive-test OK; manifest `--check` OK (378). Browser preview of the chat page at 360 px: picker opens with the right title and options, back closes it, search filters a 30-entry list and shows an empty state, choosing fires `change`, controls 36–38 px, no horizontal overflow.
+- Phone: pending.
+- Not done: an APK update still does not replace the phone project's own chat-page files, so the chat-page size fixes reach new installs only (the picker reaches every install through injection).
+
 ## Styled picker instead of the system dropdown list — TASK-20261215-003
 
 - 2026-12-15, Claude Code, `main`. Owner request: tapping a dropdown on the settings or AI configuration page still opened the plain system list.

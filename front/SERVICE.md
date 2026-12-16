@@ -138,3 +138,14 @@ original request ID/time across turns; absent evidence stays unreported. The glo
 status.model is never presented as the actual model of the selected conversation.
 The model-directory entitlement caveat is available on the picker title. No new
 service, dependency, credential access or model request is introduced by selection.
+
+## Touch picker for dropdowns (TASK-20261215-004)
+
+`select-sheet.mjs` (with `select-sheet.d.mts`) is the application copy of
+`kernel/ui/setup/select-sheet.mjs`; `main.tsx` installs it once. On touch screens a tap on a
+`<select>` opens a styled bottom sheet (search box for lists over ten entries, back button
+closes it) and the select keeps its value and `change` events. The Android app also injects
+the kernel copy into every page; whichever runs first wins. Touch screens also get
+finger-sized header, conversation and engine controls (`@media (pointer: coarse)` in
+`styles.css` and `chat/chat.css`).
+

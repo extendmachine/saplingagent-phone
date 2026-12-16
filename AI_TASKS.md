@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261215-004 — Styled picker on every page, plus phone fixes on the chat page
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-15: give every page (chat page included) the same styled dropdown, and fix whatever else needs fixing.
+- Scope: kernel/ui/setup/select-sheet.mjs, kernel/control-page.mjs, kernel/localization/help.mjs, kernel/android-app (bundle and inject the picker; build and host-test scripts; README), front/ (application copy of the picker, touch-sized controls, duplicate status texts), kernel/manifest.json, front/SERVICE.md, records.
+- Out of scope: replacing unchanged application files on APK update (ownership decision left to the owner), the kernel maintenance worker page (runs from a copied file set; covered on the phone by injection), release branch/tag, GitHub Releases.
+- Branch / checkout: `main`, root checkout, from `3d4a43e`.
+- Status: implemented; host tests and browser preview pass; phone check pending.
+
 ### TASK-20261215-003 — Styled picker instead of the system dropdown list
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-15: tapping a dropdown still opens the plain system list; replace and style it.

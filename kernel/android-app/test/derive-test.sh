@@ -29,6 +29,8 @@ mkdir -p "$work/apksig" "$work/classes" "$work/gen"
 (cd "$work/apksig" && unzip -q "$tools/lib/apksigner.jar" 'com/android/apksig/*')
 # R.java for the sources, the same way build.sh generates it.
 cp -R "$native/res" "$work/res"
+mkdir -p "$work/res/raw"
+sed -e '/^\/\//d' -e 's/^export function /function /' "$native/../ui/setup/select-sheet.mjs" > "$work/res/raw/select_sheet.js"
 printf '<resources><string name="project_folder" translatable="false">Saplingagent</string><bool name="standalone">true</bool></resources>\n' > "$work/res/values/project.xml"
 "$tools/aapt2" compile --dir "$work/res" -o "$work/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest "$native/standalone/AndroidManifest.xml" --java "$work/gen" \

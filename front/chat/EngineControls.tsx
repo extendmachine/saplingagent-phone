@@ -92,7 +92,7 @@ export function EngineControls({ agent, composer, changingSession }: { agent: Ag
     </div>}
     {!codex && agent.enginesLoading && <p className="engine-note" role="status">{t('engine.preparing')}</p>}
     {!codex && !agent.enginesLoading && (agent.enginesError || engine?.error) && <ErrorNotice compact error={agent.enginesError || (engine?.errorCode ? { code: engine.errorCode, message: engine.error } : engine?.error) || ''} />}
-    {codex && agent.enginesLoading && <p className="engine-note" role="status">{t('engine.modelsLoading')}</p>}
+    {codex && agent.enginesLoading && engine?.modelSelection === 'api' && <p className="engine-note" role="status">{t('engine.modelsLoading')}</p>}
     {codex && catalogError && <div className="engine-catalog-warning" role="status"><p>{t(models.length ? 'engine.modelsStale' : 'engine.modelsFailed')}</p><ErrorNotice compact error={message('engine.modelsRetry', undefined, catalogError)} /></div>}
     {accountModels && !agent.enginesLoading && !catalogError && !models.length && <p className="engine-note">{t('engine.modelsEmpty')}</p>}
     {missingModel && <p className="engine-note">{t('engine.modelUnavailable')}</p>}

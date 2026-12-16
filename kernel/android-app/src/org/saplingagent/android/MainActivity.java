@@ -553,6 +553,23 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private String selectSheet;
+
+    /** The picker source bundled from kernel/ui/setup/select-sheet.mjs; null if unreadable. */
+    private String selectSheet() {
+        if (selectSheet != null) return selectSheet.isEmpty() ? null : selectSheet;
+        try (java.io.InputStream input = getResources().openRawResource(R.raw.select_sheet)) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            for (int read; (read = input.read(buffer)) > 0; ) bytes.write(buffer, 0, read);
+            String source = new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8).trim();
+            selectSheet = source.startsWith("function installSelectSheet(") ? source : "";
+        } catch (IOException | RuntimeException error) {
+            selectSheet = "";
+        }
+        return selectSheet.isEmpty() ? null : selectSheet;
+    }
+
     @Override public void onBackPressed() {
         if (connectionScreen.getVisibility() == View.GONE && web.canGoBack()) web.goBack();
         else super.onBackPressed();
@@ -582,7 +599,14 @@ public final class MainActivity extends Activity {
          * does not replace. Add the Package as app button there so every project has it.
          */
         @Override public void onPageFinished(WebView view, String url) {
-            if (!standalone || url == null || !"/__saplingagent/runtime".equals(Uri.parse(url).getPath())) return;
+            if (url == null) return;
+            Uri address = Uri.parse(url);
+            // Every project page (chat, settings, AI setup, help, maintenance, the user's own
+            // pages) gets the styled touch picker for <select> fields, whatever the age of the
+            // project's files. A page that already installed it ignores the second copy.
+            String picker = selectSheet();
+            if (picker != null && inApp(address)) view.evaluateJavascript("(" + picker + ")(document);", null);
+            if (!standalone || !"/__saplingagent/runtime".equals(address.getPath())) return;
             view.evaluateJavascript("(function(label){var b=document.getElementById('package-app');"
                 + "if(!b){var a=document.querySelector('.actions');if(!a)return;b=document.createElement('button');"
                 + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"

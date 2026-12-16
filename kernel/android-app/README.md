@@ -78,6 +78,15 @@ The packaged PRoot executables and Debian image are documented in
 - Android 13+ shows the service notification only after the user allows
   notifications. The APK does not request this permission yet.
 
+### Styled picker for dropdowns
+
+`build.sh` bundles `kernel/ui/setup/select-sheet.mjs` as `res/raw/select_sheet.js`, and
+`MainActivity` runs it on every project page it loads (chat, settings, AI setup, help,
+maintenance and the user's own pages). On a touch screen a tap on a `<select>` then opens a
+styled bottom sheet instead of the system list; the select keeps its value and events, so
+page logic is unchanged. Pages that already installed the picker ignore the second copy. This
+works whatever the age of the project's own files, because the source comes from the APK.
+
 ### Kernel update after an APK update
 
 The project is extracted on the first start only, so an APK update would not

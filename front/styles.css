@@ -103,3 +103,4 @@
   .language-tools { gap: 6px; }
   .language-tools select { max-width: 80px; }
 }
+@media(pointer: coarse) { .language-tools select, .settings-link { height: 36px; border-radius: 10px; font-size: 13px; } .language-tools select { padding: 3px 8px; } .settings-link { padding: 0 11px; } }
