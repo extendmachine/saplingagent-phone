@@ -269,9 +269,10 @@ keep the same address and environment variables (`SEED_WORKSPACE_PORT`,
 `SEED_<NAME>_PORT`, ...); only the service itself receives its private port
 (`SEED_WORKSPACE_PORT` for built-ins, `PORT`/`SEED_SERVICE_PORT` and
 `${PORT}` for project services). A running service with no open connection for
-`idleStopMinutes` (config/runtime.json, 1–1440, default 10; 5 seconds while the
-host app is in the background, checked at the switch and again after 3, 8 and
-15 seconds because some phones freeze background apps soon after; immediately
+`idleStopMinutes` (config/runtime.json, 1–1440, default 10; 2 seconds while the
+host app is in the background, checked at the switch and again after 1, 2.5,
+4, 8 and 15 seconds because some phones freeze background apps within about
+5 seconds; immediately
 on memory pressure) is asked to
 prepare through `/internal/runtime/prepare` when it supports drain, kept if it
 answers busy, otherwise stopped. An on-demand service that exits is started

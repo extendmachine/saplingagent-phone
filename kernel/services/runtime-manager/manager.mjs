@@ -22,8 +22,9 @@ const bindConflict = /\bEADDRINUSE\b|listen EACCES|Port \d+ is already in use/i;
 const readinessGraceMs = 200;
 // In the background a service with no connection sleeps after this much idle
 // time; the reclaim runs again at these delays after the switch.
-const BACKGROUND_IDLE_MS = 5000;
-const BACKGROUND_RECLAIM_DELAYS = [3000, 8000, 15000];
+// (Measured on a ColorOS phone: frozen about 5 s after leaving the screen.)
+const BACKGROUND_IDLE_MS = 2000;
+const BACKGROUND_RECLAIM_DELAYS = [1000, 2500, 4000, 8000, 15000];
 const listenerPreload = new URL('./listener-ready.mjs', import.meta.url).href;
 // Resident memory of a process in MB (Linux only; used for the status page).
 export function rssMb(pid) {

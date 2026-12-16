@@ -727,7 +727,7 @@ test('on-demand services sleep until used, wake on first connection, sleep again
  const auth={'Authorization':'Bearer fixture-token','Content-Type':'application/json'};
  assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'background'})).status,200);assert.equal(manager.activity,'background');
  // In the background an idle service stops within seconds, without the periodic check.
- await until(()=>!manager.children.has('workspace'),20000);assert.equal(manager.lastReclaim.limitMs,5000);
+ await until(()=>!manager.children.has('workspace'),20000);assert.equal(manager.lastReclaim.limitMs,2000);
  assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'asleep'})).status,400);
  assert.equal((await request('/api/runtime/activity',{'Content-Type':'application/json'},'POST',{state:'foreground'})).status,401);
  assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'foreground'})).status,200);assert.equal(manager.activity,'foreground');

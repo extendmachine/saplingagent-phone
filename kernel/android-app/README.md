@@ -164,11 +164,11 @@ into the packed project's `local-secrets/`; Settings can still change them.
 - The chat page is served from its last build (`frontendMode` auto); Vite runs
   only while `front/` is being edited and stops after a background rebuild.
 - Background tiers: when the app leaves the screen the runtime is told and
-  services idle for 5 seconds stop within about 15 seconds. The chat page
+  services idle for 2 seconds stop within a few seconds. The chat page
   stops its page-context heartbeat and long poll while hidden, so the page
   builder can stop too. This has to happen early: some phones (seen on
-  ColorOS) freeze the whole app, foreground service included, soon after it
-  leaves the screen, and nothing runs until it returns. After 5 minutes with no AI run the
+  ColorOS) freeze the whole app, foreground service included, about 5 seconds
+  after it leaves the screen, and nothing runs until it returns. After 5 minutes with no AI run the
   page is parked on a blank document, which stops its polls and releases the
   page's renderer memory (a page with an unsent draft is kept and only its
   timers pause); returning reloads the same page. After 30 minutes with no AI
