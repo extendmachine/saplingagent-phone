@@ -152,6 +152,27 @@ into the packed project's `local-secrets/`; Settings can still change them.
   keeps its already unpacked project and its existing AI settings; uninstall
   first (this deletes that app's data) to use the preset.
 
+## Memory: what stays running (standalone only)
+
+- One Node process runs both the launcher and the runtime manager
+  (`SAPLING_SINGLE_PROCESS=1` in `standalone/start.sh`); every Node process
+  uses a smaller young generation (`--max-semi-space-size=4`).
+- Resident while the app runs: runtime manager and gateway, the Agent service.
+  On demand: workspace, page builder (and pdf editor), started by their first
+  request and stopped after 10 idle minutes. AI engine processes already start
+  per conversation.
+- The chat page is served from its last build (`frontendMode` auto); Vite runs
+  only while `front/` is being edited and stops after a background rebuild.
+- Background tiers: when the app leaves the screen the runtime is told
+  (idle services stop after 1 minute); after 5 minutes with no AI run the
+  page's JavaScript timers pause; after 30 minutes with no AI run the whole
+  project stops and the notification goes away. Reopening the app starts it
+  again. Memory-pressure callbacks stop idle services at once.
+- "保持常驻 / Keep running" on the settings page (next to Package as app)
+  skips the 30-minute stop. Page timers still pause while hidden.
+- Startup time per service and memory per process are on the settings page
+  (services table) and in `logs/runtime-manager/`.
+
 ## Packaging a derived app on the phone (standalone only)
 
 Users can turn their modified project into a new app that others install.

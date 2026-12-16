@@ -89,7 +89,7 @@ GET /api/runtime/status additionally returns ports containing frontPort, vitePor
 
 Full restart is the default for both the HTTP endpoint and manager method. Before stopping any process, reread the current checkout's service plan. Include conventional Node entrypoints in backend/<service>/server.mjs,server.cjs or server.js, excluding runtime-manager,mcp-runtime and demand-started ai-config. Optional config/services.json registers independent projects, frontends, non-Node services or workers, and can override/disable a discovered service.
 
-Manifest: {version:1,services:[...]}. Each service has a unique name (lowercase letters,digits,hyphens or underscores), optional enabled:false, cwd (relative to application root, default root), command (argv array, no implicit shell) OR file (Node entrypoint relative to cwd), optional args,port (preferred loopback port),dependsOn (service names),env (non-secret strings),healthPath (HTTP path; default /health for discovered services and / for registered services),healthCheck ('http','tcp' or 'process'), timeoutMs (100–300000; optional readiness deadline), and drain (opt in to the existing busy/prepare/release protocol). HTTP readiness requires2xx; JSON ready:false remains unready. A process-only worker has no assigned port unless explicitly requested. Missing entries/cwd,duplicate names,unknown dependencies,cycles and invalid manifests are rejected before stopping live services.
+Manifest: {version:1,services:[...]}. Each service has a unique name (lowercase letters,digits,hyphens or underscores), optional enabled:false, cwd (relative to application root, default root), command (argv array, no implicit shell) OR file (Node entrypoint relative to cwd), optional args,port (preferred loopback port),dependsOn (service names),env (non-secret strings),healthPath (HTTP path; default /health for discovered services and / for registered services),healthCheck ('http','tcp' or 'process'), timeoutMs (100–300000; optional readiness deadline), drain (opt in to the existing busy/prepare/release protocol) and lifecycle ('resident', default, or 'on-demand'; see "On-demand services" below; on-demand needs a port with http or tcp readiness). HTTP readiness requires2xx; JSON ready:false remains unready. A process-only worker has no assigned port unless explicitly requested. Missing entries/cwd,duplicate names,unknown dependencies,cycles and invalid manifests are rejected before stopping live services.
 
 Project services receive PORT,SEED_SERVICE_PORT and a shared SEED_SERVICE_PORTS JSON map plus SEED_<SERVICE_NAME>_PORT variables. Name hyphens become underscores. Command/args/env support literal ${PORT} and ${ROOT} substitution. Node/npm resolve through the project's running Node runtime; other executables are explicitly configured by the application author. Existing project ports are retained where available; new preferred ports skip occupied/assigned listeners. No foreign process is terminated. Status services adds optional port and project flags, never commands, environment values or credentials.
 
@@ -256,3 +256,51 @@ When `/api/runtime/configuration` reports `phase:"ready"` with
 the validated loopback setup address in the same page once per configuration id
 (remembered in sessionStorage so returning to the page does not reopen it). The
 address field stays as a fallback. A request that did open a browser is unchanged.
+
+
+## On-demand services, auto frontend mode and memory (TASK-20261216-001)
+
+**On-demand services.** The built-in workspace, page builder and pdf editor,
+and project services registered with `lifecycle:"on-demand"`, are not started
+at launch. The runtime manager listens on their assigned port; the first
+connection starts the service on a private loopback port, waits for its normal
+readiness check and then passes that and later connections through. Callers
+keep the same address and environment variables (`SEED_WORKSPACE_PORT`,
+`SEED_<NAME>_PORT`, ...); only the service itself receives its private port
+(`SEED_WORKSPACE_PORT` for built-ins, `PORT`/`SEED_SERVICE_PORT` and
+`${PORT}` for project services). A running service with no open connection for
+`idleStopMinutes` (config/runtime.json, 1–1440, default 10; 1 minute while the
+host app is in the background; immediately on memory pressure) is asked to
+prepare through `/internal/runtime/prepare` when it supports drain, kept if it
+answers busy, otherwise stopped. An on-demand service that exits is started
+again by its next connection and does not fail the runtime. While the runtime
+is restarting, stopping or in maintenance, a sleeping service is not started.
+`serviceLifecycle:"resident"` in config/runtime.json starts every service at
+launch as before. Status lists a sleeping service with `running:false,
+sleeping:true, onDemand:true` and its port.
+
+**Activity.** POST `/api/runtime/activity` with the Bearer service token and
+exactly `{state:"foreground"|"background"|"trim"}` reports the host app's
+state (the Android app sends it). `trim` stops idle on-demand services now.
+Status includes `activity`.
+
+**Timing and memory.** Status includes `timings` (`{<service>:{ms,woke,at},
+startup:{ms,at}}`: launch to readiness, `woke` for an on-demand start) and,
+on Linux, `rssMb` for each running service plus `manager:{pid,rssMb}`. The
+runtime-manager log records `service_ready`, `service_woken`, `service_slept`,
+`activity` and the startup time in the first `ready` event.
+
+**Auto frontend mode.** `frontendMode:"auto"` (also the default when the host
+sets `SAPLING_FRONTEND_MODE=auto` and the project sets no mode; the Android app
+does) serves the last finished build of `front/` like static mode when a
+content fingerprint of `front/` (excluding node_modules, the build output,
+dotfiles, `*.tsbuildinfo` and Vite timestamp files) matches
+`.runtime/static-frontend/stamp.json`. Otherwise, and as soon as the files of
+`front/` change (checked every 20 s), Vite serves the page. After
+`idleStopMinutes` without changes (2 minutes after launch when there is no
+matching build) the build script runs in the background; if it succeeds and
+`front/` did not change meanwhile, the stamp is written, the build is served
+and Vite stops. A failed build keeps Vite until the next change. Status
+`frontendServing` is `static` or `development`; GET
+`/__saplingagent/front-mode` returns `{mode,serving}`. A page served from the
+build reloads itself once Vite takes over.

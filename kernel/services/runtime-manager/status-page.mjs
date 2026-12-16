@@ -51,6 +51,7 @@ tbody td:nth-child(1){grid-column:1/4;grid-row:1;font-size:15px;font-weight:600;
 tbody td:nth-child(2){grid-column:1;grid-row:2;display:flex;align-items:center;gap:6px}tbody td:nth-child(2):before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint)}
 tbody tr[data-running=true] td:nth-child(2):before{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
 tbody tr[data-sleeping=true] td:nth-child(2):before{background:var(--muted,#8a948f)}
+.tile[aria-pressed=true]{outline:2px solid var(--ok);outline-offset:-2px}
 tbody td:nth-child(3){grid-column:2;grid-row:2}tbody td:nth-child(3):before{content:"PID ";color:var(--faint)}
 tbody td:nth-child(4){grid-column:4;grid-row:1/span 2;font-variant-numeric:tabular-nums;padding:5px 10px;border-radius:9px;background:var(--bg);color:var(--ink)}
 tbody td[colspan]{grid-column:1/-1!important;grid-row:auto!important;white-space:normal;font-size:14px;background:none;padding:4px 0;color:var(--soft);font-weight:400}tbody td[colspan]:before{display:none}
@@ -67,6 +68,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0;font-size:
 <section><h2 data-i18n="Controls">Controls</h2><div class="grid">
 <button id="configure" class="tile" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg><span data-i18n="Configure AI">Configure AI</span></button>
 <button id="package-app" class="tile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span data-i18n="Package as app">Package as app</span></button>
+<button id="keep-resident" class="tile" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5l-4 7a3 3 0 0 0 2.6 4.5h6.8A3 3 0 0 0 18 15l-4-7V3"/></svg><span id="keep-resident-label" data-i18n="Keep running: off">Keep running: off</span></button>
 <button id="restart" class="tile" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-i18n="Restart app">Restart app</span></button>
 <button id="backend" class="tile" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg><span data-i18n="Restart backend">Restart backend</span></button>
 <button id="logs" class="tile" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span data-i18n="Open logs">Open logs</span></button>
@@ -172,6 +174,8 @@ byId('configure').onclick=()=>configureAI();
 // Android standalone app only: opens its native dialog to package this project as a new app.
 // Android has no folder opener, so Open logs is hidden there.
 if(typeof window!=='undefined'&&window.SaplingagentAndroid&&typeof window.SaplingagentAndroid.packageApp==='function'){byId('package-app').hidden=false;byId('package-app').onclick=()=>window.SaplingagentAndroid.packageApp();byId('logs').hidden=true;}
+// Android only: "Keep running" skips the automatic stop after 30 minutes in the background.
+if(typeof window!=='undefined'&&window.SaplingagentAndroid&&typeof window.SaplingagentAndroid.keepResident==='function'){const keep=byId('keep-resident'),label=byId('keep-resident-label');const show=()=>{const on=!!window.SaplingagentAndroid.keepResident();const key=on?"Keep running: on":"Keep running: off";label.setAttribute('data-i18n',key);label.textContent=t(key);keep.setAttribute('aria-pressed',String(on));};keep.hidden=false;keep.onclick=()=>{window.SaplingagentAndroid.setKeepResident(!window.SaplingagentAndroid.keepResident());show();};show();}
 byId('restart').onclick=()=>action('restart');byId('backend').onclick=()=>action('backend');byId('stop').onclick=()=>action('stop');byId('logs').onclick=()=>action('logs');byId('reconnect').onclick=()=>{stopped=false;reconnecting=true;enable();message(t("Reconnecting…"));void update()};
 document.addEventListener('visibilitychange',()=>{
   clearTimeout(timer);

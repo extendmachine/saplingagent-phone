@@ -646,8 +646,9 @@ public final class MainActivity extends Activity {
                 + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"
                 + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};"
                 + "var l=document.getElementById('logs');if(l)l.hidden=true;"
-                + "var k=document.getElementById('keep-resident');if(!k){var a2=document.querySelector('.actions');if(!a2)return;"
-                + "k=document.createElement('button');k.id='keep-resident';k.type='button';a2.appendChild(k);}"
+                // Newer settings pages have their own Keep running tile; older ones get one here.
+                + "if(document.getElementById('keep-resident'))return;var a2=b.parentNode;if(!a2)return;"
+                + "var k=document.createElement('button');k.id='keep-resident';k.type='button';k.className=b.className;a2.appendChild(k);"
                 + "var show=function(){var on=window.SaplingagentAndroid.keepResident();k.textContent=on?onLabel:offLabel;k.setAttribute('aria-pressed',String(on));};"
                 + "k.hidden=false;k.onclick=function(){window.SaplingagentAndroid.setKeepResident(!window.SaplingagentAndroid.keepResident());show();};show();})("
                 + org.json.JSONObject.quote(getString(R.string.package_app)) + ","

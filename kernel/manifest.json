@@ -188,8 +188,8 @@
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "6c9a625fc46657a5928571ba4923503deae3010e233df9eb7079c43a28ee9db0",
-      "bytes": 14788,
+      "sha256": "5e3a56b18effb68267828237d59ba6bb928c1026f1941a1ad313a39d9696fda8",
+      "bytes": 16084,
       "executable": false
     },
     {
@@ -260,8 +260,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "b9b892edaa7a529f19bab300fe4481d514b5e1c7318f98d34d52a89f0bff9cff",
-      "bytes": 34688,
+      "sha256": "6a6b6a000fea7890ddef70615c35cb8a9ed6236389b9c19f893705f21ca8427c",
+      "bytes": 34789,
       "executable": false
     },
     {
@@ -1214,8 +1214,8 @@
     },
     {
       "path": "kernel/localization/runtime-messages.mjs",
-      "sha256": "f5d4140f85e0fe573e1232ce6e1012caeedf4672c6323e417f09d43880a2d1aa",
-      "bytes": 24648,
+      "sha256": "dd8989c5d3a2f95e33333efac600455d456c33cc1882d5e2b2666fba64924480",
+      "bytes": 24831,
       "executable": false
     },
     {
@@ -1730,8 +1730,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/CONTRACT.md",
-      "sha256": "8e998c7ca6ed67eaea1be2ee35d27b719e85b1b3649d3cc4b3a5b7b2f5bab7ea",
-      "bytes": 26638,
+      "sha256": "47bca5fac0abe3818ff6b9aeaa4f8dd6f7ea52a9314cd260b025e54b21a338fd",
+      "bytes": 29790,
       "executable": false
     },
     {
@@ -1796,8 +1796,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/SERVICE.md",
-      "sha256": "4c8dc23be09c3556b202aaf5084437e20390d435361958abfa8a9f94086461b7",
-      "bytes": 6289,
+      "sha256": "fc035adc9dda3375c776158c249371f90e94d5727cde34db71fba992c3c85dd7",
+      "bytes": 6690,
       "executable": false
     },
     {
@@ -1814,8 +1814,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/status-page.mjs",
-      "sha256": "c9798d2ff45004fd126b5c8ef0b0172f1ba01565a3eddf130611190129e48783",
-      "bytes": 26731,
+      "sha256": "74d136eb76f4e35f0b5ce98862562356bb1a52439daf4907027382a223c394c7",
+      "bytes": 27758,
       "executable": false
     },
     {

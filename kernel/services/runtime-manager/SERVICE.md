@@ -44,3 +44,12 @@ link or disable setup Host/Origin checks. Errors/slow startup point to
 logs/project-launcher; the existing bash Saplingagent.sh configure remains usable.
 This JavaScript controller change requires one cold launch for existing running
 instances; it does not require rebuilding the native app. Current kernel 1.0.4.
+
+
+## On-demand services and auto frontend (TASK-20261216-001)
+
+Fast services sleep until first used and stop when idle; `frontendMode` auto
+serves the last build of `front/` and runs Vite only while it changes. Startup
+timings and per-process memory are in status and logs. Modules:
+`on-demand.mjs`, `front-auto.mjs`. Details: CONTRACT.md, section "On-demand
+services, auto frontend mode and memory".
