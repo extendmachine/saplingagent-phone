@@ -17,7 +17,7 @@ import { createManagerServer } from '../server.mjs';
 import { createDrainGate } from '../../../contracts/runtime-drain.mjs';
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function port() { const s = net.createServer(); await new Promise(r => s.listen(0, '127.0.0.1', r)); const p = s.address().port; await new Promise(r => s.close(r)); return p; }
-async function until(check) { const end = Date.now()+8000; while (Date.now()<end) { if (await check()) return; await delay(20); } throw new Error('Fixture condition timed out'); }
+async function until(check, ms = 8000) { const end = Date.now()+ms; while (Date.now()<end) { if (await check()) return; await delay(20); } throw new Error('Fixture condition timed out'); }
 async function fixture(t, options = {}) {
   const temporary = new URL('../../../../.cache/runtime-manager-tests/', import.meta.url);
   await fs.mkdir(temporary, { recursive: true });
@@ -726,6 +726,8 @@ test('on-demand services sleep until used, wake on first connection, sleep again
  assert.equal((await plainGet(config.workspacePort,'/health')).status,200);
  const auth={'Authorization':'Bearer fixture-token','Content-Type':'application/json'};
  assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'background'})).status,200);assert.equal(manager.activity,'background');
+ // In the background an idle service stops within seconds, without the periodic check.
+ await until(()=>!manager.children.has('workspace'),20000);assert.equal(manager.lastReclaim.limitMs,5000);
  assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'asleep'})).status,400);
  assert.equal((await request('/api/runtime/activity',{'Content-Type':'application/json'},'POST',{state:'foreground'})).status,401);
  assert.equal((await request('/api/runtime/activity',auth,'POST',{state:'foreground'})).status,200);assert.equal(manager.activity,'foreground');

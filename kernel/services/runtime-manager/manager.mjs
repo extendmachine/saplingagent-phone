@@ -20,6 +20,10 @@ const aiBusy = () => Object.assign(failure('RUNTIME_BUSY', 'Finish the current A
 const alive = child => child && child.exitCode === null && child.signalCode === null && !child.spawnFailed;
 const bindConflict = /\bEADDRINUSE\b|listen EACCES|Port \d+ is already in use/i;
 const readinessGraceMs = 200;
+// In the background a service with no connection sleeps after this much idle
+// time; the reclaim runs again at these delays after the switch.
+const BACKGROUND_IDLE_MS = 5000;
+const BACKGROUND_RECLAIM_DELAYS = [3000, 8000, 15000];
 const listenerPreload = new URL('./listener-ready.mjs', import.meta.url).href;
 // Resident memory of a process in MB (Linux only; used for the status page).
 export function rssMb(pid) {
@@ -344,7 +348,7 @@ export class RuntimeManager {
     }
     this.reclaiming = true;
     try {
-      const limit = force ? 0 : this.activity === 'background' ? 60000 : this.idleMs();
+      const limit = force ? 0 : this.activity === 'background' ? BACKGROUND_IDLE_MS : this.idleMs();
       // Kept for status: why each running service is still awake.
       const services = {};
       for (const [name, proxy] of this.proxies) {
@@ -363,7 +367,17 @@ export class RuntimeManager {
     if (state === 'trim') { void this.log('activity', { state }); return void this.reclaim(true).catch(() => {}); }
     if (this.activity === state) return;
     this.activity = state; void this.log('activity', { state });
-    if (state === 'background') void this.reclaim().catch(() => {});
+    for (const timer of this.backgroundTimers || []) clearTimeout(timer);
+    this.backgroundTimers = [];
+    if (state !== 'background') return;
+    // Some phones freeze a background app's processes within seconds, so
+    // timers stop. Reclaim now and again shortly, while connections from the
+    // hidden page drain, instead of waiting for the periodic check.
+    void this.reclaim().catch(() => {});
+    for (const ms of BACKGROUND_RECLAIM_DELAYS) {
+      const timer = setTimeout(() => { void this.reclaim().catch(() => {}); }, ms);
+      timer.unref?.(); this.backgroundTimers.push(timer);
+    }
   }
   servingStatic() {
     const mode = this.config?.frontendMode;
@@ -716,6 +730,7 @@ export class RuntimeManager {
     if (this.closing) return this.closing;
     this.closed = true; this.phase = 'stopping'; this.controlAbort.abort();
     clearInterval(this.reclaimTimer); clearInterval(this.frontTimer);
+    for (const timer of this.backgroundTimers || []) clearTimeout(timer);
     this.closing = (async () => {
       await this.operation;
       const hold = this.aiHold;

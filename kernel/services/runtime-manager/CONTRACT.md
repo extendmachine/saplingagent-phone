@@ -269,8 +269,10 @@ keep the same address and environment variables (`SEED_WORKSPACE_PORT`,
 `SEED_<NAME>_PORT`, ...); only the service itself receives its private port
 (`SEED_WORKSPACE_PORT` for built-ins, `PORT`/`SEED_SERVICE_PORT` and
 `${PORT}` for project services). A running service with no open connection for
-`idleStopMinutes` (config/runtime.json, 1–1440, default 10; 1 minute while the
-host app is in the background; immediately on memory pressure) is asked to
+`idleStopMinutes` (config/runtime.json, 1–1440, default 10; 5 seconds while the
+host app is in the background, checked at the switch and again after 3, 8 and
+15 seconds because some phones freeze background apps soon after; immediately
+on memory pressure) is asked to
 prepare through `/internal/runtime/prepare` when it supports drain, kept if it
 answers busy, otherwise stopped. An on-demand service that exits is started
 again by its next connection and does not fail the runtime. While the runtime
@@ -282,7 +284,9 @@ sleeping:true, onDemand:true` and its port.
 **Activity.** POST `/api/runtime/activity` with the Bearer service token and
 exactly `{state:"foreground"|"background"|"trim"}` reports the host app's
 state (the Android app sends it). `trim` stops idle on-demand services now.
-Status includes `activity`.
+Status includes `activity`, `lastReclaim` and `reclaimHistory` (the last 20
+checks: per running on-demand service its open connections, idle time and
+result) and `reclaimSkipped` when a check was skipped.
 
 **Timing and memory.** Status includes `timings` (`{<service>:{ms,woke,at},
 startup:{ms,at}}`: launch to readiness, `woke` for an on-demand start) and,

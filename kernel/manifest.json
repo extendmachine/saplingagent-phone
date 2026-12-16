@@ -188,8 +188,8 @@
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "85718fdc92bd5c5100c85f71c4e567c05d359f74eb9c975eacacb95ac8aded0b",
-      "bytes": 16253,
+      "sha256": "7f9e9a4016ec220f28847dcb09a45e1486cb4e198401167366487671b1a479e0",
+      "bytes": 16674,
       "executable": false
     },
     {
@@ -1730,8 +1730,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/CONTRACT.md",
-      "sha256": "47bca5fac0abe3818ff6b9aeaa4f8dd6f7ea52a9314cd260b025e54b21a338fd",
-      "bytes": 29790,
+      "sha256": "0967e2a9df303e42c14c40d0b58ee0644ebfaa8588acbbb916373064ec8a83b0",
+      "bytes": 30081,
       "executable": false
     },
     {
@@ -1760,8 +1760,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/manager.mjs",
-      "sha256": "6abbb087f4faa0ce33a1273cdcca9c9911ada34ddbe9c84b85c465ea9abd62fa",
-      "bytes": 43853,
+      "sha256": "6fb4c999714fe431079f0d4cd81ceb671ac74262d0a911be729a0063eae85cd8",
+      "bytes": 44709,
       "executable": false
     },
     {
@@ -1850,8 +1850,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/test/manager.test.mjs",
-      "sha256": "d692139c10722c89269ef26c4caf96eaca086513086f649e3a2e86144df0715d",
-      "bytes": 65321,
+      "sha256": "78a6e5880fa443e8a149ad4506df90f8789ff978f4658652ad1b5c8806dd8ee9",
+      "bytes": 65525,
       "executable": false
     },
     {
