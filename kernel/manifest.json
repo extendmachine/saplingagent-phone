@@ -260,8 +260,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "f17738a5e46258b4ad2388feec3a6e54201197e9fa9cb8e76634981d21b3cdcd",
-      "bytes": 36276,
+      "sha256": "79d3c28e2578e407ed29cdb806668525779f54d0b9fe24ea469d43228664e654",
+      "bytes": 36561,
       "executable": false
     },
     {
@@ -1760,8 +1760,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/manager.mjs",
-      "sha256": "c7cb6b17fdd566ad029d64b3af4f2e079afcc581491a52026bd0d01bed49ff78",
-      "bytes": 43533,
+      "sha256": "6abbb087f4faa0ce33a1273cdcca9c9911ada34ddbe9c84b85c465ea9abd62fa",
+      "bytes": 43853,
       "executable": false
     },
     {
@@ -1820,8 +1820,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/status.mjs",
-      "sha256": "77cdb188bfb479aeeaef388c0e06a7bc2d005a166d34d23acf91d4b349a6c317",
-      "bytes": 2913,
+      "sha256": "a23a30f03b260ab41aa5e3519620ac917f0b3caecfe0ebaae32cb5b330e0b194",
+      "bytes": 3032,
       "executable": false
     },
     {

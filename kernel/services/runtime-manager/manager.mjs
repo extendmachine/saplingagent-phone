@@ -338,7 +338,10 @@ export class RuntimeManager {
     return work;
   }
   async reclaim(force = false) {
-    if (this.closed || this.operation || this.maintenance || this.reclaiming) return;
+    if (this.closed || this.operation || this.maintenance || this.reclaiming) {
+      this.reclaimSkipped = { at: new Date().toISOString(), reason: this.closed ? 'closed' : this.operation ? 'operation' : this.maintenance ? 'maintenance' : 'reclaiming' };
+      return;
+    }
     this.reclaiming = true;
     try {
       const limit = force ? 0 : this.activity === 'background' ? 60000 : this.idleMs();
@@ -351,6 +354,8 @@ export class RuntimeManager {
         if (!proxy.active && idleMs >= limit) services[name].result = await this.sleepService(name) || 'pending';
       }
       this.lastReclaim = { at: new Date().toISOString(), activity: this.activity, limitMs: limit, services };
+      (this.reclaimHistory ??= []).push(this.lastReclaim);
+      if (this.reclaimHistory.length > 20) this.reclaimHistory.shift();
     } finally { this.reclaiming = false; }
   }
   // The host app reports foreground/background, and memory pressure as "trim".

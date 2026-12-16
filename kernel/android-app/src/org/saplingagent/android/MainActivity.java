@@ -88,22 +88,23 @@ public final class MainActivity extends Activity {
     // (a configuration change such as night mode recreates it), so the flag is static.
     private static boolean timersPaused;
     private String parkedUrl;
+    // Whether the page held an unsent draft when the app left the screen. A hidden page does
+    // not answer evaluateJavascript, so this is read in onPause; null means no answer arrived.
+    private Boolean draftWhenHidden;
+    private static final String DRAFT_CHECK = "(function(){var f=document.querySelectorAll('textarea,input[type=text],input:not([type])');"
+        + "for(var i=0;i<f.length;i++)if(f[i].value&&f[i].value.trim())return true;return false;})()";
     private final Runnable pauseTimers = new Runnable() {
         @Override public void run() {
             if (visible || timersPaused || parkedUrl != null) return;
             if (StandaloneService.aiActive) { handler.postDelayed(this, 60_000L); return; }
-            web.evaluateJavascript("(function(){var f=document.querySelectorAll('textarea,input[type=text],input:not([type])');"
-                + "for(var i=0;i<f.length;i++)if(f[i].value&&f[i].value.trim())return true;return false;})()", draft -> {
-                if (visible || timersPaused || parkedUrl != null) return;
-                String current = web.getUrl();
-                if ("true".equals(draft) || current == null || !inApp(Uri.parse(current))) {
-                    web.pauseTimers();
-                    timersPaused = true;
-                    return;
-                }
-                parkedUrl = current;
-                web.loadUrl("about:blank");
-            });
+            String current = web.getUrl();
+            if (!Boolean.FALSE.equals(draftWhenHidden) || current == null || !inApp(Uri.parse(current))) {
+                web.pauseTimers();
+                timersPaused = true;
+                return;
+            }
+            parkedUrl = current;
+            web.loadUrl("about:blank");
         }
     };
     private boolean probing;
@@ -341,6 +342,10 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         visible = false;
+        if (standalone) {
+            draftWhenHidden = null;
+            web.evaluateJavascript(DRAFT_CHECK, draft -> draftWhenHidden = "true".equals(draft));
+        }
         handler.removeCallbacks(poll);
         web.onPause();
         super.onPause();
