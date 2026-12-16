@@ -2156,8 +2156,8 @@
     },
     {
       "path": "kernel/ui/setup/styles.css",
-      "sha256": "3eb1be9b86b6b11ce9d616c6930d82bc446472d7c42b2bfabefd4bda48850e3b",
-      "bytes": 13780,
+      "sha256": "9ec841397eee383c56c0bcd3302b786b8401b11c354e1b560b848d50fa9aa6a4",
+      "bytes": 13901,
       "executable": false
     },
     {
