@@ -2,6 +2,7 @@ import React, {useEffect,useState,useRef,useCallback} from 'react';
 import {createRoot} from 'react-dom/client';
 import {readCredentialFile} from './import-file';
 import './styles.css';
+import {installSelectSheet} from './select-sheet.mjs';
 import {ErrorNotice, Notice, LanguageSelector, translate, msg, setupError, normalizeLanguage, type Language, type Translation, type Message} from './localization';
 import {ProjectSetup, type ProjectSetupState} from './ProjectSetup';
 import {appReturnAddress, configurationClosed} from './setup-flow';
@@ -85,6 +86,7 @@ function App(){
  const pressed=useRef<{button:HTMLButtonElement;at:number}|null>(null),working=busy||directory.busy||mcpStatus.busy;
  useEffect(()=>{if(typeof document.addEventListener!=='function')return;const remember=(event:Event)=>{const button=(event.target as Element|null)?.closest?.('button');if(button)pressed.current={button:button as HTMLButtonElement,at:Date.now()};};document.addEventListener('click',remember,true);return()=>document.removeEventListener('click',remember,true);},[]);
  // Keep the selected tab visible in the scrollable tab row on phones.
+ useEffect(()=>{if(typeof document!=='undefined')installSelectSheet(document);},[]);
  useEffect(()=>{if(typeof document.querySelector!=='function')return;const active=document.querySelector<HTMLElement>('.tabs button.active');active?.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'smooth'});},[method,draft.engine]);
  useEffect(()=>{const last=pressed.current;if(!last)return;if(working){if(Date.now()-last.at<1500)last.button.setAttribute('aria-busy','true');}else{last.button.removeAttribute('aria-busy');pressed.current=null;}},[working]);
  const refresh=async()=>{try{const value=await request('state');acceptState(value);setError(null);}catch(e){setError(e);}};

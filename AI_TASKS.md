@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261215-003 — Styled picker instead of the system dropdown list
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-15: tapping a dropdown still opens the plain system list; replace and style it.
+- Scope: kernel/ui/setup/select-sheet.mjs (new, shared), kernel/ui/setup/main.tsx and styles.css, kernel/services/runtime-manager/status-page.mjs, kernel/manifest.json, records.
+- Out of scope: chat UI selects (front/, application-owned and not refreshed on the phone by KernelRefresh), release branch/tag, GitHub Releases.
+- Branch / checkout: `main`, root checkout, from `3381b38`.
+- Status: implemented; host tests and browser preview pass; phone check pending.
+
 ### TASK-20261215-002 — Phone-friendly settings and AI configuration pages
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-15: redesign the runtime settings page and the AI configuration page for phones (less wrapping, not the desktop layout), add waiting states to buttons and make the app feel smoother; free design, owner reviews the result.

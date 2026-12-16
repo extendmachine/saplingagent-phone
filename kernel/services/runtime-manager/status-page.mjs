@@ -1,4 +1,5 @@
 import { runtimeLanguageScript } from '../../localization/runtime-messages.mjs';
+import { installSelectSheet } from '../../ui/setup/select-sheet.mjs';
 export const runtimeStatusPage = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="Saplingagent runtime">Saplingagent runtime</title><style>
@@ -9,7 +10,7 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .mark{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#d9f2a6;display:grid;place-items:center;flex:none}.mark svg{width:18px;height:18px;stroke-width:2.2}
 .top .brand{font-weight:650;font-size:15px;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;max-width:96px}
+.top select{font:inherit;font-size:13px;color:var(--ink);background-color:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 24px 7px 10px;max-width:104px;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 .icon-link{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--soft);border:1px solid var(--line);background:var(--card)}
 main{max-width:760px;margin:0 auto;padding:14px 14px 0;display:grid;gap:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);animation:rise .35s ease}
@@ -75,7 +76,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0;font-size:
 <section><h2 data-i18n="Services">Services</h2><table><caption id="observed" data-i18n="Waiting for the runtime…">Waiting for the runtime…</caption><thead><tr><th data-i18n="Service">Service</th><th data-i18n="Process">Process</th><th data-i18n="PID">PID</th><th data-i18n="Assigned port">Assigned port</th></tr></thead><tbody id="services"><tr><td colspan="4" data-i18n="No status received yet.">No status received yet.</td></tr></tbody></table><details><summary data-i18n="What these states mean">What these states mean</summary><p class="note" data-i18n="Running means the owned process has not exited. Ready means startup checks passed; this page does not continuously check service health. Assigned ports do not confirm a healthy listener.">Running means the owned process has not exited. Ready means startup checks passed; this page does not continuously check service health. Assigned ports do not confirm a healthy listener.</p></details></section>
 <section><h2 data-i18n="Project">Project</h2><dl><dt data-i18n="Folder">Folder</dt><dd id="folder" data-i18n="Checking…">Checking…</dd><dt data-i18n="App address">App address</dt><dd><a id="address" target="_blank" rel="noopener" data-i18n="Checking…">Checking…</a></dd><dt data-i18n="Control port">Control port</dt><dd id="control-port" data-i18n="Checking…">Checking…</dd></dl></section>
 </main>
-<script>${runtimeLanguageScript()}
+<script>(${installSelectSheet.toString()})(typeof document!=='undefined'?document:null);
+${runtimeLanguageScript()}
 
 const byId=id=>document.getElementById(id);
 const controls=['restart','backend','stop','logs'].map(byId);

@@ -1802,8 +1802,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/status-page.mjs",
-      "sha256": "89f8dda391200ad6c8f249f371d0b45e2954e448f80050c73f777d0f32363f67",
-      "bytes": 25990,
+      "sha256": "6808b34da9f87c809b3f4632c2d65d6581f90b575ec7868bc92a32f561af16b7",
+      "bytes": 26456,
       "executable": false
     },
     {
@@ -2090,8 +2090,8 @@
     },
     {
       "path": "kernel/ui/setup/main.tsx",
-      "sha256": "7fe04fca0b1ec1fd1c681c5d92b249314fd5e3a4f82cb4fb56fd29b8d92d3a10",
-      "bytes": 34329,
+      "sha256": "b18931ffa6b64956abf6be6c47e695cccc9d8411b94c7f46c6bb8ad77e2970dd",
+      "bytes": 34469,
       "executable": false
     },
     {
@@ -2143,6 +2143,12 @@
       "executable": false
     },
     {
+      "path": "kernel/ui/setup/select-sheet.mjs",
+      "sha256": "2e0abd1cbfd8021fb6637dc2e489798dde539fc65ae3d963374eb90ddd6248ee",
+      "bytes": 7395,
+      "executable": false
+    },
+    {
       "path": "kernel/ui/setup/setup-flow.test.mjs",
       "sha256": "2a23c3975a3b7e28375a5978c6ff0057edc2cde1636f3680c42d118a5a66ecbb",
       "bytes": 5086,
@@ -2156,8 +2162,8 @@
     },
     {
       "path": "kernel/ui/setup/styles.css",
-      "sha256": "9ec841397eee383c56c0bcd3302b786b8401b11c354e1b560b848d50fa9aa6a4",
-      "bytes": 13901,
+      "sha256": "9a8ae54966632e40aebb41b6259e421c95c82287d39594954f366dbfd746459e",
+      "bytes": 14414,
       "executable": false
     },
     {
