@@ -37,6 +37,10 @@
     <string name="package_message">在本机生成一个可安装的新 App，包含项目里的全部内容（页面、Skills、对话和文件），以及带有项目所用全部 AI 引擎的 Linux 系统。local-secrets 文件夹（AI 账号和密钥）一定会被删除，安装的人需要登录自己的账号。打包的 App 用于分享，不得售卖。</string>
     <string name="package_suffix_hint">名称后缀，例如 修改</string>
     <string name="package_preview">名称：%1$s\n包名：%2$s</string>
+    <string name="package_icon_choose">选择图片</string>
+    <string name="package_icon_reset">用当前图标</string>
+    <string name="package_icon_hint">新 App 的图标。建议用方形图片，其他形状会从中间裁成方形。</string>
+    <string name="package_icon_failed">无法读取这张图片，请换一张。</string>
     <string name="package_start">开始打包</string>
     <string name="package_cancel">取消</string>
     <string name="package_close">关闭</string>

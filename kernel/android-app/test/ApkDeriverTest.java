@@ -37,7 +37,24 @@ public final class ApkDeriverTest {
         String oldPackage = "org.saplingagent.android.standalone";
         String newPackage = oldPackage + ".d01abc123";
         String label = AppPackager.label("Saplingagent（本机）", "01", "修改");
-        byte[] manifest = AxmlPatcher.patch(ApkDeriver.readEntry(base, "AndroidManifest.xml"), oldPackage, newPackage, label);
+        byte[] original = ApkDeriver.readEntry(base, "AndroidManifest.xml");
+        expect(Arrays.equals(AxmlPatcher.patch(original, oldPackage, newPackage, label, 0),
+            AxmlPatcher.patch(original, oldPackage, newPackage, label)), "no icon id keeps the icon");
+        byte[] manifest = AxmlPatcher.patch(original, oldPackage, newPackage, label, R.mipmap.ic_package_icon);
+        String iconEntry = null;
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(base)) {
+            for (java.util.Enumeration<? extends java.util.zip.ZipEntry> all = zip.entries(); all.hasMoreElements(); ) {
+                String name = all.nextElement().getName();
+                if (name.endsWith("/ic_package_image.png")) iconEntry = name;
+            }
+        }
+        expect(iconEntry != null, "replaceable icon image in the base APK");
+        java.awt.image.BufferedImage picked = new java.awt.image.BufferedImage(432, 432, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        for (int y = 72; y < 360; y++) for (int x = 72; x < 360; x++) picked.setRGB(x, y, 0xffd02040);
+        java.io.ByteArrayOutputStream pickedPng = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(picked, "png", pickedPng);
+        Files.write(work.toPath().resolve("icon-entry.txt"), iconEntry.getBytes(StandardCharsets.UTF_8));
+        Files.write(work.toPath().resolve("icon.png"), pickedPng.toByteArray());
         List<String> strings = AxmlPatcher.readStrings(ByteBuffer.wrap(manifest).order(ByteOrder.LITTLE_ENDIAN), 8);
         expect(strings.contains(newPackage), "new package in manifest");
         expect(strings.contains(newPackage + ".share"), "renamed share authority");
@@ -98,7 +115,8 @@ public final class ApkDeriverTest {
         ApkDeriver.writeUnsigned(base, unsigned, Arrays.asList(
             new ApkDeriver.Entry("AndroidManifest.xml", manifest),
             new ApkDeriver.Entry("assets/project.tar.gz", archive, crc),
-            new ApkDeriver.Entry("assets/derivation.json", "{\"schemaVersion\":1}\n".getBytes(StandardCharsets.UTF_8))), null);
+            new ApkDeriver.Entry("assets/derivation.json", "{\"schemaVersion\":1}\n".getBytes(StandardCharsets.UTF_8)),
+            new ApkDeriver.Entry(iconEntry, pickedPng.toByteArray())), null);
         ApkDeriver.sign(unsigned, new File(work, "derived.apk"), key, Collections.singletonList(certificate), 26);
         System.out.println("ApkDeriverTest: derived " + new File(work, "derived.apk") + " label " + label);
         kernelRefresh(new File(work, "kernel-refresh"));

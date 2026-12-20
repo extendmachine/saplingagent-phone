@@ -188,8 +188,14 @@
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "29a23b3e9595c8143d3a66f4d1224cb9efd1cf84ac7f3ff3a057c949c127e65d",
-      "bytes": 16682,
+      "sha256": "981a73ee3d7941c3cabae5eccd10ae52c27f450a3f7c540e0b1fed9fa20d2962",
+      "bytes": 17206,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/res/drawable-xxxhdpi/ic_package_image.png",
+      "sha256": "7903e90b0ebdd0e2ba5dfbbd382dfc6dc75cb81977c93938552f23f16152e7a6",
+      "bytes": 803,
       "executable": false
     },
     {
@@ -199,15 +205,21 @@
       "executable": false
     },
     {
+      "path": "kernel/android-app/res/mipmap-anydpi-v26/ic_package_icon.xml",
+      "sha256": "0054a7aeb39d92086203b5573c5b7b6fb03f382f52be1f61b59a054a11dfae14",
+      "bytes": 435,
+      "executable": false
+    },
+    {
       "path": "kernel/android-app/res/values-zh/strings.xml",
-      "sha256": "fcf7200fe78b9ae849b0f043a1d3b975be9b60aa11f29297aad0d69070c9c536",
-      "bytes": 4825,
+      "sha256": "2c8dde9cfa2c6236a3f856b9a5c92cf9422c52b68ef7c79c73598831add8d861",
+      "bytes": 5170,
       "executable": false
     },
     {
       "path": "kernel/android-app/res/values/strings.xml",
-      "sha256": "c2da259bee4eddda5ff05610c42fbaaec540672f80fb332c0d034af6da37ae83",
-      "bytes": 4847,
+      "sha256": "e46f9b6215f24deea414b9cd47a2c3b30acee598067409f42f3a1ae291605d14",
+      "bytes": 5201,
       "executable": false
     },
     {
@@ -242,14 +254,14 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/AppPackager.java",
-      "sha256": "af1782f7a6c0ec76a859402be9b885952b8183f3f1d9382a1e6c300b3ef4890b",
-      "bytes": 26081,
+      "sha256": "bd417dd4b17549bc44d9ef10f87fa0358522b5180b598581cfa64d9d2da25b7b",
+      "bytes": 35108,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/AxmlPatcher.java",
-      "sha256": "884b41122808e3a4db0ec68fbc6ae36a0935a790b697c530b5bc338d7f6f6636",
-      "bytes": 8039,
+      "sha256": "69bacb6de08500d1211951d9a42f9dff44b94bddd1de0bc4984c030876c7860b",
+      "bytes": 8984,
       "executable": false
     },
     {
@@ -260,8 +272,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "79d3c28e2578e407ed29cdb806668525779f54d0b9fe24ea469d43228664e654",
-      "bytes": 36561,
+      "sha256": "3f7b3f635a0829f83596c962ec7c71ab57cf2cc7311da07e86669d23836af399",
+      "bytes": 36788,
       "executable": false
     },
     {
@@ -338,14 +350,14 @@
     },
     {
       "path": "kernel/android-app/test/ApkDeriverTest.java",
-      "sha256": "ce7c4a6b23ce2b9c9db4810a419ce2f32b74894c0855e466cd027e4c515fc1ab",
-      "bytes": 10637,
+      "sha256": "b1fc3426d1ee6ebefa71da81767b8bc413394bba76f68f67733878d670028b4e",
+      "bytes": 12006,
       "executable": false
     },
     {
       "path": "kernel/android-app/test/derive-test.sh",
-      "sha256": "629ce021a02c1706be205042e33ba400cf7259529ae446f29682322ae1801a4a",
-      "bytes": 5178,
+      "sha256": "668c18e8177c833639084de11c41c0fd63cc584ad6e8e6c41f85d049e5a2b774",
+      "bytes": 5526,
       "executable": true
     },
     {

@@ -188,7 +188,7 @@ uses the `SaplingagentAndroid.packageApp()` WebView bridge (it only opens the
 native dialog). The runtime page comes from the project's kernel, which an APK
 update does not replace, so the app also adds the button to that page after it
 loads (projects extracted by an older APK show it too). The user enters a name
-suffix and taps **Package**:
+suffix, may pick an image as the new app's icon, and taps **Package**:
 
 - **Base:** the installed APK (`ApplicationInfo.sourceDir`). Its entries are
   copied byte for byte, keeping their compression (`ApkDeriver`).
@@ -198,6 +198,13 @@ suffix and taps **Package**:
 - **Package:** `<this package>.d<NN><first 6 hex of the signer SHA-256>`. The
   share provider authority `<package>.share` is renamed with it. Class names
   stay the same. The versionCode stays the same.
+- **Icon:** without a picked image the new app keeps this app's icon. With
+  one, the middle square of the image is scaled into the visible 288 of a
+  432-pixel layer and written over `res/drawable-xxxhdpi/ic_package_image.png`
+  (a transparent placeholder in every APK), and `AxmlPatcher` points
+  `android:icon` at `@mipmap/ic_package_icon`, an adaptive icon with that
+  image on white. The installed app's own icon cannot change; only a newly
+  packaged app gets the picked one.
 - **Contents:**
   - `assets/debian.tar.gz`: the live Linux system, with Grok Build and
     anything installed with apt or npm. `dev`, `proc`, `sys`, `run`, `tmp`

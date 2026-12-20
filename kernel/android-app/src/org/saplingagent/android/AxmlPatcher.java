@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * Rewrites a compiled (binary XML) AndroidManifest.xml for a derived app: a new package name
  * (and the share provider authority "oldPackage.share") and a
- * literal label in place of each android:label resource reference. Plain Java so the host test
- * can run it against a real APK.
+ * literal label in place of each android:label resource reference, and optionally another icon
+ * resource for each android:icon. Plain Java so the host test can run it against a real APK.
  */
 final class AxmlPatcher {
     /** The share provider authority is the package name plus this suffix. */
@@ -21,6 +21,8 @@ final class AxmlPatcher {
     private static final int RESOURCE_MAP = 0x0180;
     private static final int START_ELEMENT = 0x0102;
     private static final int LABEL_ATTRIBUTE = 0x01010001;
+    private static final int ICON_ATTRIBUTE = 0x01010002;
+    private static final int TYPE_REFERENCE = 0x01;
     private static final int TYPE_STRING = 0x03;
     private static final int UTF8_FLAG = 0x100;
     private static final int SORTED_FLAG = 0x1;
@@ -28,6 +30,11 @@ final class AxmlPatcher {
     private AxmlPatcher() {}
 
     static byte[] patch(byte[] manifest, String oldPackage, String newPackage, String label) {
+        return patch(manifest, oldPackage, newPackage, label, 0);
+    }
+
+    /** As above; a non-zero iconId replaces every android:icon with that resource. */
+    static byte[] patch(byte[] manifest, String oldPackage, String newPackage, String label, int iconId) {
         ByteBuffer input = ByteBuffer.wrap(manifest).order(ByteOrder.LITTLE_ENDIAN);
         if (input.getShort(0) != XML || input.getInt(4) != manifest.length) throw new IllegalArgumentException("Not a binary AndroidManifest.xml");
         int poolStart = input.getShort(2) & 0xffff;
@@ -63,6 +70,7 @@ final class AxmlPatcher {
         System.arraycopy(manifest, poolStart + poolSize, rest, 0, rest.length);
         ByteBuffer chunks = ByteBuffer.wrap(rest).order(ByteOrder.LITTLE_ENDIAN);
         int labels = 0;
+        int icons = 0;
         for (int offset = 0; offset < rest.length; offset += chunks.getInt(offset + 4)) {
             if ((chunks.getShort(offset) & 0xffff) != START_ELEMENT) continue;
             int header = chunks.getShort(offset + 2) & 0xffff;
@@ -73,7 +81,15 @@ final class AxmlPatcher {
             for (int i = 0; i < count; i++) {
                 int attribute = body + attributeStart + i * attributeSize;
                 int name = chunks.getInt(attribute + 4);
-                if (name < 0 || name >= resourceIds.length || resourceIds[name] != LABEL_ATTRIBUTE) continue;
+                if (name < 0 || name >= resourceIds.length) continue;
+                if (iconId != 0 && resourceIds[name] == ICON_ATTRIBUTE) {
+                    chunks.putInt(attribute + 8, -1);
+                    chunks.put(attribute + 15, (byte) TYPE_REFERENCE);
+                    chunks.putInt(attribute + 16, iconId);
+                    icons++;
+                    continue;
+                }
+                if (resourceIds[name] != LABEL_ATTRIBUTE) continue;
                 chunks.putInt(attribute + 8, labelIndex);
                 chunks.put(attribute + 15, (byte) TYPE_STRING);
                 chunks.putInt(attribute + 16, labelIndex);
@@ -81,6 +97,7 @@ final class AxmlPatcher {
             }
         }
         if (labels == 0) throw new IllegalArgumentException("The manifest has no android:label to replace");
+        if (iconId != 0 && icons == 0) throw new IllegalArgumentException("The manifest has no android:icon to replace");
 
         int flags = input.getInt(poolStart + 16) & ~(UTF8_FLAG | SORTED_FLAG);
         byte[] pool = writeStrings(strings, flags);

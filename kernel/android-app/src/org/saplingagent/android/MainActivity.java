@@ -213,7 +213,8 @@ public final class MainActivity extends Activity {
         screen.setPadding(dp(28), dp(24), dp(28), dp(24));
         screen.setBackgroundColor(Color.rgb(247, 249, 245));
         ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.ic_sapling);
+        // A packaged app may carry an icon its user picked.
+        icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         screen.addView(icon, new LinearLayout.LayoutParams(dp(68), dp(68)));
         TextView title = new TextView(this);
         // A packaged (derived) app carries its own name in the manifest label.
@@ -645,6 +646,7 @@ public final class MainActivity extends Activity {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             picker = null;
         }
+        if (request == AppPackager.PICK_ICON) AppPackager.iconPicked(this, result == RESULT_OK && data != null ? data.getData() : null);
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }

@@ -51,6 +51,9 @@ env JAVA_HOME="$jdk" "$tools/apksigner" verify --print-certs "$derived" 2>/dev/n
 badging="$("$tools/aapt2" dump badging "$derived")"
 grep -q "package: name='org.saplingagent.android.standalone.d01abc123'" <<<"$badging" || fail 'package name'
 grep -q "application-label:'Saplingagent（本机）.01-修改'" <<<"$badging" || fail 'label'
+grep -q "icon='res/mipmap-anydpi[^']*/ic_package_icon.xml'" <<<"$badging" || fail 'picked icon in manifest'
+grep -q "icon='res/drawable[^']*/ic_sapling.xml'" <<<"$("$tools/aapt2" dump badging "$work/base.apk")" || fail 'base icon unchanged'
+cmp -s <(unzip -p "$derived" "$(cat "$work/icon-entry.txt")") "$work/icon.png" || fail 'picked icon image'
 xml="$("$tools/aapt2" dump xmltree --file AndroidManifest.xml "$derived")"
 grep -q 'authorities.*"org.saplingagent.android.standalone.d01abc123.share"' <<<"$xml" || fail 'provider authority'
 grep -q 'android:name(0x01010003)="org.saplingagent.android.MainActivity"' <<<"$xml" || fail 'activity class'

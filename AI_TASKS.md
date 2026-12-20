@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261220-001 — Choose the icon of a derived app while packaging on the phone
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-20: change the app icon only when packaging; the user picks the new app's icon in the phone packaging dialog.
+- Scope: kernel/android-app (AppPackager, AxmlPatcher, MainActivity, resources and strings, host derive test, README), kernel/manifest.json, TODO.md.
+- Out of scope: changing the icon of an installed app at runtime, desktop native apps, release branch/tag, GitHub Releases.
+- Branch / checkout: `main`, root checkout, from `57f6ec0`.
+- Status: implemented; host derive test passes, icon seen on the phone's install screen; dialog not yet used on a phone (see TODO.md).
+
 ### TASK-20261216-001 — Resident or on-demand services, auto frontend, phone memory tiers
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-16: implement the agreed plan (slow-starting parts stay resident, fast ones start on use; share common parts). This task covers plan phases 0–3; phase 4 (one main app hosting several projects) and phase 5 (shared application dependencies, needs a rule change) are not started.

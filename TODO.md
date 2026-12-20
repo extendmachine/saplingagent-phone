@@ -1,5 +1,11 @@
 # Current progress of SeedAgent
 
+## Icon choice when packaging an app on the phone — TASK-20261220-001
+
+- 2026-12-20, Claude Code, `main`. Owner request: change the app icon only when packaging; the user picks the new app's icon in the phone packaging dialog. Done: the "Package as app" dialog has an icon preview with "Choose image" / "Use current icon"; the picked image is cropped to its middle square and becomes the derived app's adaptive icon (see kernel/android-app/README.md). Without a pick the derived app keeps the current icon; the installed app's icon never changes at runtime. The start screen shows the app's own icon, so a packaged app shows its picked one.
+- Checks: `kernel/android-app/test/derive-test.sh` OK with the new icon checks (picked icon in the derived manifest, base APK icon unchanged, image entry replaced byte for byte, patch without icon unchanged); manifest `--check` OK. Phone (ColorOS, Android 15): the system install screen of a host-derived test app showed the picked image as its icon; that test install was cancelled, nothing was installed.
+- Not verified: the picker and dialog on a phone (needs a standalone APK built from this commit), a launcher with a circular mask.
+
 ## Resident or on-demand services, auto frontend, phone memory tiers — TASK-20261216-001
 
 - 2026-12-16, Claude Code, `main` (`ea6394e` … `4b6eeed`). Owner request: implement the agreed plan (slow-starting parts stay resident, fast ones start on use; share common parts). Done: plan phases 0–3. Not started: phase 4 (one main app hosting several projects) and phase 5 (shared application dependencies, needs an owner-approved rule change).

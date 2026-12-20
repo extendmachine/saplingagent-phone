@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon of a packaged (derived) app whose user picked an image: AppPackager points the
+     manifest here and replaces drawable-xxxhdpi/ic_package_image.png with that image. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/white" />
+    <foreground android:drawable="@drawable/ic_package_image" />
+</adaptive-icon>

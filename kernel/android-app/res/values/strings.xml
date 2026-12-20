@@ -37,6 +37,10 @@
     <string name="package_message">Builds a new installable app on this phone with everything in the project (pages, Skills, chats and files) and the Linux system with every AI engine it uses. The local-secrets folder (AI accounts and keys) is always removed, so whoever installs it signs in with their own account. Packaged apps are for sharing, not for sale.</string>
     <string name="package_suffix_hint">Name suffix, for example edited</string>
     <string name="package_preview">Name: %1$s\nPackage: %2$s</string>
+    <string name="package_icon_choose">Choose image</string>
+    <string name="package_icon_reset">Use current icon</string>
+    <string name="package_icon_hint">Icon of the new app. A square image works best; other shapes are cropped to the middle.</string>
+    <string name="package_icon_failed">Could not read this image. Choose another one.</string>
     <string name="package_start">Package</string>
     <string name="package_cancel">Cancel</string>
     <string name="package_close">Close</string>

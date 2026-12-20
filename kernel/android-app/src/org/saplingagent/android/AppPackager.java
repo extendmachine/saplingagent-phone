@@ -2,6 +2,7 @@ package org.saplingagent.android;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -9,6 +10,17 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.ImageDecoder;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -22,13 +34,19 @@ import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.text.format.Formatter;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -59,7 +77,8 @@ import javax.security.auth.x500.X500Principal;
  * Packages the project as a new app on the phone, from this installed APK: the live Linux
  * system (with every engine the project uses) and the live project, without local-secrets.
  * The derived app is named "<this app's name>.<NN>-<suffix>", gets its own package name and
- * is signed with a key kept in this phone's Android Keystore.
+ * is signed with a key kept in this phone's Android Keystore. The user may pick an image as
+ * its icon; otherwise it keeps this app's icon.
  */
 final class AppPackager {
     private static final String KEY_ALIAS = "saplingagent-derived-apps";
@@ -67,11 +86,31 @@ final class AppPackager {
     private static final String NEXT_NUMBER = "next-number";
     private static final String ROOTFS = "debian-v1";
     private static final int MIN_SDK = 26;
+    /** Request code of the image picker; MainActivity forwards the result to {@link #iconPicked}. */
+    static final int PICK_ICON = 2;
+    /** Adaptive icon layers are 108 dp; the inner 72 dp shows, so the image fills 288 of 432 pixels. */
+    private static final int ICON_SIZE = 432;
+    private static final int ICON_VISIBLE = 288;
 
     private static final Object LOCK = new Object();
     private static AppPackager running;
     private static String finishedMessage;
     private static File finishedFile;
+    /** The icon picked in the open packaging dialog (null: keep this app's icon). */
+    private static IconChoice iconChoice;
+
+    private static final class IconChoice {
+        final ImageView preview;
+        final Drawable current;
+        final Button reset;
+        volatile byte[] png;
+
+        IconChoice(ImageView preview, Drawable current, Button reset) {
+            this.preview = preview;
+            this.current = current;
+            this.reset = reset;
+        }
+    }
 
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -119,6 +158,7 @@ final class AppPackager {
         TextView preview = new TextView(activity);
         preview.setTextSize(13);
         form.addView(preview);
+        form.addView(iconRow(activity));
         String packagePreview = activity.getPackageName() + ".d" + numberText + "…";
         Runnable refresh = () -> preview.setText(activity.getString(R.string.package_preview,
             label(baseLabel, numberText, suffix.getText().toString().trim()), packagePreview));
@@ -138,6 +178,7 @@ final class AppPackager {
                 suffix.setError(activity.getString(R.string.package_invalid_suffix));
                 return;
             }
+            byte[] icon = iconChoice == null ? null : iconChoice.png;
             dialog.dismiss();
             AppPackager packager = new AppPackager(activity);
             synchronized (LOCK) {
@@ -146,9 +187,133 @@ final class AppPackager {
                 finishedMessage = null;
                 finishedFile = null;
             }
-            packager.start(baseLabel, number, value);
+            packager.start(baseLabel, number, value, icon);
         }));
+        dialog.setOnDismissListener(closed -> iconChoice = null);
         dialog.show();
+    }
+
+    /** Icon preview with "Choose image" and "Use current icon". */
+    private static LinearLayout iconRow(Activity activity) {
+        float density = activity.getResources().getDisplayMetrics().density;
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, Math.round(12 * density), 0, 0);
+        Drawable current = activity.getApplicationInfo().loadIcon(activity.getPackageManager());
+        ImageView preview = new ImageView(activity);
+        preview.setImageDrawable(current);
+        int size = Math.round(56 * density);
+        row.addView(preview, new LinearLayout.LayoutParams(size, size));
+        LinearLayout side = new LinearLayout(activity);
+        side.setOrientation(LinearLayout.VERTICAL);
+        side.setPadding(Math.round(12 * density), 0, 0, 0);
+        TextView hint = new TextView(activity);
+        hint.setText(R.string.package_icon_hint);
+        hint.setTextSize(13);
+        side.addView(hint);
+        LinearLayout buttons = new LinearLayout(activity);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        Button choose = new Button(activity);
+        choose.setText(R.string.package_icon_choose);
+        Button reset = new Button(activity);
+        reset.setText(R.string.package_icon_reset);
+        reset.setVisibility(android.view.View.GONE);
+        buttons.addView(choose);
+        buttons.addView(reset);
+        side.addView(buttons);
+        row.addView(side, new LinearLayout.LayoutParams(0, -2, 1f));
+        IconChoice choice = new IconChoice(preview, current, reset);
+        iconChoice = choice;
+        choose.setOnClickListener(view -> {
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+            try {
+                activity.startActivityForResult(Intent.createChooser(pick, activity.getString(R.string.package_icon_choose)), PICK_ICON);
+            } catch (ActivityNotFoundException missing) {
+                Toast.makeText(activity, R.string.package_icon_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+        reset.setOnClickListener(view -> {
+            choice.png = null;
+            choice.preview.setImageDrawable(choice.current);
+            reset.setVisibility(android.view.View.GONE);
+        });
+        return row;
+    }
+
+    /** The picker result: crop the image to the icon and show it in the open dialog. */
+    static void iconPicked(Activity activity, Uri image) {
+        IconChoice choice = iconChoice;
+        if (choice == null || image == null) return;
+        Context context = activity.getApplicationContext();
+        new Thread(() -> {
+            Bitmap rendered = null;
+            byte[] png = null;
+            try {
+                Bitmap source = decode(context, image);
+                rendered = render(source);
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                if (!rendered.compress(Bitmap.CompressFormat.PNG, 100, bytes)) throw new IOException("PNG encoding failed");
+                png = bytes.toByteArray();
+            } catch (Throwable failure) {
+                android.util.Log.w("SaplingagentPackage", "Icon image unusable", failure);
+            }
+            Bitmap shown = rendered;
+            byte[] result = png;
+            activity.runOnUiThread(() -> {
+                if (iconChoice != choice) return;
+                if (result == null) {
+                    Toast.makeText(activity, R.string.package_icon_failed, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                choice.png = result;
+                choice.preview.setImageDrawable(new AdaptiveIconDrawable(new ColorDrawable(Color.WHITE),
+                    new BitmapDrawable(activity.getResources(), shown)));
+                choice.reset.setVisibility(android.view.View.VISIBLE);
+            });
+        }, "saplingagent-icon").start();
+    }
+
+    /** Decodes the picked image at about 1024 pixels on its short side, upright. */
+    private static Bitmap decode(Context context, Uri image) throws IOException {
+        if (Build.VERSION.SDK_INT >= 28) {
+            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.getContentResolver(), image), (decoder, info, source) -> {
+                int width = info.getSize().getWidth(), height = info.getSize().getHeight();
+                int shortSide = Math.min(width, height);
+                if (shortSide > 1024) {
+                    float scale = 1024f / shortSide;
+                    decoder.setTargetSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+                }
+                decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+            });
+        }
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        try (InputStream input = context.getContentResolver().openInputStream(image)) {
+            BitmapFactory.decodeStream(input, null, bounds);
+        }
+        int sample = 1;
+        while (Math.min(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1024) sample *= 2;
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = sample;
+        Bitmap bitmap;
+        try (InputStream input = context.getContentResolver().openInputStream(image)) {
+            bitmap = BitmapFactory.decodeStream(input, null, options);
+        }
+        if (bitmap == null) throw new IOException("Not an image");
+        return bitmap;
+    }
+
+    /** The middle square of the image in the visible area of a 432-pixel adaptive icon layer. */
+    private static Bitmap render(Bitmap source) {
+        int width = source.getWidth(), height = source.getHeight();
+        int side = Math.min(width, height);
+        Rect from = new Rect((width - side) / 2, (height - side) / 2, (width - side) / 2 + side, (height - side) / 2 + side);
+        int margin = (ICON_SIZE - ICON_VISIBLE) / 2;
+        Bitmap icon = Bitmap.createBitmap(ICON_SIZE, ICON_SIZE, Bitmap.Config.ARGB_8888);
+        new Canvas(icon).drawBitmap(source, from, new Rect(margin, margin, margin + ICON_VISIBLE, margin + ICON_VISIBLE),
+            new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
+        return icon;
     }
 
     /** Shows the progress or the result again after the activity was recreated. */
@@ -240,14 +405,14 @@ final class AppPackager {
         });
     }
 
-    private void start(String baseLabel, int number, String suffix) {
+    private void start(String baseLabel, int number, String suffix, byte[] icon) {
         report(context.getString(R.string.package_preparing), true);
         main.post(this::showProgress);
-        Thread worker = new Thread(() -> run(baseLabel, number, suffix), "saplingagent-package");
+        Thread worker = new Thread(() -> run(baseLabel, number, suffix, icon), "saplingagent-package");
         worker.start();
     }
 
-    private void run(String baseLabel, int number, String suffix) {
+    private void run(String baseLabel, int number, String suffix, byte[] icon) {
         PowerManager power = context.getSystemService(PowerManager.class);
         PowerManager.WakeLock wake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Saplingagent:package");
         wake.acquire(2 * 60 * 60_000L);
@@ -255,7 +420,7 @@ final class AppPackager {
         String message;
         File output = null;
         try {
-            output = build(baseLabel, number, suffix, work);
+            output = build(baseLabel, number, suffix, icon, work);
             String size = Formatter.formatFileSize(context, output.length());
             boolean saved = saveToDownloads(output);
             message = context.getString(saved ? R.string.package_done : R.string.package_done_private, output.getName(), size);
@@ -306,7 +471,7 @@ final class AppPackager {
         activity.startActivity(Intent.createChooser(send, activity.getString(R.string.package_share)));
     }
 
-    private File build(String baseLabel, int number, String suffix, File work) throws Exception {
+    private File build(String baseLabel, int number, String suffix, byte[] icon, File work) throws Exception {
         File files = context.getFilesDir();
         String folder = context.getString(R.string.project_folder);
         File rootfs = new File(files, ROOTFS);
@@ -351,11 +516,13 @@ final class AppPackager {
 
         report(context.getString(R.string.package_building, 0), true);
         PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-        byte[] manifest = AxmlPatcher.patch(ApkDeriver.readEntry(base, "AndroidManifest.xml"), context.getPackageName(), packageName, label);
+        String iconEntry = icon == null ? null : iconEntry(context, base);
+        byte[] manifest = AxmlPatcher.patch(ApkDeriver.readEntry(base, "AndroidManifest.xml"), context.getPackageName(), packageName, label,
+            icon == null ? 0 : R.mipmap.ic_package_icon);
         JSONObject derivation = new JSONObject()
             .put("schemaVersion", 1).put("label", label).put("package", packageName).put("number", number)
             .put("createdAt", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.ROOT).format(new Date()))
-            .put("signerSha256", signer)
+            .put("signerSha256", signer).put("icon", icon == null ? "inherited" : "custom")
             .put("base", new JSONObject().put("label", baseLabel).put("package", context.getPackageName())
                 .put("versionName", info.versionName).put("versionCode", info.versionCode))
             .put("removed", new org.json.JSONArray().put("local-secrets").put("/seed"));
@@ -364,6 +531,7 @@ final class AppPackager {
         entries.add(new ApkDeriver.Entry("assets/debian.tar.gz", system, systemCrc));
         entries.add(new ApkDeriver.Entry("assets/project.tar.gz", projectArchive, projectCrc));
         entries.add(new ApkDeriver.Entry("assets/derivation.json", (derivation.toString(2) + "\n").getBytes(StandardCharsets.UTF_8)));
+        if (icon != null) entries.add(new ApkDeriver.Entry(iconEntry, icon));
         File unsigned = new File(work, "unsigned.apk");
         long total = base.length() + system.length() + projectArchive.length();
         long[] copied = { 0 };
@@ -381,6 +549,16 @@ final class AppPackager {
         if (!staged.renameTo(output)) throw new IOException("Could not move the signed app into place.");
         preferences(context).edit().putInt(NEXT_NUMBER, number + 1).apply();
         return output;
+    }
+
+    /** The APK entry of the replaceable icon image, as the resource table names it. */
+    private static String iconEntry(Context context, File base) throws IOException {
+        TypedValue value = new TypedValue();
+        context.getResources().getValue(R.drawable.ic_package_image, value, true);
+        String entry = value.string == null ? null : value.string.toString();
+        if (entry == null || !entry.endsWith(".png")) throw new IOException("The icon image resource is missing.");
+        ApkDeriver.readEntry(base, entry);
+        return entry;
     }
 
     void packing(int text, String relative, long bytes) {
