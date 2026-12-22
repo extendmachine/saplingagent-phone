@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261222-001 — Start after a forced stop when the old process ID was reused
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-22: the phone app refuses to start ("Stop this application before kernel maintenance…") because a saved process ID now belongs to another program; implement the agreed plan locally, then push main.
+- Scope: kernel/contracts (process-owner.mjs new, kernel, mcp-access), kernel/scripts/dev.mjs and launcher/cli.mjs, kernel/launcher (manager, dependencies), kernel/worker.mjs, handoff.mjs, recover.mjs, kernel/android-app/build.sh revision, tests, contracts, kernel/manifest.json, records.
+- Out of scope: release branch/tag, GitHub Releases, installing on the owner's phone, install locks and configuration-page locks.
+- Branch / checkout: `main`, root checkout, from `c77006d`.
+- Status: implemented; host, Linux and container checks pass; not yet installed on a phone (see TODO.md).
+
 ### TASK-20261220-001 — Choose the icon of a derived app while packaging on the phone
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-20: change the app icon only when packaging; the user picks the new app's icon in the phone packaging dialog.

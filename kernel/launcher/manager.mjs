@@ -5,6 +5,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import {kernelStatus, assertKernelOffline} from "../contracts/kernel.mjs";
 import {assertMcpClientsStopped} from '../contracts/mcp-access.mjs';
+import {ownerExited} from '../contracts/process-owner.mjs';
 import { codexBinary, terminateOwned } from "../contracts/local-process.mjs";
 import { beginFinalization } from "./finalization.mjs";
 import { relocationLedger, completeRelocation } from './relocation.mjs';
@@ -208,14 +209,13 @@ export class ProjectLauncher {
     this.job.lines = [...this.job.lines, cleanOutput(message)].slice(-60);
   }
   async runtime() {
-    const record = await json(
-      path.join(this.root, ".runtime/runtime-address.json"),
-    );
+    const file = path.join(this.root, ".runtime/runtime-address.json");
+    const record = await json(file);
     if (!record) return { phase: "stopped" };
     if (record.root && path.resolve(record.root) !== this.root)
       return { phase: "stopped", stale: true };
     const port = record.ports?.runtimeManagerPort;
-    const unavailable = () => processExited(record.pid)
+    const unavailable = () => ownerExited(record, file)
       ? { phase: 'stopped', stale: true }
       : { phase: 'unverified', unverified: true, error: { code: 'RUNTIME_UNVERIFIED', message: 'Cannot confirm the project runtime. Wait briefly and retry.' } };
     if (!Number.isInteger(port) || port < 1024 || port > 65535 || !record.instanceId ||

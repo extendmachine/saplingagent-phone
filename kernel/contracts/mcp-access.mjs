@@ -4,6 +4,7 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {withConfigurationWrite,atomicConfigurationJSON} from './configuration-write.mjs';
 import {ensureManagedDirectory} from './local-storage.mjs';
+import {ownerExited,processOwner} from './process-owner.mjs';
 
 const failure=(code,message,status=409)=>Object.assign(new Error(message),{code,status});
 const defaults=()=>({schemaVersion:1,revision:0,enabled:false,externalOnly:false});
@@ -68,10 +69,10 @@ export async function assertMcpClientsStopped(root) {
   const entries=await fs.readdir(directory,{withFileTypes:true}).catch(()=>{throw busy();});
   for(const entry of entries) {
     if(!entry.isFile()||!/^[a-f0-9-]{36}\.json$/i.test(entry.name))throw busy();
-    let value;
-    try {value=JSON.parse(await fs.readFile(path.join(directory,entry.name),'utf8'));}catch{throw busy();}
+    const file=path.join(directory,entry.name);let value;
+    try {value=JSON.parse(await fs.readFile(file,'utf8'));}catch{throw busy();}
     if(value.schemaVersion!==1||value.id+'.json'!==entry.name||value.root!==base||!Number.isSafeInteger(value.pid)||value.pid<=0)throw busy();
-    try {process.kill(value.pid,0);throw busy();}catch(error){if(error.code!=='ESRCH')throw busy();}
+    if(!ownerExited(value,file))throw busy();
   }
 }
 
@@ -87,7 +88,7 @@ export async function registerMcpClient(root) {
     if(!(await readMcpAccess(base)).enabled)throw failure('MCP_DISABLED','Enable External AI / MCP in this project’s configuration page before connecting.');
     const directory=await ensureManagedDirectory(base,'.runtime/mcp-access/clients'),id=randomUUID(),file=path.join(directory,id+'.json');
     const handle=await fs.open(file,'wx',0o600),identity=await handle.stat();
-    const receipt={schemaVersion:1,id,root:base,pid:process.pid,createdAt:new Date().toISOString()};
+    const receipt={schemaVersion:1,id,root:base,...processOwner(),createdAt:new Date().toISOString()};
     try {await handle.writeFile(JSON.stringify(receipt)+'\n');await handle.sync();}finally{await handle.close();}
     return async()=>{
       const current=await fs.lstat(file).catch(()=>null);

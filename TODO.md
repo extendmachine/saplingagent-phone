@@ -1,5 +1,15 @@
 # Current progress of SeedAgent
 
+## Start after a forced stop when the old process ID was reused — TASK-20261222-001
+
+- 2026-12-22, Claude Code, `main`. The phone app exited after about 2 s with "Stop this application before kernel maintenance or starting another instance." although nothing ran: Android had killed it, its saved pid was reused by another program, and the check only asked whether the pid exists. Now all runtime, dependency, update, restore and MCP checks prove the owner's identity (rules in kernel/CONTRACT.md, "Process ownership records"), and a start lock left by a killed start is taken over. APK launcher revision is 2 (versionCode 1000402).
+- Checks: kernel 48/48 on macOS plus one Linux-only test skipped there; the new tests 7/7 on ARM64 Linux as a normal user, including 8 simultaneous starts over an abandoned lock. Launcher, runtime-manager, configuration, MCP and scripts suites: same failures as before the change; two further failures under parallel load passed 3/3 when run alone. Manifest `--check` OK.
+- Phone-like container (project and Debian system from the MiniMax APK, one app uid, hidden foreign processes, offline, chroot instead of PRoot, preset AI removed): the old kernel gave the reported error when the pid belonged to another user; the new kernel started from that same old record; a second start was still refused while running; a reused pid of the same user plus a leftover start lock also started.
+- Phone, read-only, through the installed PRoot: start time and command line are readable, another app's pid answers "not permitted" and is hidden.
+- Not verified: an APK with this fix on a phone. Installed apps need that APK; kernel files edited on the phone are kept and not updated. Derived (packaged) apps cannot be updated with the official APK.
+- Open: `linux-install.lock` left by a stop during dependency installation still blocks a start; configuration-page locks (kernel/configuration) still use the plain pid check; macOS and Windows have no start-time check.
+- Found: the MiniMax APK (1000401) contains only the Codex tool. Its preset engine Claude is downloaded on the first start, which fails without network access (TOOL_INSTALL_FAILED). Possible cause of the first customer start failure, not confirmed.
+
 ## Icon choice when packaging an app on the phone — TASK-20261220-001
 
 - 2026-12-20, Claude Code, `main`. Owner request: change the app icon only when packaging; the user picks the new app's icon in the phone packaging dialog. Done: the "Package as app" dialog has an icon preview with "Choose image" / "Use current icon"; the picked image is cropped to its middle square and becomes the derived app's adaptive icon (see kernel/android-app/README.md). Without a pick the derived app keeps the current icon; the installed app's icon never changes at runtime. The start screen shows the app's own icon, so a packaged app shows its picked one.

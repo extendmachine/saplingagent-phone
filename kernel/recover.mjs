@@ -1,6 +1,7 @@
 // Self-contained source recovery, also copied into .runtime/kernel before updates.
 // Keep this free of project imports so a broken new kernel can be recovered.
 import fs from "node:fs/promises";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -94,6 +95,26 @@ async function atomic(root, file, bytes, mode = 0o600) {
 		await fs.rm(temp, { force: true });
 	}
 }
+// Same rules as contracts/process-owner.mjs: true only when the writer is proven gone.
+export function ownerExited(record, file) {
+	const pid = record.pid, proc = (name) => {
+		if (process.platform !== "linux" && process.platform !== "android") return null;
+		try { return readFileSync(`/proc/${pid}/${name}`, "utf8"); } catch { return null; }
+	};
+	try { process.kill(pid, 0); }
+	catch (error) {
+		if (error.code === "ESRCH") return true;
+		if (error.code === "EPERM" && process.getuid) {
+			try { if (statSync(file).uid === process.getuid()) return true; } catch { /* Unknown writer. */ }
+		}
+	}
+	if (typeof record.startTicks === "string") {
+		const stat = proc("stat"), ticks = stat?.slice(stat.lastIndexOf(")") + 2).split(" ")[19];
+		return /^\d+$/.test(ticks || "") && ticks !== record.startTicks;
+	}
+	const command = proc("cmdline");
+	return !!command && !/node/i.test(command);
+}
 // Recovery must also work when the newly installed kernel cannot be imported.
 // This intentionally duplicates only the conservative ownership-file check.
 async function assertRecoveryMcpStopped(root) {
@@ -107,9 +128,9 @@ async function assertRecoveryMcpStopped(root) {
  }
  for(const entry of await fs.readdir(directory,{withFileTypes:true})) {
   if(!entry.isFile()||!idOk(entry.name.replace(/\.json$/,''))||!entry.name.endsWith('.json'))throw fail();
-  let value;try{value=JSON.parse(await fs.readFile(path.join(directory,entry.name),'utf8'));}catch{throw fail();}
+  const file=path.join(directory,entry.name);let value;try{value=JSON.parse(await fs.readFile(file,'utf8'));}catch{throw fail();}
   if(value.schemaVersion!==1||value.id+'.json'!==entry.name||value.root!==root||!Number.isSafeInteger(value.pid)||value.pid<=0)throw fail();
-  try{process.kill(value.pid,0);throw fail();}catch(error){if(error.code!=='ESRCH')throw fail();}
+  if(!ownerExited(value,file))throw fail();
  }
 }
 export async function restoreKernel(root, id) {
@@ -142,20 +163,15 @@ export async function restoreKernel(root, id) {
 	try {
 		await assertRecoveryMcpStopped(root);
 		let address;
+		const addressFile = path.join(root, ".runtime/runtime-address.json");
 		try {
-			address = JSON.parse(await fs.readFile(path.join(root, ".runtime/runtime-address.json"), "utf8"));
+			address = JSON.parse(await fs.readFile(addressFile, "utf8"));
 		} catch (error) {
 			if (error.code !== "ENOENT") throw Error("Inspect invalid runtime discovery before recovery.");
 		}
 		if (address) {
 			if (!Number.isSafeInteger(address.pid) || address.pid <= 0) throw Error("Invalid runtime owner.");
-			let active = true;
-			try {
-				process.kill(address.pid, 0);
-			} catch (error) {
-				if (error.code === "ESRCH") active = false;
-			}
-			if (active) throw Error("Stop this application before restoring the kernel.");
+			if (!ownerExited(address, addressFile)) throw Error("Stop this application before restoring the kernel.");
 		}
 		for (const name of [
 			"macos-install.lock",

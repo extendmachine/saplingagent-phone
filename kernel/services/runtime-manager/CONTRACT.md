@@ -83,7 +83,7 @@ config/runtime.json ports are preferred starting values. The unified launcher se
 
 GET /api/runtime/status additionally returns ports containing frontPort, vitePort, runtimeManagerPort, agentPort, workspacePort, builderPort, pdfEditorPort and openCodePort. Manager-created children receive their selected existing SEED_*_PORT values, including SEED_FRONT_PORT and SEED_VITE_PORT. Host/Origin checks use actual public/control ports.
 
-.runtime/runtime-address.json is ignored local discovery metadata: {instanceId,pid,ports,url}. It contains no token/credential/conversation. The launcher writes it atomically once listeners bind, and removes it only if still owned by this instance on normal shutdown. Diagnostics checks its instanceId against runtime status before trusting it. Stale or another-root metadata must not claim readiness.
+.runtime/runtime-address.json is ignored local discovery metadata: {instanceId,root,pid,startTicks?,ports,url}. startTicks (Linux/Android) is the process start time, so a reused pid is recognized; see "Process ownership records" in kernel/CONTRACT.md. It contains no token/credential/conversation. The launcher writes it atomically once listeners bind, and removes it only if still owned by this instance on normal shutdown. Diagnostics checks its instanceId against runtime status before trusting it. Stale or another-root metadata must not claim readiness.
 
 ## Complete project restart (2026-10-15)
 

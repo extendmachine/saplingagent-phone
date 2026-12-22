@@ -9,6 +9,7 @@ import { createManagerServer } from "../services/runtime-manager/server.mjs";
 import { createGateway } from "../services/runtime-manager/gateway.mjs";
 import { readClientSecret } from "../contracts/client-secret.mjs";
 import { acquireKernelLock, assertKernelOffline } from "../contracts/kernel.mjs";
+import { processOwner } from "../contracts/process-owner.mjs";
 async function launch() {
   let startupInterrupted=false;
   const earlySignals=['SIGINT','SIGTERM','SIGHUP'];
@@ -135,7 +136,7 @@ async function launch() {
 			await fs.writeFile(temporary, JSON.stringify({
 				instanceId: manager.instanceId,
 				root:path.resolve(root),
-				pid: process.pid,
+				...processOwner(),
 				ports: manager.portOverrides,
 				url: `http://127.0.0.1:${config.frontPort}/`
 			}) + "\n", { mode: 0o600 });

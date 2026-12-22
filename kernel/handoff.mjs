@@ -41,6 +41,7 @@ export async function startMaintenance(root, action, id) {
       'kernel/contracts/local-process.mjs',
       'kernel/contracts/local-storage.mjs',
       'kernel/contracts/mcp-access.mjs',
+      'kernel/contracts/process-owner.mjs',
       'kernel/install-dependencies.mjs',
       'kernel/localization/errors.mjs',
       'kernel/localization/public.mjs',

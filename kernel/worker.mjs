@@ -11,6 +11,7 @@ import { applyKernel } from './manager.mjs';
 import { restoreKernel } from './recover.mjs';
 import { jsonWrite, validId, record } from './storage.mjs';
 import { terminateOwned } from './contracts/local-process.mjs';
+import { ownerExited } from './contracts/process-owner.mjs';
 import { readClientSecret, requireAppClient } from './contracts/client-secret.mjs';
 const clientSecret=readClientSecret();
 const [root,jobId,action,id]=process.argv.slice(2);
@@ -23,10 +24,10 @@ async function serviceHeaders(){try{const token=(await fs.readFile(path.join(roo
 async function save(phase,message){Object.assign(state,{phase,message});await jsonWrite(root,`${prefix}/state.json`,state);await record(root,'maintenance_phase',{jobId,phase});}
 async function releaseLease(){try{const value=JSON.parse(await fs.readFile(path.join(root,'.runtime/kernel/active-job.json'),'utf8'));if(value.jobId===jobId)await fs.unlink(path.join(root,'.runtime/kernel/active-job.json'));}catch(error){if(error.code!=='ENOENT')throw error;}}
 async function waitOffline(){
- const end=Date.now()+30000;
+ const end=Date.now()+30000,file=path.join(root,'.runtime/runtime-address.json');
  while(Date.now()<end){
-  let value;try{value=JSON.parse(await fs.readFile(path.join(root,'.runtime/runtime-address.json'),'utf8'));}catch(error){if(error.code==='ENOENT')return;throw Error('Runtime discovery is invalid.');}
-  try{process.kill(value.pid,0);}catch(error){if(error.code==='ESRCH')return;}
+  let value;try{value=JSON.parse(await fs.readFile(file,'utf8'));}catch(error){if(error.code==='ENOENT')return;throw Error('Runtime discovery is invalid.');}
+  if(ownerExited(value,file))return;
   await delay(150);
  }
  throw Error('Application did not stop. No kernel files were replaced.');

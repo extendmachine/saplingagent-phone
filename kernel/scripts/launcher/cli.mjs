@@ -14,7 +14,7 @@ import { initializeDownloadedRecords } from './recipient-records.mjs';
 import { setup } from '../setup.mjs';
 import {prepareManagedEnvironment} from '../../contracts/local-storage.mjs';
 import {ensureNativeConfigurationCommitted} from '../../contracts/configuration-write.mjs';
-import {assertSetupAvailable} from '../../contracts/kernel.mjs';
+import {assertSetupAvailable,reclaimStartLock} from '../../contracts/kernel.mjs';
 import {readMcpAccess,assertMcpClientsStopped} from '../../contracts/mcp-access.mjs';
 import { codexBinary, claudeBinary, openCodeBinary, npmCommand, terminateOwned } from '../../contracts/local-process.mjs';
 
@@ -121,6 +121,7 @@ async function install(repair = false, {coreOnly=false,appOnly=false} = {}) {
   const stage = path.join(root, '.runtime', `codex-install-${randomUUID()}`);
   try {
     if(await exists(path.join(root,'.runtime/kernel/active-job.json')))throw new Error(formatMessage(launcherMessages,process.env.SAPLING_LANG,'Kernel maintenance is active. Use its recovery page before installing.'));
+    await reclaimStartLock(root);
     if(await exists(path.join(root,'.runtime/kernel-operation.lock')))throw new Error(formatMessage(launcherMessages,process.env.SAPLING_LANG,'A kernel/start operation is active. Finish it before installing dependencies.'));
     await assertMcpClientsStopped(root);
     await initializeDownloadedRecords(root);

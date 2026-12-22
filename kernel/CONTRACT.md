@@ -201,3 +201,26 @@ local project pages (and, in the standalone APK, other local ports) load in the
 main WebView; provider sign-in and other sites open the system browser. With the
 runtime status page and AI-only setup above, Settings → Configure AI opens setup
 and returns to the chat without copying an address.
+
+## Process ownership records (TASK-20261222-001)
+
+`runtime-address.json`, `kernel-operation.lock` and MCP client receipts name the
+process that wrote them. A forced stop (Android kills background apps) leaves them
+behind, and the system may give the same pid to another program. Checks therefore
+use `ownerExited(record, file)` from `contracts/process-owner.mjs`, never a bare
+`kill(pid, 0)`. The owner counts as gone only when one of these holds:
+
+- the pid does not exist;
+- this user may not signal the pid, although this user owns the record file
+  (on Android: the pid belongs to another app);
+- Linux/Android: the process start time differs from the saved `startTicks`;
+- Linux/Android, records of earlier kernels without `startTicks`: the pid's
+  command line is not Node.
+
+Anything else still blocks with the existing error codes. Writers save
+`processOwner()`. `recover.mjs` repeats the check because recovery imports no
+project files; keep both the same (`test/process-owner.test.mjs` compares them).
+
+`reclaimStartLock(root)` removes `kernel-operation.lock` only when its purpose is
+`runtime-start` and its owner is gone. Locks of updates, restores and every other
+purpose, unreadable locks and the platform install locks still need inspection.

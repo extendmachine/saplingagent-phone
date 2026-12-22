@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import {ensureManagedDirectory} from "./local-storage.mjs";
+import {ownerExited, processOwner} from "./process-owner.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { PUBLIC_BRIDGE_FILES } from "../compat/paths.mjs";
@@ -129,6 +130,28 @@ export async function assertSetupAvailable(root) {
   if(job?.schemaVersion!==1||typeof job.id!=='string'||!/^[a-f0-9-]{36}$/i.test(job.id)||process.env.SAPLING_SETUP_JOB!==job.id)
     throw new KernelError('PROJECT_BUSY','Saved setup is restarting. Wait for it to finish; inspect .runtime/project-finalization.json if interrupted.');
 }
+/**
+ * Removes a start lock whose process was killed while starting. Other lock purposes
+ * may cover half-replaced files and always need inspection.
+ */
+export async function reclaimStartLock(root) {
+	const file = path.join(root, ".runtime/kernel-operation.lock");
+	const read = () => fs.readFile(file, "utf8").then(JSON.parse).catch(() => null);
+	const abandoned = value => value?.purpose === "runtime-start" && /^[a-f0-9-]{36}$/i.test(value.id) && ownerExited(value, file);
+	const lock = await read();
+	if (!abandoned(lock)) return false;
+	// Only the holder of this lock's claim may remove it, so a second starter
+	// cannot delete the new lock of the first.
+	const claim = `${file}.${lock.id}.reclaim`;
+	try { await fs.mkdir(claim, { mode: 0o700 }); }
+	catch (error) { if (error.code === "EEXIST") return false; throw error; }
+	try {
+		const current = await read();
+		if (current?.id !== lock.id || !abandoned(current)) return false;
+		await fs.unlink(file);
+		return true;
+	} finally { await fs.rmdir(claim); }
+}
 export async function acquireKernelLock(root, purpose) {
   await assertSetupAvailable(root);
 	let job;
@@ -137,6 +160,7 @@ export async function acquireKernelLock(root, purpose) {
 	if (job && (!job.jobId || process.env.SAPLING_MAINTENANCE_JOB !== job.jobId)) throw new KernelError("KERNEL_BUSY", "Kernel maintenance is active. Use its recovery page; inspect .runtime/kernel/active-job.json if its worker exited.");
 	const directory = path.join(root, ".runtime");
 	await ensureManagedDirectory(root, ".runtime");
+	await reclaimStartLock(root);
 	const file = path.join(directory, "kernel-operation.lock"), id = randomUUID();
 	let handle, identity;
 	try {
@@ -144,7 +168,7 @@ export async function acquireKernelLock(root, purpose) {
 		identity = await handle.stat();
 		await handle.writeFile(JSON.stringify({
 			id,
-			pid: process.pid,
+			...processOwner(),
 			purpose,
 			createdAt: new Date().toISOString()
 		}));
@@ -168,21 +192,16 @@ export async function acquireKernelLock(root, purpose) {
 }
 export async function assertKernelOffline(root) {
 	let address;
+	const addressFile = path.join(root, ".runtime/runtime-address.json");
 	try {
-		address = JSON.parse(await fs.readFile(path.join(root, ".runtime/runtime-address.json"), "utf8"));
+		address = JSON.parse(await fs.readFile(addressFile, "utf8"));
 	} catch (error) {
 		if (error.code !== "ENOENT") throw new KernelError("KERNEL_BUSY", "Runtime discovery is invalid. Inspect it before updating or starting.");
 	}
 	if(address?.root && path.resolve(address.root)!==path.resolve(root))address=null;
 	if (address) {
 		if (!Number.isSafeInteger(address.pid) || address.pid <= 0 || typeof address.instanceId !== "string") throw new KernelError("KERNEL_BUSY", "Runtime ownership could not be verified.");
-		let active = true;
-		try {
-			process.kill(address.pid, 0);
-		} catch (error) {
-			if (error.code === "ESRCH") active = false;
-		}
-		if (active) throw new KernelError("KERNEL_BUSY", "Stop this application before kernel maintenance or starting another instance.");
+		if (!ownerExited(address, addressFile)) throw new KernelError("KERNEL_BUSY", "Stop this application before kernel maintenance or starting another instance.");
 	}
 	for (const name of [
 		"macos-install.lock",
