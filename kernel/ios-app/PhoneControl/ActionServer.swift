@@ -84,5 +84,7 @@ final class ActionServer {
         connection.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
     }
 
-    static func error(_ message: String) -> [String: Any] { ["error": ["message": message]] }
+    func stop() { listener.cancel() }
+
+    static func error(_ message: String, code: String = "FAILED") -> [String: Any] { ["error": ["message": message, "code": code]] }
 }

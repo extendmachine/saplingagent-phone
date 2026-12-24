@@ -79,8 +79,12 @@ xcodebuild build-for-testing -quiet -scheme PhoneControl "${args[@]}"
 # Starting the test only installs the control part, so install the app itself first.
 if [[ "$mode" == simulator ]]; then xcrun simctl install "$device" "$products/Debug-iphonesimulator/Saplingagent.app"
 else xcrun devicectl device install app --device "$device" "$products/Debug-iphoneos/Saplingagent.app"; fi
-echo "Starting phone control. Keep the phone unlocked. / 正在启动手机控制，请保持手机解锁。"
-xcodebuild test-without-building -scheme PhoneControl "${args[@]}" 2>&1 | tee build/phone-control.log | awk '
-  /SAPLING_PHONE_CONTROL_READY/ { print "Phone control is running. Leave this window open; Ctrl-C stops it. / 手机控制运行中。请保留此窗口，按 Ctrl-C 停止。"; fflush(); ready=1 }
-  /error:|TEST EXECUTE FAILED|Testing failed/ { print; fflush() }
-  END { print "Phone control stopped. Details: kernel/ios-app/build/phone-control.log / 手机控制已停止，详情见该日志。" }'
+# The app asks for a restart after the user stopped the session with the volume buttons.
+while :; do
+  echo "Starting phone control. Keep the phone unlocked. / 正在启动手机控制，请保持手机解锁。"
+  xcodebuild test-without-building -scheme PhoneControl "${args[@]}" 2>&1 | tee build/phone-control.log | awk '
+    /SAPLING_PHONE_CONTROL_READY/ { print "Phone control is running. Leave this window open; Ctrl-C stops it. / 手机控制运行中。请保留此窗口，按 Ctrl-C 停止。"; fflush() }
+    /error:|TEST EXECUTE FAILED|Testing failed/ { print; fflush() }' || true
+  grep -q '^SAPLING_PHONE_CONTROL_RESTART' build/phone-control.log || break
+done
+echo "Phone control stopped. Details: kernel/ios-app/build/phone-control.log / 手机控制已停止，详情见该日志。"

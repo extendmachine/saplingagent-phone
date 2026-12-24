@@ -12,6 +12,7 @@ final class Toolbox {
     let files: ProjectFiles
     let page: PageController
     let phone = PhoneClient()
+    let phoneStatus = PhoneStatus()
     let window = FloatingWindow()
     /// Set once per run, before its first change.
     private var savedCheckpoint = false
@@ -64,7 +65,9 @@ final class Toolbox {
         case let name where name.hasPrefix("phone_"):
             usedPhone = true
             if !["phone_status", "phone_apps"].contains(name) { await window.show() }
-            var result = try await phone.call(String(name.dropFirst(6)), input)
+            var result: [String: Any]
+            do { result = try await phone.call(String(name.dropFirst(6)), input) }
+            catch let error as PhoneStopped { phoneStatus.noteStopped(); throw error }
             let image = (result.removeValue(forKey: "image") as? String).flatMap { Data(base64Encoded: $0) }.flatMap(UIImage.init(data:))
             if let text = result["text"] as? String { return ToolOutput(text: text, image: image) }
             let data = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys, .withoutEscapingSlashes])

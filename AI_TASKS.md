@@ -272,6 +272,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-006 — Turn iOS phone control on again after the volume buttons stop it
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: phone control lost its rights after the volume buttons were held; turn it on from the app and add the accessibility entry to Settings.
+- Scope: kernel/ios-app, kernel/manifest.json, CHANGELOG.md, TODO.md.
+- Status: implemented; Simulator and unit checks pass; installed on the owner's iPhone; the real volume-button case is for the owner to try; human acceptance not performed.
+
 ### TASK-20261224-005 — iOS TestFlight build
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: publish a test version with the AuraSound LLC account, with the test key built in.

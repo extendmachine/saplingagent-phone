@@ -12,10 +12,19 @@ final class PhoneControlRunner: XCTestCase {
         let phone = PhoneActions(app: info["SaplingAppBundleID"] as? String ?? "")
         phone.failures = { [weak self] in self?.takeFailures() ?? [] }
         print("SAPLING_PHONE_CONTROL_READY")
+        phone.showOwnApp()
         // XCUITest must be called on the main thread, so requests wait in a queue for this loop.
         while true {
             RunLoop.main.run(until: Date().addingTimeInterval(0.03))
             guard let job = server.next() else { continue }
+            if job.action == "restart" {
+                // iOS never gives a stopped session its rights back. run.sh starts a new one when it sees this line.
+                job.finish(["ok": true])
+                RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+                server.stop()
+                print("SAPLING_PHONE_CONTROL_RESTART")
+                return
+            }
             autoreleasepool { job.finish(phone.perform(job.action, job.input)) }
         }
     }

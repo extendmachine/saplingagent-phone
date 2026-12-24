@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// Talks to the phone-control runner (the PhoneControl target) on this phone.
 struct PhoneClient {
@@ -27,9 +28,48 @@ struct PhoneClient {
         catch let error as URLError where error.code == .timedOut { throw AppError("The phone action timed out. Read the screen before trying again.") }
         catch let error as URLError where error.code != .cancelled { throw AppError(Self.unavailable) }
         guard let result = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { throw AppError("Phone control sent an unexpected answer.") }
+        if let error = result["error"] as? [String: Any], error["code"] as? String == "STOPPED" { throw PhoneStopped() }
         if let error = result["error"] as? [String: Any] { throw AppError(error["message"] as? String ?? "The phone action failed.") }
         return result
     }
 
-    func isRunning() async -> Bool { (try? await call("status", timeout: 3)) != nil }
+}
+
+/// The user ended the session by holding both volume buttons, as the iOS automation banner suggests.
+struct PhoneStopped: LocalizedError {
+    var errorDescription: String? { "The user stopped phone control with the volume buttons. Do not try again now. Tell them to tap \"\(tr("Turn on again"))\" above the message box and then repeat the request." }
+}
+
+/// What the chat and settings show about phone control.
+@MainActor @Observable
+final class PhoneStatus {
+    enum State { case unknown, running, stopped, unreachable }
+    private(set) var state = State.unknown
+    private(set) var isRestarting = false
+    private(set) var restartFailed = false
+
+    func check() async {
+        guard PhoneClient.isConfigured else { return }
+        do { _ = try await PhoneClient().call("status", timeout: 5); state = .running; restartFailed = false }
+        catch is PhoneStopped { state = .stopped }
+        catch { state = .unreachable }
+    }
+
+    func noteStopped() { state = .stopped }
+
+    /// Asks the runner to quit. run.sh on the Mac then starts it with new rights.
+    func restart() async {
+        guard !isRestarting else { return }
+        isRestarting = true
+        restartFailed = false
+        defer { isRestarting = false }
+        do { _ = try await PhoneClient().call("restart", timeout: 10) } catch { restartFailed = true; return }
+        // Counted, not timed: iOS suspends this app while the runner is in front.
+        for _ in 0..<60 {
+            try? await Task.sleep(for: .seconds(1))
+            await check()
+            if state == .running { return }
+        }
+        restartFailed = true
+    }
 }

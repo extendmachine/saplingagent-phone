@@ -4,7 +4,9 @@ struct SettingsView: View {
     @Environment(Store.self) private var store
     @Environment(PageController.self) private var page
     @Environment(\.dismiss) private var dismiss
-    @State private var phoneRunning: Bool?
+    @Environment(Agent.self) private var agent
+    @State private var checking = false
+    @State private var speakScreen = UIAccessibility.isSpeakScreenEnabled
     @AppStorage(FloatingWindow.preference) private var floatingWindow = true
 
     var body: some View {
@@ -44,12 +46,22 @@ struct SettingsView: View {
                 if PhoneClient.isConfigured {
                     Section {
                         LabeledContent("Status") {
-                            if let phoneRunning { Text(phoneRunning ? "Running" : "Not running") } else { ProgressView() }
+                            if checking || phone.isRestarting { ProgressView() } else { Text(phoneState) }
                         }
-                        Button("Check again") { check() }
+                        if phone.state == .stopped { Button("Turn on again") { Task { await phone.restart() } }.disabled(phone.isRestarting) }
+                        Button("Check again") { check() }.disabled(phone.isRestarting)
                         if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
                     } header: { Text("Phone control") } footer: {
-                        Text("Lets the AI operate other apps. Connect the phone to your Mac and run kernel/ios-app/run.sh. It stops when the Mac command stops or the phone restarts.")
+                        Text("Lets the AI operate other apps while kernel/ios-app/run.sh runs on your Mac. iOS shows an “Automation Running” banner that apps cannot hide. Holding both volume buttons stops phone control; turn it on again here while the Mac command is still running.")
+                    }
+                    Section {
+                        LabeledContent("Speak Screen") { Text(speakScreen ? "On" : "Off") }
+                        #if DEBUG
+                        // Undocumented address, so only builds from run.sh have it. iOS opens the first page of Settings.
+                        Button("Open iPhone Settings") { UIApplication.shared.open(URL(string: "App-prefs:")!) }
+                        #endif
+                    } header: { Text("Accessibility") } footer: {
+                        Text("Some apps, such as those made with Flutter, only show their buttons to the AI while Speak Screen is on. Turn it on in Settings > Accessibility > Spoken Content (or Read & Speak) > Speak Screen, then close and reopen that app.")
                     }
                 }
                 Section {
@@ -63,11 +75,22 @@ struct SettingsView: View {
         }
         .tint(Theme.strong)
         .onAppear { check() }
+        .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.speakScreenStatusDidChangeNotification)) { _ in speakScreen = UIAccessibility.isSpeakScreenEnabled }
     }
 
     private func check() {
-        phoneRunning = nil
-        Task { phoneRunning = await PhoneClient().isRunning() }
+        checking = true
+        Task { await phone.check(); checking = false }
+    }
+
+    private var phone: PhoneStatus { agent.toolbox.phoneStatus }
+
+    private var phoneState: LocalizedStringKey {
+        switch phone.state {
+        case .running: "Running"
+        case .stopped: "Stopped with the volume buttons"
+        case .unreachable, .unknown: "Not running"
+        }
     }
 }
 

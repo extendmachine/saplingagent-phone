@@ -27,14 +27,30 @@ final class PhoneActions {
             // Let keyboards and transitions settle, so the next reading shows final positions.
             if !["status", "screen", "screenshot", "apps"].contains(action) { RunLoop.main.run(until: Date().addingTimeInterval(0.5)) }
             return result
-        } catch let failure as Failure { return ActionServer.error(failure.message) }
-        catch { return ActionServer.error(error.localizedDescription) }
+        } catch {
+            guard canOperate() else { return ActionServer.error("Phone control was stopped with the volume buttons.", code: "STOPPED") }
+            return ActionServer.error((error as? Failure)?.message ?? error.localizedDescription)
+        }
+    }
+
+    /// Holding both volume buttons ends the automation session, but this process keeps running without rights.
+    private func canOperate() -> Bool {
+        defer { _ = failures() }
+        return (try? springboard.snapshot()) != nil || (try? springboard.snapshot()) != nil
+    }
+
+    /// The runner opens in front of the app when it starts.
+    func showOwnApp() {
+        XCUIApplication(bundleIdentifier: ownApp).activate()
+        _ = failures()
     }
 
     private func run(_ action: String, _ input: [String: Any]) throws -> [String: Any] {
         func number(_ key: String) -> CGFloat? { (input[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
         switch action {
-        case "status": return ["ready": true, "app": foreground().id]
+        case "status":
+            guard canOperate() else { throw Failure("Stopped.") }
+            return ["ready": true, "app": foreground().id]
         case "screen": return try screen(image: input["image"] as? Bool ?? false)
         case "screenshot": return ["ok": true, "image": screenshot()]
         case "tap":

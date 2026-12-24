@@ -136,6 +136,7 @@ struct ChatView: View {
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
+            PhoneStoppedBanner(status: agent.toolbox.phoneStatus)
             modelBar
             VStack(alignment: .leading, spacing: 8) {
                 if !pictures.isEmpty { attachments }
@@ -249,6 +250,25 @@ struct ChatView: View {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { pictures.append(image) }
                 else { problem = tr("A picture could not be opened.") }
             }
+        }
+    }
+}
+
+/// Appears after the user stopped phone control with the volume buttons, and turns it on again.
+private struct PhoneStoppedBanner: View {
+    let status: PhoneStatus
+
+    var body: some View {
+        if status.state == .stopped || status.isRestarting || status.restartFailed {
+            HStack(spacing: 12) {
+                Text(status.isRestarting ? "Turning phone control on. Keep the phone unlocked…"
+                     : status.restartFailed ? "Phone control did not start. On your Mac, run kernel/ios-app/run.sh again."
+                     : "Phone control was stopped with the volume buttons.")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if status.isRestarting { ProgressView().controlSize(.small) }
+                else { Button("Turn on again") { Task { await status.restart() } }.fontWeight(.semibold).foregroundStyle(Theme.strong) }
+            }
+            .font(.system(size: 13)).padding(12).background(Theme.bubble, in: .rect(cornerRadius: 11))
         }
     }
 }

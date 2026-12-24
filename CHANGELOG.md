@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Android: while the AI operates another app, a translucent floating window shows what it is doing, with a Stop button. Turn it off on the settings page ("AI floating window"). Not yet tested on a phone.
-- Add a native iOS edition in `kernel/ios-app/`, built from source with Xcode: chat with any Anthropic- or OpenAI-compatible model, let the AI change your page with version history, and let it operate other apps while phone control runs from a Mac. The layout follows the Android edition, and a floating window shows progress while the AI works in other apps. The app asks before sending data to an AI service for the first time, and `publish.sh` makes a TestFlight build without phone control. Tested in the iOS Simulator only.
+- Add a native iOS edition in `kernel/ios-app/`, built from source with Xcode: chat with any Anthropic- or OpenAI-compatible model, let the AI change your page with version history, and let it operate other apps while phone control runs from a Mac. The layout follows the Android edition, and a floating window shows progress while the AI works in other apps. The app asks before sending data to an AI service for the first time, and `publish.sh` makes a TestFlight build without phone control. If phone control is stopped with the volume buttons, the app offers to turn it on again. Tested in the iOS Simulator only.
 
 ## 1.0.4 — Android standalone app and phone control (2026-12-09)
 

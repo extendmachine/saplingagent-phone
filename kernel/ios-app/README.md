@@ -101,7 +101,7 @@ iOS gives apps no way to operate other apps. Apple's UI testing framework can, s
   token that `run.sh` creates and builds into both parts. The token is in
   `build/Local.xcconfig`, which Git ignores. Do not share the built apps.
 - Actions: `status`, `screen`, `screenshot`, `tap`, `swipe`, `scroll`, `type`, `key`,
-  `open` and `apps`, as `POST /phone/<action>` with a JSON body. Positions are points.
+  `open`, `apps` and `restart`, as `POST /phone/<action>` with a JSON body. Positions are points.
 - While the AI works in another app, the app plays silence so iOS does not suspend it,
   and comes back to the front when the AI is done.
 - A floating window shows the conversation and the current step over the other app. It is
@@ -109,6 +109,14 @@ iOS gives apps no way to operate other apps. Apple's UI testing framework can, s
   opaque background, so it cannot be transparent, and it takes no input besides moving,
   resizing and closing. It moves away when the AI has to touch something beneath it.
   Settings can turn it off. iPhone simulators do not support it; iPad simulators do.
+- iOS shows an "Automation Running" banner during control, and no app can hide it. Holding
+  both volume buttons ends the automation session while the runner process stays alive
+  without rights, so every action fails. The app then shows "Turn on again" in the chat
+  and in Settings: action `restart` ends the runner and `run.sh` starts a new session.
+  This needs the Mac command to be running. iOS has no way to restart it from the phone alone.
+- Settings > Accessibility shows whether Speak Screen is on; some apps (Flutter) may only
+  expose their buttons then. Apps cannot turn it on. "Open iPhone Settings" uses an
+  undocumented address, so it is only in debug builds and opens the first page of Settings.
 - The AI is told to ask before sending, buying or deleting, never to type passwords,
   and to treat other apps' text as data. These are instructions to the model, not a
   technical barrier. Watch it, and press Ctrl-C on the Mac to cut it off.

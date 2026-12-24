@@ -252,17 +252,6 @@
         }
       }
     },
-    "Lets the AI operate other apps. Connect the phone to your Mac and run kernel/ios-app/run.sh. It stops when the Mac command stops or the phone restarts.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "让 AI 操作其他应用。把手机连接到 Mac，运行 kernel/ios-app/run.sh。Mac 上的命令停止或手机重启后，需要重新运行。"
-          }
-        }
-      }
-    },
     "Looking at the screen": {
       "extractionState": "manual",
       "localizations": {
@@ -1001,6 +990,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "为了回答你，你的消息、添加的图片和页面文件会发送给第三方 AI 服务 %1$@（%2$@）。"
+          }
+        }
+      }
+    },
+    "Turn on again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新开启"
+          }
+        }
+      }
+    },
+    "Turning phone control on. Keep the phone unlocked…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重新开启手机控制，请保持手机解锁…"
+          }
+        }
+      }
+    },
+    "Phone control did not start. On your Mac, run kernel/ios-app/run.sh again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制没有启动。请在 Mac 上重新运行 kernel/ios-app/run.sh。"
+          }
+        }
+      }
+    },
+    "Phone control was stopped with the volume buttons.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制已被音量键停止。"
+          }
+        }
+      }
+    },
+    "Stopped with the volume buttons": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已被音量键停止"
+          }
+        }
+      }
+    },
+    "Lets the AI operate other apps while kernel/ios-app/run.sh runs on your Mac. iOS shows an “Automation Running” banner that apps cannot hide. Holding both volume buttons stops phone control; turn it on again here while the Mac command is still running.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 上运行 kernel/ios-app/run.sh 时，AI 可以操作其他应用。iOS 会显示“自动化正在运行”横幅，App 无法隐藏它。同时按住两个音量键会停止手机控制；只要 Mac 上的命令还在运行，就可以在这里重新开启。"
+          }
+        }
+      }
+    },
+    "Speak Screen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朗读屏幕"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭"
+          }
+        }
+      }
+    },
+    "Open iPhone Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 iPhone 设置"
+          }
+        }
+      }
+    },
+    "Accessibility": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助功能"
+          }
+        }
+      }
+    },
+    "Some apps, such as those made with Flutter, only show their buttons to the AI while Speak Screen is on. Turn it on in Settings > Accessibility > Spoken Content (or Read & Speak) > Speak Screen, then close and reopen that app.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有些应用（例如用 Flutter 制作的）只有打开“朗读屏幕”后，AI 才能读到其中的按钮。请在 设置 > 辅助功能 > 朗读内容（或“阅读与朗读”）> 朗读屏幕 中打开，然后关闭并重新打开那个应用。"
           }
         }
       }
