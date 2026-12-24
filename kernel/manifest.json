@@ -182,14 +182,14 @@
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "941c07b6d64b714a04169431722f7c1b3047983eaccaeb1510752430f3961e00",
+      "sha256": "bd2c8917d3e16213595f8a02025a012d6c85878efef0ed84eb9b08519be67fe9",
       "bytes": 5812,
       "executable": false
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "7d1643dfe6af52bfad6c9b540feda1903a47d4cfe6cff4846a0868b04da9c475",
-      "bytes": 19362,
+      "sha256": "8fd435c80a49f899a0d568ab19c54015eb968691bd0eab63e532c797af471fc2",
+      "bytes": 19855,
       "executable": false
     },
     {
@@ -271,6 +271,12 @@
       "executable": false
     },
     {
+      "path": "kernel/android-app/src/org/saplingagent/android/LinuxRuntime.java",
+      "sha256": "b9156e88261389e68faf306df7a52f128bf54d899dc986412d329dfa3396107e",
+      "bytes": 3390,
+      "executable": false
+    },
+    {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
       "sha256": "a85b4bc5fe1b21dec5eddbe976a1d9de1539a8c67ab7b9330a3e83a956ae14de",
       "bytes": 37473,
@@ -290,7 +296,7 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/PhoneOverlay.java",
-      "sha256": "6f32955176145e0bae9dd019cb4ff3aeb51e96b0340216b7975884d0642b49d3",
+      "sha256": "feb2e0a85c06f48d136e3a4a4350ac4a0378ae8e5cfe8df7a4d0de72f56e9d5c",
       "bytes": 11872,
       "executable": false
     },
@@ -326,8 +332,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneService.java",
-      "sha256": "c070f2ffb43216e26c666bfd17c470975a2e56c7173280e78e13d4fb67eac9b4",
-      "bytes": 17721,
+      "sha256": "41d7534d3b4341d663dbac876dc31cbdc755c0ae6ebe71f617ad3981b2ad3ec2",
+      "bytes": 18166,
       "executable": false
     },
     {

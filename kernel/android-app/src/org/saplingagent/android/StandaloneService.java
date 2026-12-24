@@ -149,6 +149,9 @@ public final class StandaloneService extends Service {
             wake.acquire(5 * 60_000L);
             synchronized (PREPARATION) {
                 if (stopping) return;
+                // A previous stop may still be finishing; starting beside it would only find it and exit.
+                LinuxRuntime.end();
+                if (stopping) return;
                 startPhoneBridge();
                 ProcessBuilder command = new StandaloneRuntime(this).prepare();
                 synchronized (lifecycle) {
@@ -348,7 +351,13 @@ public final class StandaloneService extends Service {
     @Override public void onDestroy() {
         synchronized (lifecycle) {
             stopping = true;
-            if (process != null && process.isAlive()) process.destroy();
+            if (process != null && process.isAlive()) {
+                Thread end = new Thread(() -> {
+                    try { LinuxRuntime.end(); }
+                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                }, "end-linux-runtime");
+                end.start();
+            }
             if (phase != Phase.FAILED) phase = Phase.STOPPED;
         }
         if (current == this) current = null;

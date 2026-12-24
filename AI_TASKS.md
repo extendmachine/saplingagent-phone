@@ -272,6 +272,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-009 — Android: phone control lost after a background stop
+
+- Claude Code, `main`, found while testing the floating window on the owner's phone. Scope: `kernel/android-app` (`LinuxRuntime.java`, `StandaloneService.java`, `PhoneOverlay.java` colour, `build.sh` revision 4, README), `kernel/manifest.json`, project records. iOS files excluded.
+- Cause: after 30 minutes in the background the service stopped but PRoot ignores SIGTERM, so the project kept running; the next start found it and exited, which closed the phone bridge.
+- Phone check with a temporary 20-second limit: the runtime ends in under 1 second.
+
 ### TASK-20261224-008 — Android preset AI: selectable engine, Grok test connection
 
 - Claude Code, `main`, owner request. Scope: `kernel/android-app/seed-ai.mjs`, its README, `kernel/manifest.json`, project records. iOS files excluded.

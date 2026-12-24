@@ -155,6 +155,15 @@ shows the app, the current step and the one before it, with a Stop button.
 - Code: `PhoneOverlayState` (when and what, tested by
   `test/PhoneOverlayStateTest.java`), `PhoneOverlay` (views), `PhoneStep` (texts).
 
+## Stopping the Linux runtime (standalone only)
+
+PRoot ignores SIGTERM, so `Process.destroy()` does not end the project.
+`LinuxRuntime.end()` asks the project's launcher to stop, waits 8 seconds, then
+sends PRoot SIGQUIT, which ends everything it runs. It runs when the service
+stops (30 minutes in the background, or Stop in the notification) and before
+every start. Without it a reopened app found the old project, its new service
+exited, and phone control and the AI wake lock stayed off.
+
 ## Standalone APK with a preset AI (MiniMax)
 
 The same full standalone APK can ship with an AI connection already saved, so

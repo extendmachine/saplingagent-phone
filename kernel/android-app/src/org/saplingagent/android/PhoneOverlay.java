@@ -193,7 +193,7 @@ final class PhoneOverlay {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER_VERTICAL);
         panel.setPadding(dp(14), dp(10), stopWidth + dp(22), dp(10));
-        panel.setBackground(shape(Color.argb(166, 12, 24, 18), 18));
+        panel.setBackground(shape(Color.argb(208, 12, 24, 18), 18));
         title = text(service, 12, Color.rgb(216, 241, 152), false);
         headline = text(service, 15, Color.WHITE, true);
         detail = text(service, 12, Color.argb(215, 255, 255, 255), false);
