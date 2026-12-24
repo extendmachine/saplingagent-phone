@@ -224,3 +224,10 @@ project files; keep both the same (`test/process-owner.test.mjs` compares them).
 `reclaimStartLock(root)` removes `kernel-operation.lock` only when its purpose is
 `runtime-start` and its owner is gone. Locks of updates, restores and every other
 purpose, unreadable locks and the platform install locks still need inspection.
+
+## iOS edition
+
+`kernel/ios-app/` is an independent native Swift app built from source with Xcode. It
+does not run this kernel's Node services, engines or updater and shares no data with
+other editions. Its page project, model connections and phone-control bridge
+(`127.0.0.1:8123`, token required) are described in `kernel/ios-app/README.md`.

@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-001 — Native iOS edition (Swift): chat, editable pages, phone control
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: start the iOS version with native Swift; keep AI chat, page modification and phone control; no on-phone packaging if it is troublesome or unstable; open source, not for the App Store.
+- Scope: kernel/ios-app (new), kernel/CONTRACT.md, kernel/DEPLOY.md, kernel/REFERENCES.md, kernel/manifest.json, README.md, README.zh-CN.md, CHANGELOG.md, TODO.md.
+- Out of scope: Android and desktop code, release branch/tag, GitHub Releases, installing on the owner's phone, packaging apps on the phone.
+- Branch / checkout: `main`, root checkout, from `bb8244a`.
+- Status: implemented; unit and Simulator checks pass; not yet run on an iPhone or with a real model service (see TODO.md).
+
 ### TASK-20261222-001 — Start after a forced stop when the old process ID was reused
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-22: the phone app refuses to start ("Stop this application before kernel maintenance…") because a saved process ID now belongs to another program; implement the agreed plan locally, then push main.

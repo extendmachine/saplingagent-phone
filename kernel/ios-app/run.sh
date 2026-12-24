@@ -1,0 +1,73 @@
+#!/bin/bash
+# Builds the iOS app, installs it on your iPhone and keeps phone control running.
+#   run.sh            install the app and start phone control (Ctrl-C stops it)
+#   run.sh install    install the app only
+#   run.sh simulator  use a running iOS Simulator instead of an iPhone
+# Settings: SAPLING_TEAM (Apple team ID), SAPLING_DEVICE (device ID), SAPLING_BUNDLE_ID.
+set -euo pipefail
+cd "$(dirname "$0")"
+fail() { printf '%s\n' "$@" >&2; exit 1; }
+
+mode="${1:-control}"
+case "$mode" in control|install|simulator) ;; *) fail "Usage: run.sh [install|simulator]" ;; esac
+
+if ! xcodebuild -version >/dev/null 2>&1; then
+  export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+  xcodebuild -version >/dev/null 2>&1 || fail "Install Xcode from the App Store and open it once. / 请先从 App Store 安装 Xcode 并打开一次。"
+fi
+
+mkdir -p build
+local=build/Local.xcconfig
+saved() { [[ -f "$local" ]] && sed -n "s/^$1 = //p" "$local" || true; }
+token="$(saved SAPLING_BRIDGE_TOKEN)"
+[[ ${#token} -ge 32 ]] || token="$(openssl rand -hex 24)"
+version="$(sed -n 's/^ *"version": *"\([0-9.]*\)".*/\1/p' ../manifest.json | head -1)"
+
+team="${SAPLING_TEAM:-$(saved DEVELOPMENT_TEAM)}"
+if [[ "$mode" == simulator ]]; then
+  device="${SAPLING_DEVICE:-$(xcrun simctl list devices booted | sed -nE 's/.*\(([0-9A-F-]{36})\) \(Booted\).*/\1/p' | head -1)}"
+  [[ -n "$device" ]] || fail "Start an iPhone in the Simulator app first. / 请先在“模拟器”里启动一台 iPhone。"
+else
+  if [[ -z "$team" ]]; then
+    team="$(security find-certificate -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject -nameopt sep_multiline 2>/dev/null | sed -n 's/^ *OU=//p' | head -1)" || true
+  fi
+  [[ -n "$team" ]] || fail "No Apple signing identity was found." \
+    "Add your Apple Account in Xcode > Settings > Accounts, create an Apple Development certificate there, then run this again." \
+    "没有找到 Apple 签名身份。请在 Xcode > Settings > Accounts 添加 Apple 账户并创建 Apple Development 证书，然后重新运行。"
+  device="${SAPLING_DEVICE:-}"
+  if [[ -z "$device" ]]; then
+    found="$(xcodebuild -project Saplingagent.xcodeproj -scheme PhoneControl -showdestinations 2>/dev/null | sed '/Ineligible/,$d' |
+      sed -nE 's/.*platform:iOS,.* id:([^,]+), name:(.*) \}/\1 \2/p' | grep -vi placeholder || true)"
+    [[ -n "$found" ]] || fail "No iPhone was found. Connect it, unlock it, tap Trust, and turn on Developer Mode in Settings > Privacy & Security." \
+      "没有找到 iPhone。请连接并解锁手机，点“信任”，并在 设置 > 隐私与安全性 中打开“开发者模式”。"
+    [[ "$(wc -l <<<"$found")" -eq 1 ]] || fail "Several devices were found. Choose one with SAPLING_DEVICE=<id>: / 找到多台设备，请用 SAPLING_DEVICE=<id> 指定：" "$found"
+    device="${found%% *}"
+  fi
+fi
+
+# Bundle IDs are unique across Apple accounts, so the default includes the team.
+bundle="${SAPLING_BUNDLE_ID:-org.saplingagent.ios${team:+.$(tr '[:upper:]' '[:lower:]' <<<"$team")}}"
+
+cat > "$local" <<EOF
+SAPLING_BUNDLE_ID = $bundle
+SAPLING_VERSION = ${version:-1.0.4}
+SAPLING_BRIDGE_TOKEN = $token
+DEVELOPMENT_TEAM = $team
+EOF
+chmod 600 "$local"
+
+args=(-project Saplingagent.xcodeproj -destination "id=$device" -derivedDataPath build/DerivedData -allowProvisioningUpdates)
+if [[ "$mode" == install ]]; then
+  xcodebuild build -quiet -scheme Saplingagent "${args[@]}"
+  xcrun devicectl device install app --device "$device" build/DerivedData/Build/Products/Debug-iphoneos/Saplingagent.app
+  echo "Installed. / 已安装。"
+  exit
+fi
+
+echo "Building… / 正在构建…"
+xcodebuild build-for-testing -quiet -scheme PhoneControl "${args[@]}"
+echo "Starting phone control. Keep the phone unlocked. / 正在启动手机控制，请保持手机解锁。"
+xcodebuild test-without-building -scheme PhoneControl "${args[@]}" 2>&1 | tee build/phone-control.log | awk '
+  /SAPLING_PHONE_CONTROL_READY/ { print "Phone control is running. Leave this window open; Ctrl-C stops it. / 手机控制运行中。请保留此窗口，按 Ctrl-C 停止。"; fflush(); ready=1 }
+  /error:|TEST EXECUTE FAILED|Testing failed/ { print; fflush() }
+  END { print "Phone control stopped. Details: kernel/ios-app/build/phone-control.log / 手机控制已停止，详情见该日志。" }'

@@ -1,5 +1,12 @@
 # Current progress of SeedAgent
 
+## Native iOS edition — TASK-20261224-001
+
+- 2026-12-24, Claude Code, `main`. Owner request: a native Swift iOS version with AI chat, page modification and phone control; open source, not for the App Store; packaging on the phone only if easy and stable. Done in `kernel/ios-app/` (see its README). Packaging is left out because a phone cannot sign apps.
+- Checks (Xcode 27.3, iOS 27.0 Simulator): unit tests 12/12; app and phone control also compile for iOS devices (unsigned). Driven through the real app with a local mock model: both protocols, tool loop, page edit and check, `sapling.ai()`, history restore, stop, opening Settings with a screenshot and scroll and returning to the app, chats kept after reinstall, Chinese interface. Phone control: open, read, tap, type (Chinese, replace, enter), scroll, back, home, notifications, URL, screenshot, 401 without the token.
+- Not verified: a real iPhone (signing, `run.sh` device detection, phone control on a device, how long the app survives in the background, camera and microphone), a real model service, iPad layout, opening an app that is not installed after its wait was shortened.
+- Open: phone control must be started from a Mac and again after a restart.
+
 ## Start after a forced stop when the old process ID was reused — TASK-20261222-001
 
 - 2026-12-22, Claude Code, `main`. The phone app exited after about 2 s with "Stop this application before kernel maintenance or starting another instance." although nothing ran: Android had killed it, its saved pid was reused by another program, and the check only asked whether the pid exists. Now all runtime, dependency, update, restore and MCP checks prove the owner's identity (rules in kernel/CONTRACT.md, "Process ownership records"), and a start lock left by a killed start is taken over. APK launcher revision is 2 (versionCode 1000402).

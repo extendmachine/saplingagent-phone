@@ -1,0 +1,153 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		AA0000000000000000000010 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Base.xcconfig; sourceTree = "<group>"; };
+		AA0000000000000000000001 = {isa = PBXGroup; children = (AA0000000000000000000010, AA0000000000000000000101, AA0000000000000000000201, AA0000000000000000000301, AA0000000000000000000002); sourceTree = "<group>"; };
+		AA0000000000000000000002 = {isa = PBXGroup; children = (AA0000000000000000000102, AA0000000000000000000202, AA0000000000000000000302); name = Products; sourceTree = "<group>"; };
+		AA0000000000000000000101 = {isa = PBXFileSystemSynchronizedRootGroup; explicitFolders = (Starter); path = App; sourceTree = "<group>"; };
+		AA0000000000000000000102 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Saplingagent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000103 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000104 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000105 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000100 = {isa = PBXNativeTarget; buildConfigurationList = AA0000000000000000000110; buildPhases = (AA0000000000000000000103, AA0000000000000000000104, AA0000000000000000000105); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (AA0000000000000000000101); name = Saplingagent; productName = Saplingagent; productReference = AA0000000000000000000102; productType = "com.apple.product-type.application"; };
+		AA0000000000000000000111 = {
+			isa = XCBuildConfiguration;
+			
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAPLING_BUNDLE_ID)";
+				PRODUCT_NAME = Saplingagent;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Saplingagent;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Your pages and chat can take photos when you ask them to.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Your pages can record sound when you ask them to.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lets you save images made by your pages.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Lets you connect to an AI model running on your own network.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000112 = {
+			isa = XCBuildConfiguration;
+			
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAPLING_BUNDLE_ID)";
+				PRODUCT_NAME = Saplingagent;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Saplingagent;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Your pages and chat can take photos when you ask them to.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Your pages can record sound when you ask them to.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lets you save images made by your pages.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Lets you connect to an AI model running on your own network.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Release;
+		};
+		AA0000000000000000000110 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000111, AA0000000000000000000112); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		AA0000000000000000000201 = {isa = PBXFileSystemSynchronizedRootGroup; path = PhoneControl; sourceTree = "<group>"; };
+		AA0000000000000000000202 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhoneControl.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000203 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000204 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000205 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000206 = {isa = PBXContainerItemProxy; containerPortal = AA0000000000000000000000; proxyType = 1; remoteGlobalIDString = AA0000000000000000000100; remoteInfo = Saplingagent; };
+		AA0000000000000000000207 = {isa = PBXTargetDependency; target = AA0000000000000000000100; targetProxy = AA0000000000000000000206; };
+		AA0000000000000000000200 = {isa = PBXNativeTarget; buildConfigurationList = AA0000000000000000000210; buildPhases = (AA0000000000000000000203, AA0000000000000000000204, AA0000000000000000000205); buildRules = (); dependencies = (AA0000000000000000000207); fileSystemSynchronizedGroups = (AA0000000000000000000201); name = PhoneControl; productName = PhoneControl; productReference = AA0000000000000000000202; productType = "com.apple.product-type.bundle.ui-testing"; };
+		AA0000000000000000000211 = {
+			isa = XCBuildConfiguration;
+			
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAPLING_BUNDLE_ID).control";
+				PRODUCT_NAME = PhoneControl;
+				INFOPLIST_FILE = "Config/PhoneControl-Info.plist";
+				TEST_TARGET_NAME = Saplingagent;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000212 = {
+			isa = XCBuildConfiguration;
+			
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAPLING_BUNDLE_ID).control";
+				PRODUCT_NAME = PhoneControl;
+				INFOPLIST_FILE = "Config/PhoneControl-Info.plist";
+				TEST_TARGET_NAME = Saplingagent;
+			};
+			name = Release;
+		};
+		AA0000000000000000000210 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000211, AA0000000000000000000212); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		AA0000000000000000000301 = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		AA0000000000000000000302 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SaplingagentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000303 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000304 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000305 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000306 = {isa = PBXContainerItemProxy; containerPortal = AA0000000000000000000000; proxyType = 1; remoteGlobalIDString = AA0000000000000000000100; remoteInfo = Saplingagent; };
+		AA0000000000000000000307 = {isa = PBXTargetDependency; target = AA0000000000000000000100; targetProxy = AA0000000000000000000306; };
+		AA0000000000000000000300 = {isa = PBXNativeTarget; buildConfigurationList = AA0000000000000000000310; buildPhases = (AA0000000000000000000303, AA0000000000000000000304, AA0000000000000000000305); buildRules = (); dependencies = (AA0000000000000000000307); fileSystemSynchronizedGroups = (AA0000000000000000000301); name = SaplingagentTests; productName = SaplingagentTests; productReference = AA0000000000000000000302; productType = "com.apple.product-type.bundle.unit-test"; };
+		AA0000000000000000000311 = {
+			isa = XCBuildConfiguration;
+			
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAPLING_BUNDLE_ID).tests";
+				PRODUCT_NAME = SaplingagentTests;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Saplingagent.app/Saplingagent";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000312 = {
+			isa = XCBuildConfiguration;
+			
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SAPLING_BUNDLE_ID).tests";
+				PRODUCT_NAME = SaplingagentTests;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Saplingagent.app/Saplingagent";
+			};
+			name = Release;
+		};
+		AA0000000000000000000310 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000311, AA0000000000000000000312); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		AA0000000000000000000021 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000000010;
+			buildSettings = {
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				ENABLE_TESTABILITY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000022 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000000010;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA0000000000000000000020 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000021, AA0000000000000000000022); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		AA0000000000000000000000 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = {AA0000000000000000000200 = {TestTargetID = AA0000000000000000000100; }; AA0000000000000000000300 = {TestTargetID = AA0000000000000000000100; }; }; }; buildConfigurationList = AA0000000000000000000020; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, "zh-Hans"); mainGroup = AA0000000000000000000001; preferredProjectObjectVersion = 77; productRefGroup = AA0000000000000000000002; projectDirPath = ""; projectRoot = ""; targets = (AA0000000000000000000100, AA0000000000000000000200, AA0000000000000000000300); };
+	};
+	rootObject = AA0000000000000000000000;
+}

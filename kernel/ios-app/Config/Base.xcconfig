@@ -1,0 +1,18 @@
+// Shared build settings. run.sh writes the per-computer values (team, bundle ID, bridge token,
+// version) to build/Local.xcconfig, which Git ignores.
+SAPLING_BUNDLE_ID = org.saplingagent.ios
+SAPLING_VERSION = 1.0.4
+SAPLING_BRIDGE_TOKEN =
+#include? "../build/Local.xcconfig"
+
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+SWIFT_VERSION = 5.0
+TARGETED_DEVICE_FAMILY = 1,2
+MARKETING_VERSION = $(SAPLING_VERSION)
+CURRENT_PROJECT_VERSION = 1
+CODE_SIGN_STYLE = Automatic
+GENERATE_INFOPLIST_FILE = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+SWIFT_EMIT_LOC_STRINGS = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+ALWAYS_SEARCH_USER_PATHS = NO

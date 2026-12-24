@@ -1,0 +1,97 @@
+# Saplingagent for iOS
+
+A native Swift app for iPhone and iPad (iOS 17 or later): chat with an AI, let it
+change your own page, and let it operate other apps. It is built from source with
+your own Apple account and is not made for the App Store.
+
+| Part | What it is |
+| --- | --- |
+| `App/` | The app: chat, settings, the AI tool loop and the page view |
+| `App/Starter/` | The page a new install starts with |
+| `PhoneControl/` | A UI test that never ends and serves phone actions to the app |
+| `Tests/` | Unit tests for protocols, history and project files |
+| `run.sh` | Builds, installs and starts phone control |
+
+It shares no code with the Android app. iOS cannot run the Debian system, Node
+services or command-line AI engines that the Android and desktop editions use, so
+the app calls the model service directly.
+
+## Install
+
+You need a Mac with Xcode 16 or later. Development used Xcode 27.3.
+
+1. In Xcode > Settings > Accounts, add your Apple Account and create an Apple
+   Development certificate.
+2. Connect and unlock the iPhone, tap **Trust**, and turn on **Developer Mode** in
+   Settings > Privacy & Security.
+3. Run `bash kernel/ios-app/run.sh`. It installs the app and starts phone control.
+   Use `run.sh install` for the app alone.
+4. With a free account, the phone asks you to trust the developer in Settings >
+   General > VPN & Device Management.
+5. In the app, open Settings and connect a model with your API key.
+
+A free Apple account's apps stop opening after 7 days; run the script again to renew
+them. Your chats and page stay as long as you do not delete the app.
+
+`SAPLING_TEAM`, `SAPLING_DEVICE` and `SAPLING_BUNDLE_ID` override what the script
+detects. Set the same bundle ID every time, because another ID installs a second app.
+`run.sh simulator` uses a running iOS Simulator.
+
+## Chat and models
+
+The app speaks two protocols: Anthropic Messages and OpenAI Chat Completions. Any
+service that offers one of them with tool calls works, including one on your own
+network. Keys are in the iOS keychain of this device. Messages, pictures and, while
+the AI operates the phone, screen contents go to the service you choose.
+
+## The page
+
+The page is plain HTML, CSS and JavaScript in `Documents/Project`, also visible in
+the Files app. The AI edits these files and the page reloads, without a rebuild.
+There is no Node, npm or build step. The chat, settings and tabs are compiled Swift
+and can only be changed in Xcode.
+
+- Before the first change of each turn the whole project is saved. Page > History
+  goes back to a saved version (40 are kept). Data stored by the page is not included.
+- `await sapling.ai({ prompt, image })` asks the connected model and returns text.
+- `await sapling.share({ text, image })` opens the share sheet. Images are data URLs.
+- Only the project's own top-level page can call these two functions. Embedded sites
+  cannot, and no page can read the API key or use phone control.
+
+## Phone control
+
+iOS gives apps no way to operate other apps. Apple's UI testing framework can, so
+`PhoneControl` runs as a UI test on the phone and the app sends it requests.
+
+- **It needs a Mac to start.** It runs while `run.sh` runs, and has to be started
+  again after the phone restarts. Xcode can also reach a paired phone over Wi-Fi.
+- It listens on `127.0.0.1:8123` of the phone and accepts only requests with a random
+  token that `run.sh` creates and builds into both parts. The token is in
+  `build/Local.xcconfig`, which Git ignores. Do not share the built apps.
+- Actions: `status`, `screen`, `screenshot`, `tap`, `swipe`, `scroll`, `type`, `key`,
+  `open` and `apps`, as `POST /phone/<action>` with a JSON body. Positions are points.
+- While the AI works in another app, the app plays silence so iOS does not suspend it,
+  and comes back to the front when the AI is done.
+- The AI is told to ask before sending, buying or deleting, never to type passwords,
+  and to treat other apps' text as data. These are instructions to the model, not a
+  technical barrier. Watch it, and press Ctrl-C on the Mac to cut it off.
+- Some interfaces it uses are private to XCTest (finding the app in front, skipping
+  the wait for idle apps, limiting launch time). Each is looked up before use. If Apple
+  changes them, control gets slower or knows only the apps in `KnownApps.swift`.
+- iOS cannot list installed apps. Opening one that is missing fails after a wait.
+
+## Not included
+
+Packaging a changed app on the phone, as the Android edition does, is left out: iOS
+only installs apps signed with an Apple certificate, which a phone cannot create.
+Copy the project folder in the Files app to share a page.
+
+## Checks
+
+```bash
+xcodebuild test -project kernel/ios-app/Saplingagent.xcodeproj -scheme Saplingagent \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath kernel/ios-app/build/unit
+```
+
+Keep build output inside `build/`; Git and the kernel manifest skip that folder.
+Sources: [REFERENCES.md](REFERENCES.md).

@@ -578,8 +578,8 @@
     },
     {
       "path": "kernel/CONTRACT.md",
-      "sha256": "b2ddb4c392440aea7a1519c619efec9ac1a8a0675672031533939b840245933e",
-      "bytes": 24182,
+      "sha256": "46c52f291ff5ce8b7c6a2017714dbf314e678eb927397e98b9bd949536dc4c2f",
+      "bytes": 24527,
       "executable": false
     },
     {
@@ -686,8 +686,8 @@
     },
     {
       "path": "kernel/DEPLOY.md",
-      "sha256": "8fbd691b7c50d52b29b063611c20079aa59476edee7f33e56e69d040cabc7c47",
-      "bytes": 19009,
+      "sha256": "cfa821484a6e9cb6eb5b9a994e2c4ebc5f9a7cd8921b223af8d90f546855c79d",
+      "bytes": 19175,
       "executable": false
     },
     {
@@ -916,6 +916,252 @@
       "path": "kernel/install-dependencies.mjs",
       "sha256": "86c117b7ee0117296900f404e0eae504fdc0f5bd214c0b31ae6cbf82c5c2bac9",
       "bytes": 2086,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/.gitignore",
+      "sha256": "992dbdee655d7d45f7a8c0cd13c8212cd0691ab43a708bed87cf3f4a2dd50264",
+      "bytes": 34,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/Agent.swift",
+      "sha256": "7a885aa799736a12e3c12fb79a668af52b19fbb1d0bf37cfa680ac284228bcd8",
+      "bytes": 9238,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/History.swift",
+      "sha256": "42b829e4df177ee8933eec887e2ed84967929809eb031e6e96809d719998f270",
+      "bytes": 3242,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/Keychain.swift",
+      "sha256": "28933b0af34059b66d04a5a954ca0c558a9c193219886ac888a363544f57a875",
+      "bytes": 1323,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/ModelClient.swift",
+      "sha256": "09a33ba797f445ae3846b9631f154ff4e0415a091f483959bfd6a21464f42d30",
+      "bytes": 4647,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/Models.swift",
+      "sha256": "7a59aeee56e50a8fc031c2733f1529012ffce2f321228608807a278f9ca93f84",
+      "bytes": 3338,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/RequestBuilder.swift",
+      "sha256": "c014ed7604295c1fb5b02b252be0672ffc6ac6ca5ce46972989baa9c4f20f6a3",
+      "bytes": 6066,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/Store.swift",
+      "sha256": "0a92397de9cc51e0b1195fbbf4865ce55c2e4a2cc5c0ea87d49c39c3cb2a7e37",
+      "bytes": 5191,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/StreamParser.swift",
+      "sha256": "c9c4a12a40690a43b7082d2db0140ac9ea2872570498861fefc23057f3f710fe",
+      "bytes": 6121,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/AI/Tools.swift",
+      "sha256": "e70aea9ed96e9b9ae949466414e4d015fd752d96ea1c06b52304cee3ddd6f35e",
+      "bytes": 9055,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "sha256": "884dc7d2e1ee15fb47b509c811c3791be0768cfec4954fb081190676b317f90d",
+      "bytes": 362,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "52006062e723208b465f22bc8e898b4a93fbaa3c3560868b565d67146b875796",
+      "bytes": 131,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "sha256": "ff9fb75b0e5f1b350696a7c9c85d2063352a3bc6fe2e3f1243a148f8ef1c5020",
+      "bytes": 49164,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Assets.xcassets/Contents.json",
+      "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49",
+      "bytes": 40,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/InfoPlist.xcstrings",
+      "sha256": "ca900d3451f69e879bb785b27dcc76f8f9643b9fc1b2c98dd1fb60ec0bc40fab",
+      "bytes": 1917,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Localizable.xcstrings",
+      "sha256": "cfa64172e69747f2605717d824d4921660f87e35bb881f1d2d6cd12d0f3fd85b",
+      "bytes": 20346,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Phone/BackgroundKeeper.swift",
+      "sha256": "d7251b4cad5a6c3fc5b7b3bdfa10c32966876cfd911157438ad94b6d92b03a05",
+      "bytes": 2055,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Phone/PhoneClient.swift",
+      "sha256": "b86f17abdf048f0c067b2a09de59cb078a073630df18c20b02041284b7adea51",
+      "bytes": 1921,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Project/PageController.swift",
+      "sha256": "17ace3e2d80d6efe3f5be9a657acc8d1a34f72580105347fc0e5435dfc640aa1",
+      "bytes": 11876,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Project/ProjectFiles.swift",
+      "sha256": "84530072f405aa41563b6c666d58419385ce6b5b58a782cb5c206dafb69f7b0f",
+      "bytes": 7081,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/SaplingagentApp.swift",
+      "sha256": "36b7c37947f81df040096a9d3c95023db5246bc80c6af455d52eeb26fd9d2fb4",
+      "bytes": 735,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Starter/app.js",
+      "sha256": "cdb0536bbc8f60b217c95583063d7159fc399e628756864f7088d1d58446617e",
+      "bytes": 409,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Starter/index.html",
+      "sha256": "8dbb89f3180479d66b9cba6f77b4194baff5b42cccb268df19c12bd157c21d48",
+      "bytes": 367,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Starter/style.css",
+      "sha256": "16462a0ea4be63cb30107c88fd18474d65c5b8aca68e1c06472059b008e38b86",
+      "bytes": 516,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Views/ChatView.swift",
+      "sha256": "c91f97c3813a32c2df97228060ef0e505478cc39f8c8e50c4cf5f29b0f66a2cc",
+      "bytes": 12238,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Views/RootView.swift",
+      "sha256": "f5f65a702c6573b1a16a2f56cc1df5871acd7951c27870b19afc0de73b4707b3",
+      "bytes": 8096,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Views/SettingsView.swift",
+      "sha256": "662d22437b1017a1635b9a395271911f70ad0af3d36c0dffd4cb19de0f26bc8d",
+      "bytes": 7189,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/Config/App-Info.plist",
+      "sha256": "8888df0de05e0ec9957168d80d499e5de3d6ad3171c7bd457a8ea70acf262a89",
+      "bytes": 531,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/Config/Base.xcconfig",
+      "sha256": "bb79f206e61eff0b947f7a34615805027c62a6a05cbd3cedd995fc868fd8fef4",
+      "bytes": 623,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/Config/PhoneControl-Info.plist",
+      "sha256": "7c4eaabb291ea127762454afe6cfe3cfd1ba4f35777c3f9d0e9d4492e4ae5418",
+      "bytes": 331,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/PhoneControl/ActionServer.swift",
+      "sha256": "7ab5ef84ee113f5cc174e8760fe48ce48a7cc5fd73c3b25934916cac5ab04678",
+      "bytes": 4642,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/PhoneControl/KnownApps.swift",
+      "sha256": "9e07e47d45727a9f0780ae50751938fc53964df457351c164bf98db5cf9eaa3a",
+      "bytes": 4312,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/PhoneControl/PhoneActions.swift",
+      "sha256": "0bff804eef163d096d5a5f1374cb662d2cfc81b57b73f4416236297c27915663",
+      "bytes": 12167,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/PhoneControl/PhoneControlRunner.swift",
+      "sha256": "57eb9a5c592416ba0ad4df0fc31ebc3cc1f44ca2ed9285903368a32ea769ff95",
+      "bytes": 1732,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/README.md",
+      "sha256": "cc2e11439ff551441aead4be23b469e92536a88adedb995b335884b0f8bfac5c",
+      "bytes": 4979,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/REFERENCES.md",
+      "sha256": "07c6853003f33759d73f0773e668b07919e506ed32fe78be6196e02178a9e636",
+      "bytes": 812,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/run.sh",
+      "sha256": "7f9455418b5352c9934e947054c09f91aa0b06de53ab6e2a1dbdfc12e62e04b8",
+      "bytes": 4338,
+      "executable": true
+    },
+    {
+      "path": "kernel/ios-app/Saplingagent.xcodeproj/project.pbxproj",
+      "sha256": "423a57763618cacf952963b0fd44cf456e60721ebc26f0b4ec15c0819876c487",
+      "bytes": 11243,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/Saplingagent.xcodeproj/xcshareddata/xcschemes/PhoneControl.xcscheme",
+      "sha256": "1a55ea070e95b8a981972780a170ff43a2cab579e13e1e89b66b9dc2ea6bfb40",
+      "bytes": 2013,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/Saplingagent.xcodeproj/xcshareddata/xcschemes/Saplingagent.xcscheme",
+      "sha256": "d23c2f4365c6f74003636055d8f0007299d8bb88383fdeba1973998cb3e485ea",
+      "bytes": 2023,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/Tests/CoreTests.swift",
+      "sha256": "140fc5bf4ee0e5f33d4635077b448bf69bf46c057ad12e4ae26f3bf6a8ccb14b",
+      "bytes": 8507,
       "executable": false
     },
     {
