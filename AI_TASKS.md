@@ -276,6 +276,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 
 - Claude Code, `main`, found in the same phone test. Scope: `backend/mcp-runtime/server.mjs`, its CONTRACT and protocol test, project records.
 - Cause, reproduced with the bundled Codex 0.171.0: when an MCP result has structuredContent, only that reaches the model, so image results arrived as `{}`. Results with an image no longer carry structuredContent.
+- Floating window (TASK-20261224-004) on the owner's PGKM10, Android 15, APK 1000404 with `grok-4.7`, 2026-12-24: shows the app, step and previous step; Stop cancels the run and closes it in under 1 s (checked on 1000403); closes within 1 s after a run; landscape in Chrome; switch off shows nothing while the AI still works; hidden for about 0.2 s in each of 4 screenshots. Not checked: a fresh install, several conversations at once.
 - An installed app keeps its own `backend/` on update; it gets this fix with a fresh install or when its project file is edited.
 
 ### TASK-20261224-009 — Android: phone control lost after a background stop
