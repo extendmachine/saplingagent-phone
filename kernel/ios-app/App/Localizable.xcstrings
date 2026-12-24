@@ -1472,6 +1472,16 @@
           }
         }
       }
+    },
+    "Open-source licenses": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开源许可"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -1052,8 +1052,8 @@
     },
     {
       "path": "kernel/ios-app/App/Localizable.xcstrings",
-      "sha256": "93d8907c5a51a4e4a25034147da8d5c802491629bbafb242f551ef37a1be6949",
-      "bytes": 36803,
+      "sha256": "9cba1e6fc1bafe416487da187f239f0bbcb580ba4008802c98bce0eb7ccd1ac1",
+      "bytes": 37013,
       "executable": false
     },
     {
@@ -1142,8 +1142,8 @@
     },
     {
       "path": "kernel/ios-app/App/Views/PhoneSettings.swift",
-      "sha256": "dfd44f54d95cf7586e2c722e67125fefb5721bb9c37f44d65f467f097b6a0812",
-      "bytes": 6102,
+      "sha256": "6040f0a92eac955eda12cbdd9867b92d02a8a269cbe1214a19e8c408b6dc8a17",
+      "bytes": 6873,
       "executable": false
     },
     {
@@ -1244,8 +1244,8 @@
     },
     {
       "path": "kernel/ios-app/PhoneCore/build.sh",
-      "sha256": "3f1f39dd89411a67114385ce9226648a649fbd2708da623e0a28632bf8a10dad",
-      "bytes": 2648,
+      "sha256": "1aedeca481ffed139d51000095ed54f30ecddb6ba0aef0da8685ff6e6d289700",
+      "bytes": 3470,
       "executable": true
     },
     {
@@ -1274,14 +1274,14 @@
     },
     {
       "path": "kernel/ios-app/publish.sh",
-      "sha256": "eb14e0be7df110b8b58d0dd92e8befe35778e5deef1255bc7bae4671471ba4d6",
-      "bytes": 4488,
+      "sha256": "a92f5837f77c4690a0ea0e32c9a3a741b8318ddd5fefb98c2aaa3068d67b56a8",
+      "bytes": 5793,
       "executable": true
     },
     {
       "path": "kernel/ios-app/README.md",
-      "sha256": "4016e67a1a145b0dd1cc3d85addd400abbdc4632ec1dfb0bd5a6c9f6134ed9a9",
-      "bytes": 11302,
+      "sha256": "451f9ae4f662bd7b7c69efa671e30911b41380abfd3ccaceea8cc58b28dd2fb5",
+      "bytes": 11577,
       "executable": false
     },
     {

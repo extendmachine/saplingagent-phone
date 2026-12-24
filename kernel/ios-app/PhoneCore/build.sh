@@ -3,6 +3,7 @@
 #   build.sh          libsaplingphone.a, the library for iPhone
 #   build.sh probe    a command for this Mac that runs the same actions over USB
 #   build.sh pair     a command for this Mac that pairs a connected phone (run.sh uses it)
+#   build.sh licenses Licenses.txt, the license texts of everything in the library
 # The iOS driver comes from Pinky (https://github.com/DIYgod/pinky, Apache-2.0) at a fixed commit.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -45,6 +46,17 @@ case "$what" in
       "$go" build -buildmode=c-archive -trimpath -ldflags=-s -o "$out/libsaplingphone.a" ./ios/sapling/core ;;
   probe) "$go" build -trimpath -o "$out/probe" ./ios/sapling/probe ;;
   pair) "$go" build -trimpath -o "$out/pair" ./ios/cmd/rppair ;;
+  licenses)
+    list="$(GOOS=ios GOARCH=arm64 CGO_ENABLED=1 "$go" list -deps -f '{{with .Module}}{{.Path}} {{.Version}}{{"\t"}}{{.Dir}}{{end}}' ./ios/sapling/core | sort -u)"
+    {
+      printf '%s\n' "Phone control in this app contains the following open-source software." ""
+      while IFS=$'\t' read -r name dir; do
+        texts="$(find "$dir" -maxdepth 1 -type f \( -iname 'licen[sc]e*' -o -iname 'copying*' -o -iname 'notice*' \) | sort)"
+        [[ -n "$texts" ]] || { echo "No license was found for $name." >&2; exit 1; }
+        printf '\n==== %s ====\n\n' "$name"
+        while read -r text; do cat "$text"; echo; done <<<"$texts"
+      done <<<"$list"$'\n'"Go"$'\t'"$("$go" env GOROOT)"
+    } > "$out/Licenses.txt" ;;
   test) "$go" vet ./ios/sapling/actions ./ios/sapling/probe && "$go" test ./ios/sapling/... ;;
-  *) echo "Usage: build.sh [probe|pair|test]" >&2; exit 2 ;;
+  *) echo "Usage: build.sh [probe|pair|licenses|test]" >&2; exit 2 ;;
 esac

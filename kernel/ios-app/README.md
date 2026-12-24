@@ -13,7 +13,7 @@ your own Apple account and is not made for the App Store.
 | `PhoneControl/` | The older way: a UI test that never ends, started from a Mac |
 | `Tests/` | Unit tests for protocols, history and project files |
 | `run.sh` | Builds, installs and pairs |
-| `publish.sh` | Builds and uploads a TestFlight version without phone control |
+| `publish.sh` | Builds and uploads a TestFlight version |
 
 The layout follows the Android edition: a header with language and Settings, and the
 chat over your page. Collapse the chat to see the page; a tab on the right edge brings
@@ -55,8 +55,11 @@ package in `build/TestFlight/`; add `upload` to send it to App Store Connect. Th
 record with the same bundle ID (`org.saplingagent.ios`, or `SAPLING_BUNDLE_ID`) must
 exist there first, and the team must have accepted Apple's current agreements.
 
-- This build has no phone control, floating window or background audio. Phone control uses
-  interfaces that are not meant for distributed apps and needs Developer Mode.
+- By default this build has no phone control, floating window or background audio.
+  `SAPLING_PHONE_CONTROL=1` includes them and the built-in loopback VPN. Apple may refuse that
+  in its review. Each tester needs iOS 27, Developer Mode, an iPhone that was connected to Xcode
+  once, and pairs in the app. The build then contains its own encryption, so App Store Connect
+  asks about export rules; the publisher answers. License texts are in Settings > Phone control.
 - If `local-secrets/api-keys/ios-test-ai.json` exists, its key is built in. Every tester
   can extract and use it, so give it a spending limit and revoke it after the test.
 - A build expires after 90 days. External testers need Apple's beta review first.

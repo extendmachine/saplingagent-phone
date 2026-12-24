@@ -16,12 +16,16 @@ struct PhoneCoreSection: View {
             NavigationLink("Pair this iPhone") { PairingView(paired: { check() }) }
             NavigationLink("Set up the loopback VPN") { LoopbackView(changed: { check() }) }
             if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
+            if let licenses = Self.licenses { NavigationLink("Open-source licenses") { LicensesView(file: licenses) } }
         } header: { Text("Phone control") } footer: {
             Text("Lets the AI operate other apps without a Mac. It needs Developer Mode, a pairing with this phone, Wi-Fi, and a loopback VPN that leads the app back to this phone.")
         }
         .onAppear { check() }
         .onChange(of: phase) { if phase == .active { check() } }
     }
+
+    /// publish.sh adds this file to builds that others receive.
+    private static let licenses = Bundle.main.url(forResource: "Licenses", withExtension: "txt")
 
     private func check() {
         guard !checking else { return }
@@ -111,5 +115,19 @@ private struct LoopbackView: View {
         }
         .task { await vpn.load() }
         .navigationTitle("Set up the loopback VPN").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct LicensesView: View {
+    let file: URL
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading) {
+                ForEach(Array(((try? String(contentsOf: file, encoding: .utf8)) ?? "").components(separatedBy: "\n\n").enumerated()), id: \.offset) { Text($1).padding(.bottom, 8) }
+            }
+            .font(.caption).padding()
+        }
+        .navigationTitle("Open-source licenses").navigationBarTitleDisplayMode(.inline)
     }
 }
