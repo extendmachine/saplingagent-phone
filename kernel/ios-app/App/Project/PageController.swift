@@ -1,4 +1,5 @@
 import Observation
+import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import WebKit
@@ -28,7 +29,7 @@ final class PageController: NSObject {
         view.uiDelegate = self
         view.isInspectable = true
         view.isOpaque = false
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(Theme.background)
         view.accessibilityIdentifier = "page"
         return view
     }()
@@ -171,8 +172,8 @@ extension PageController: WKNavigationDelegate, WKUIDelegate {
         return await withCheckedContinuation { continuation in
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
             if let field { alert.addTextField { $0.text = field } }
-            if cancel { alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in continuation.resume(returning: nil) }) }
-            alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default) { [weak alert] _ in continuation.resume(returning: alert?.textFields?.first?.text ?? "") })
+            if cancel { alert.addAction(UIAlertAction(title: tr("Cancel"), style: .cancel) { _ in continuation.resume(returning: nil) }) }
+            alert.addAction(UIAlertAction(title: tr("OK"), style: .default) { [weak alert] _ in continuation.resume(returning: alert?.textFields?.first?.text ?? "") })
             present(alert)
         }
     }

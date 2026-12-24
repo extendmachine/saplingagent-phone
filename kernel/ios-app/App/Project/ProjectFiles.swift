@@ -123,7 +123,7 @@ struct ProjectFiles {
     /// Puts a saved version back. The current state is saved first, so this can be undone too.
     func restore(_ id: String, note: String) throws {
         let source = checkpoints.appending(path: id).appending(path: "files")
-        guard manager.fileExists(atPath: source.path) else { throw AppError(String(localized: "This version no longer exists.")) }
+        guard manager.fileExists(atPath: source.path) else { throw AppError(tr("This version no longer exists.")) }
         // Copy before saving: saving may remove the oldest version, which can be this one.
         let staged = root.deletingLastPathComponent().appending(path: ".restore-\(UUID().uuidString)")
         try manager.copyItem(at: source, to: staged)

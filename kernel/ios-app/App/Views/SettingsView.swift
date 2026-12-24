@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(Store.self) private var store
+    @Environment(PageController.self) private var page
     @Environment(\.dismiss) private var dismiss
     @State private var phoneRunning: Bool?
 
@@ -36,6 +37,10 @@ struct SettingsView: View {
                     Text("Your messages, pictures and, while the AI operates the phone, screen contents go to the service you choose. Keys stay in this phone's keychain.")
                 }
                 Section {
+                    Button("Reload page") { page.reload(); dismiss() }
+                    NavigationLink("Page history") { HistoryView(close: { dismiss() }) }
+                } header: { Text("Page") } footer: { Text("The page is saved before each change the AI makes.") }
+                Section {
                     LabeledContent("Status") {
                         if let phoneRunning { Text(phoneRunning ? "Running" : "Not running") } else { ProgressView() }
                     }
@@ -52,6 +57,7 @@ struct SettingsView: View {
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }
+        .tint(Theme.strong)
         .onAppear { check() }
     }
 
@@ -108,7 +114,7 @@ private struct ConnectionEditor: View {
                 Section { Button("Delete connection", role: .destructive) { store.deleteConnection(connection.id); dismiss() } }
             }
         }
-        .navigationTitle(connection.name.isEmpty ? String(localized: "New connection") : connection.name).navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(connection.name.isEmpty ? tr("New connection") : connection.name).navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).disabled(!connection.isComplete) } }
     }
 
@@ -119,7 +125,7 @@ private struct ConnectionEditor: View {
             defer { loading = false }
             do {
                 models = try await ModelClient(connection: connection, key: trimmedKey, loadImage: { _ in nil }).models()
-                if models.isEmpty { problem = String(localized: "The service did not return a list. Enter the model name yourself.") }
+                if models.isEmpty { problem = tr("The service did not return a list. Enter the model name yourself.") }
             } catch { problem = error.localizedDescription }
         }
     }

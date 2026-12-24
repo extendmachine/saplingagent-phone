@@ -12,6 +12,10 @@ your own Apple account and is not made for the App Store.
 | `Tests/` | Unit tests for protocols, history and project files |
 | `run.sh` | Builds, installs and starts phone control |
 
+The layout follows the Android edition: a header with language and Settings, and the
+chat over your page. Collapse the chat to see the page; a tab on the right edge brings
+it back, and can be dragged up or down.
+
 It shares no code with the Android app. iOS cannot run the Debian system, Node
 services or command-line AI engines that the Android and desktop editions use, so
 the app calls the model service directly.
@@ -42,17 +46,28 @@ detects. Set the same bundle ID every time, because another ID installs a second
 The app speaks two protocols: Anthropic Messages and OpenAI Chat Completions. Any
 service that offers one of them with tool calls works, including one on your own
 network. Keys are in the iOS keychain of this device. Messages, pictures and, while
-the AI operates the phone, screen contents go to the service you choose.
+the AI operates the phone, screen contents go to the service you choose. The service
+and model menus above the message box switch between your connections.
+
+For local testing, `run.sh` builds a ready-made connection into the app when
+`local-secrets/api-keys/ios-test-ai.json` exists (Git ignores it):
+
+```json
+{ "name": "Test", "kind": "openai", "baseURL": "https://api.example.com/v1", "model": "MODEL", "apiKey": "YOUR_API_KEY_HERE" }
+```
+
+Such an app contains the key in readable form, so never share it. Without the file,
+the next build has no key and removes the connection from the app.
 
 ## The page
 
 The page is plain HTML, CSS and JavaScript in `Documents/Project`, also visible in
 the Files app. The AI edits these files and the page reloads, without a rebuild.
-There is no Node, npm or build step. The chat, settings and tabs are compiled Swift
+There is no Node, npm or build step. The header, chat and settings are compiled Swift
 and can only be changed in Xcode.
 
-- Before the first change of each turn the whole project is saved. Page > History
-  goes back to a saved version (40 are kept). Data stored by the page is not included.
+- Before the first change of each turn the whole project is saved. Settings > Page
+  history goes back to a saved version (40 are kept). Data stored by the page is not included.
 - `await sapling.ai({ prompt, image })` asks the connected model and returns text.
 - `await sapling.share({ text, image })` opens the share sheet. Images are data URLs.
 - Only the project's own top-level page can call these two functions. Embedded sites

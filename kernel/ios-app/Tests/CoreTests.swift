@@ -153,4 +153,48 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(try files.read("a.txt"), "0")
         XCTAssertEqual(files.history().count, 40)
     }
+
+    // MARK: Test connection
+
+    @MainActor func testBuiltInConnectionIsAddedKeptAndRemoved() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder); Keychain.delete(TestConnection.id) }
+        let store = Store(folder: folder)
+        let json = #"{"name":"T","kind":"openai","baseURL":"https://t.example/v1","model":"a","apiKey":"k??>>"}"#
+        let value = Data(json.utf8).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+        TestConnection.install(in: store, value: value)
+        XCTAssertEqual(store.connections.map(\.model), ["a"])
+        store.chooseModel("b")
+        TestConnection.install(in: store, value: value)
+        XCTAssertEqual(store.connections.map(\.model), ["b"])
+        TestConnection.install(in: store, value: "")
+        XCTAssertTrue(store.connections.isEmpty)
+        XCTAssertEqual(Keychain.read(TestConnection.id), "")
+    }
+
+    // MARK: Transcript
+
+    @MainActor func testTranscriptMergesStepsAndSkipsBlankText() {
+        func result(_ id: String, _ name: String) -> Block { .toolResult(ToolResult(callID: id, name: name, text: "")) }
+        let items = TranscriptItem.make([
+            Message(role: .user, blocks: [.text("Hi")]),
+            Message(role: .assistant, blocks: [.toolCall(ToolCall(id: "1", name: "write_file", arguments: "{}"))]),
+            Message(role: .user, blocks: [result("1", "write_file"), result("2", "edit_file")]),
+            Message(role: .assistant, blocks: [.text("\n")]),
+            Message(role: .user, blocks: [result("3", "write_file"), result("4", "check_page")]),
+            Message(role: .assistant, blocks: [.text("Done")]),
+        ])
+        XCTAssertEqual(items.map(\.isPrompt), [true, false, false, false])
+        guard case .steps(_, let first) = items[1].content else { return XCTFail() }
+        XCTAssertEqual(first.map(\.callID), ["1", "2", "3"])
+    }
+
+    func testThinkingTagsAreRemovedFromAnswers() {
+        XCTAssertEqual(StreamParser.withoutThinking("<thinking>hm</thinking>"), "")
+        XCTAssertEqual(StreamParser.withoutThinking("\n<think>a</think>\n\nHi <think>"), "Hi <think>")
+        XCTAssertEqual(StreamParser.withoutThinking("<thinking>cut off"), "cut off")
+        XCTAssertEqual(StreamParser.withoutThinking("<thinking>arriving", partial: true), "")
+        XCTAssertEqual(StreamParser.withoutThinking("<thi", partial: true), "")
+        XCTAssertEqual(StreamParser.withoutThinking("<b>x", partial: true), "<b>x")
+    }
 }

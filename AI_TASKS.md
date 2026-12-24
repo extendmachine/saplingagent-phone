@@ -272,6 +272,13 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-002 — iOS layout like Android; Grok connection for test builds
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: make the iOS layout similar to the Android edition, and build in the supplied Grok service for testing, to be removed at release.
+- Scope: kernel/ios-app, kernel/manifest.json, CHANGELOG.md, TODO.md; local-secrets (local only).
+- Decision: main is pushed to a public repository, so the key is injected by run.sh from local-secrets instead of being written in source.
+- Status: implemented; Simulator and unit checks pass; not run on an iPhone; human acceptance not performed.
+
 ### TASK-20261224-001 — Native iOS edition (Swift): chat, editable pages, phone control
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: start the iOS version with native Swift; keep AI chat, page modification and phone control; no on-phone packaging if it is troublesome or unstable; open source, not for the App Store.

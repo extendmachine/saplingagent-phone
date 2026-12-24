@@ -48,10 +48,19 @@ fi
 # Bundle IDs are unique across Apple accounts, so the default includes the team.
 bundle="${SAPLING_BUNDLE_ID:-org.saplingagent.ios${team:+.$(tr '[:upper:]' '[:lower:]' <<<"$team")}}"
 
+# A test connection kept outside Git is built into the app. Delete the file to build without it.
+test_ai=../../local-secrets/api-keys/ios-test-ai.json
+test_value=""
+if [[ -f "$test_ai" ]]; then
+  test_value="$(base64 < "$test_ai" | tr -d '\n' | tr '+/' '-_')"
+  echo "This build contains the API key from local-secrets/api-keys/ios-test-ai.json. Do not share it. / 此构建内含测试用 API 密钥，请勿分发。"
+fi
+
 cat > "$local" <<EOF
 SAPLING_BUNDLE_ID = $bundle
 SAPLING_VERSION = ${version:-1.0.4}
 SAPLING_BRIDGE_TOKEN = $token
+SAPLING_TEST_AI = $test_value
 DEVELOPMENT_TEAM = $team
 EOF
 chmod 600 "$local"

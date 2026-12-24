@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add a native iOS edition in `kernel/ios-app/`, built from source with Xcode: chat with any Anthropic- or OpenAI-compatible model, let the AI change your page with version history, and let it operate other apps while phone control runs from a Mac. Tested in the iOS Simulator only.
+- Add a native iOS edition in `kernel/ios-app/`, built from source with Xcode: chat with any Anthropic- or OpenAI-compatible model, let the AI change your page with version history, and let it operate other apps while phone control runs from a Mac. The layout follows the Android edition. Tested in the iOS Simulator only.
 
 ## 1.0.4 — Android standalone app and phone control (2026-12-09)
 

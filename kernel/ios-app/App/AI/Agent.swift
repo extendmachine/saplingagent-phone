@@ -69,7 +69,7 @@ final class Agent {
     private func append(_ id: UUID, _ message: Message) { store.update(id) { $0.messages.append(message) } }
 
     private func client() throws -> ModelClient {
-        guard let connection = store.connection, connection.isComplete else { throw AppError(String(localized: "Connect a model in Settings first.")) }
+        guard let connection = store.connection, connection.isComplete else { throw AppError(tr("Connect a model in Settings first.")) }
         let store = store
         return ModelClient(connection: connection, key: Keychain.read(connection.id), loadImage: { store.imageData($0) })
     }
@@ -78,7 +78,7 @@ final class Agent {
         let client = try client()
         let system = Self.instructions()
         for _ in 0..<Self.maxSteps {
-            activity = String(localized: "Thinking…")
+            activity = tr("Thinking…")
             liveText = ""
             let history = History.prepare(store.conversation(id).messages)
             let reply = try await client.reply(system: system, messages: history, tools: Toolbox.pageTools + Toolbox.phoneTools) { [weak self] parser in
@@ -91,7 +91,7 @@ final class Agent {
             liveText = ""
             let calls = message.toolCalls
             if calls.isEmpty {
-                if reply.truncated { throw AppError(String(localized: "The answer was cut off at the output limit. Raise the limit in Settings or ask it to continue.")) }
+                if reply.truncated { throw AppError(tr("The answer was cut off at the output limit. Raise the limit in Settings or ask it to continue.")) }
                 return
             }
             var results: [Block] = []
@@ -104,7 +104,7 @@ final class Agent {
             append(id, Message(role: .user, blocks: results + missing(calls, results)))
             try Task.checkCancellation()
         }
-        throw AppError(String(localized: "Stopped after \(Self.maxSteps) steps. Send a message to continue."))
+        throw AppError(tr("Stopped after \(Self.maxSteps) steps. Send a message to continue."))
     }
 
     private func missing(_ calls: [ToolCall], _ results: [Block]) -> [Block] {
@@ -136,11 +136,11 @@ final class Agent {
 
     static func label(_ tool: String) -> String {
         switch tool {
-        case "list_files", "read_file", "search_files": return String(localized: "Reading the page's files")
-        case "write_file", "edit_file", "delete_file": return String(localized: "Changing the page")
-        case "check_page": return String(localized: "Checking the page")
-        case "phone_screen", "phone_screenshot", "phone_status", "phone_apps": return String(localized: "Looking at the screen")
-        case let name where name.hasPrefix("phone_"): return String(localized: "Operating the phone")
+        case "list_files", "read_file", "search_files": return tr("Reading the page's files")
+        case "write_file", "edit_file", "delete_file": return tr("Changing the page")
+        case "check_page": return tr("Checking the page")
+        case "phone_screen", "phone_screenshot", "phone_status", "phone_apps": return tr("Looking at the screen")
+        case let name where name.hasPrefix("phone_"): return tr("Operating the phone")
         default: return tool
         }
     }
@@ -150,15 +150,15 @@ final class Agent {
         You are the assistant inside Saplingagent, a native iOS app. The user talks to you to use and reshape their own app. Answer in the user's language, briefly and plainly.
 
         THE PAGE
-        The app has a Page tab showing the user's own project: plain web files (HTML, CSS, JavaScript) that you read and change with the file tools. Changes show at once, without a rebuild.
+        The app shows the user's own project full screen behind a chat panel that the user can collapse. It is plain web files (HTML, CSS, JavaScript) that you read and change with the file tools. Changes show at once, without a rebuild.
         - index.html is the entry. Files are served from sapling://app/, so relative paths, ES modules and fetch() of project files work. There is no Node, npm, build step or server code. Libraries can be loaded from an HTTPS CDN when the user accepts needing the network; prefer plain browser code.
-        - Design for a phone: one column, touch targets of at least 44px, env(safe-area-inset-*) at the bottom, light and dark mode.
+        - Design for a phone: one column, touch targets of at least 44px, env(safe-area-inset-*) at the bottom. The app itself is light with background #fafbf8. When the chat is collapsed, a small tab stays at the right edge, so keep controls away from the middle of that edge.
         - Save user data in localStorage or IndexedDB. Keep existing data formats readable when you change the page.
         - await sapling.ai({prompt, image}) asks the connected model and returns text; image is an optional data URL. Ask for JSON in the prompt when the page needs structured data, and handle failures. Never put API keys in page files.
         - await sapling.share({text, image}) opens the share sheet. Camera and microphone work through getUserMedia or <input type="file" accept="image/*" capture>.
         - Read a file before changing it, prefer edit_file, and call check_page when done. Fix the errors it reports.
-        - The project is saved automatically before your first change in each turn; the user can go back in Page > History.
-        - The chat, settings and tabs are compiled Swift and cannot be changed from here. Say so if asked.
+        - The project is saved automatically before your first change in each turn; the user can go back in Settings > Page history.
+        - The header, chat panel and settings are compiled Swift and cannot be changed from here. Say so if asked.
 
         THE PHONE
         The phone_ tools operate other apps on this phone. Use them only when the user asks for something in another app.

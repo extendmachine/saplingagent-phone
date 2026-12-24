@@ -21,7 +21,7 @@ struct ModelClient {
 
     private func request(_ path: String) throws -> URLRequest {
         let base = connection.baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/ \n"))
-        guard let url = URL(string: base + path), url.host != nil else { throw AppError(String(localized: "The service address is not valid.")) }
+        guard let url = URL(string: base + path), url.host != nil else { throw AppError(tr("The service address is not valid.")) }
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if connection.kind == .anthropic { request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version") }
@@ -79,7 +79,7 @@ struct ModelClient {
         try Task.checkCancellation()
         await onUpdate(parser)
         guard parser.finished else { throw URLError(.networkConnectionLost) }
-        guard parser.hasOutput else { throw AppError(String(localized: "The model returned an empty reply.")) }
+        guard parser.hasOutput else { throw AppError(tr("The model returned an empty reply.")) }
     }
 
     private static func check(_ response: URLResponse, _ data: Data) throws {

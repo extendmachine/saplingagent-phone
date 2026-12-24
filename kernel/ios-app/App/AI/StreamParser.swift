@@ -30,7 +30,7 @@ final class StreamParser {
     var hasOutput: Bool { !parts.isEmpty }
 
     /// The visible answer so far.
-    var visibleText: String { parts.filter { $0.kind == .text }.map(\.text).joined(separator: "\n") }
+    var visibleText: String { Self.withoutThinking(parts.filter { $0.kind == .text }.map(\.text).joined(separator: "\n"), partial: true) }
     /// Name of the tool the model is writing a call for.
     var pendingTool: String? { parts.last.flatMap { $0.kind == .tool ? $0.name : nil } }
     var isReasoning: Bool { parts.last?.kind == .reasoning }
@@ -110,13 +110,31 @@ final class StreamParser {
     func reply() -> ModelReply {
         ModelReply(blocks: parts.compactMap { part in
             switch part.kind {
-            case .text: return part.text.isEmpty ? nil : .text(part.text)
+            case .text:
+                let text = Self.withoutThinking(part.text)
+                return text.isEmpty ? nil : .text(text)
             case .reasoning:
                 return .reasoning(Reasoning(text: part.text, signature: part.signature, redacted: part.redacted, connectionID: connection.id))
             case .tool:
                 return .toolCall(ToolCall(id: part.id.isEmpty ? UUID().uuidString : part.id, name: part.name, arguments: part.text))
             }
         }, truncated: truncated)
+    }
+
+    /// Some services (Grok behind a relay, for one) put reasoning at the start of the answer in
+    /// <think> or <thinking> tags. `partial` is for text still arriving: an open tag hides the rest.
+    static func withoutThinking(_ text: String, partial: Bool = false) -> String {
+        var rest = text[...]
+        while true {
+            let start = rest.drop(while: \.isWhitespace)
+            guard let tag = ["<think>", "<thinking>"].first(where: start.hasPrefix) else {
+                let arriving = partial && !start.isEmpty && ("<thinking>".hasPrefix(start) || "<think>".hasPrefix(start))
+                return arriving ? "" : String(rest)
+            }
+            let inner = start.dropFirst(tag.count)
+            guard let end = inner.range(of: "</" + tag.dropFirst()) else { return partial ? "" : String(inner) }
+            rest = inner[end.upperBound...].drop(while: \.isWhitespace)
+        }
     }
 
     static func errorMessage(_ json: [String: Any]) -> String? {

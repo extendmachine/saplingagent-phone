@@ -1,8 +1,7 @@
 :root {
-  color-scheme: light dark;
-  --background: light-dark(#fff, #000);
-  --text: light-dark(#17231c, #eef4ef);
-  --muted: light-dark(#5c6b62, #9fb0a5);
+  --background: #fafbf8;
+  --text: #262a25;
+  --muted: #6f7a69;
 }
 
 * { box-sizing: border-box; }

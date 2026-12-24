@@ -22,7 +22,7 @@ enum Keychain {
         item[kSecValueData as String] = Data(value.utf8)
         item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         let status = SecItemAdd(item as CFDictionary, nil)
-        guard status == errSecSuccess else { throw AppError(String(localized: "The key could not be saved (\(Int(status))).")) }
+        guard status == errSecSuccess else { throw AppError(tr("The key could not be saved (\(Int(status))).")) }
     }
 
     static func delete(_ id: UUID) { SecItemDelete(query(id.uuidString) as CFDictionary) }

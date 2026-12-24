@@ -41,6 +41,28 @@ final class Store {
         save(conversations[index], "Chats/\(id.uuidString).json")
     }
 
+    /// Model names each service reported, for the picker above the message box.
+    private(set) var modelLists: [UUID: [String]] = [:]
+
+    func loadModels() async {
+        guard let connection, modelLists[connection.id] == nil, URL(string: connection.baseURL)?.host != nil else { return }
+        let client = ModelClient(connection: connection, key: Keychain.read(connection.id), loadImage: { _ in nil })
+        // Services list picture and video generators too, which cannot chat.
+        let models = (try? await client.models())?.filter { name in !["imagine", "image", "video"].contains { name.lowercased().contains($0) } } ?? []
+        if !models.isEmpty { modelLists[connection.id] = models }
+    }
+
+    func chooseModel(_ model: String) {
+        guard let index = connections.firstIndex(where: { $0.id == connection?.id }) else { return }
+        connections[index].model = model
+    }
+
+    func rename(_ id: UUID, _ title: String) {
+        guard let index = conversations.firstIndex(where: { $0.id == id }) else { return }
+        conversations[index].title = title
+        save(conversations[index], "Chats/\(id.uuidString).json")
+    }
+
     func newConversation() {
         if let empty = conversations.first(where: { $0.messages.isEmpty }) { currentID = empty.id; return }
         let conversation = Conversation()
@@ -66,6 +88,7 @@ final class Store {
 
     func saveConnection(_ connection: Connection, key: String) throws {
         try Keychain.write(key, for: connection.id)
+        modelLists[connection.id] = nil
         if let index = connections.firstIndex(where: { $0.id == connection.id }) { connections[index] = connection }
         else { connections.append(connection); selectedConnectionID = connection.id }
     }

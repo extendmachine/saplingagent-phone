@@ -90,7 +90,6 @@
       }
     },
     "Cancel": {
-      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -112,7 +111,6 @@
       }
     },
     "Chat": {
-      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -188,17 +186,6 @@
         }
       }
     },
-    "Conversations": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "对话列表"
-          }
-        }
-      }
-    },
     "Could not restore": {
       "extractionState": "manual",
       "localizations": {
@@ -228,17 +215,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除连接"
-          }
-        }
-      }
-    },
-    "Describe a page to build or change, or something to do in another app.": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "说出想做或想改的页面，或者要在其他应用里完成的事。"
           }
         }
       }
@@ -276,17 +252,6 @@
         }
       }
     },
-    "History": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "历史版本"
-          }
-        }
-      }
-    },
     "Lets the AI operate other apps. Connect the phone to your Mac and run kernel/ios-app/run.sh. It stops when the Mac command stops or the phone restarts.": {
       "extractionState": "manual",
       "localizations": {
@@ -305,17 +270,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看屏幕"
-          }
-        }
-      }
-    },
-    "Make a page that counts the calories in a photo of my meal": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "做一个拍照计算餐食热量的页面"
           }
         }
       }
@@ -376,12 +330,11 @@
       }
     },
     "New conversation": {
-      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "新对话"
+            "value": "新建会话"
           }
         }
       }
@@ -419,17 +372,6 @@
         }
       }
     },
-    "Open Settings on my phone and tell me the iOS version": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开手机设置，告诉我 iOS 版本"
-          }
-        }
-      }
-    },
     "Operating the phone": {
       "extractionState": "manual",
       "localizations": {
@@ -453,23 +395,11 @@
       }
     },
     "Page": {
-      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "页面"
-          }
-        }
-      }
-    },
-    "Page options": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "页面选项"
           }
         }
       }
@@ -508,7 +438,6 @@
       }
     },
     "Reload page": {
-      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -793,17 +722,6 @@
         }
       }
     },
-    "Turn the page into a shopping list I can check off": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "把页面做成可以打勾的购物清单"
-          }
-        }
-      }
-    },
     "Use %@": {
       "extractionState": "manual",
       "localizations": {
@@ -826,28 +744,6 @@
         }
       }
     },
-    "View": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "视图"
-          }
-        }
-      }
-    },
-    "What should your app do?": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "想让你的应用做什么？"
-          }
-        }
-      }
-    },
     "Your messages, pictures and, while the AI operates the phone, screen contents go to the service you choose. Keys stay in this phone's keychain.": {
       "extractionState": "manual",
       "localizations": {
@@ -855,6 +751,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的消息、图片，以及 AI 控制手机时的屏幕内容，会发送给你选择的服务。密钥只保存在这台手机的钥匙串里。"
+          }
+        }
+      }
+    },
+    "AI chat": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 对话"
+          }
+        }
+      }
+    },
+    "Open AI chat": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 AI 对话"
+          }
+        }
+      }
+    },
+    "Collapse chat": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起对话"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "界面语言"
+          }
+        }
+      }
+    },
+    "Switch conversation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换会话"
+          }
+        }
+      }
+    },
+    "Rename conversation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名会话"
+          }
+        }
+      }
+    },
+    "Delete conversation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除会话"
+          }
+        }
+      }
+    },
+    "Delete this conversation?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这个会话？"
+          }
+        }
+      }
+    },
+    "Untitled": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未命名会话"
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话标题"
+          }
+        }
+      }
+    },
+    "Start with one conversation.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从一次对话开始。"
+          }
+        }
+      }
+    },
+    "Tell Saplingagent what you want to build.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "告诉 Saplingagent 你想构建什么。"
+          }
+        }
+      }
+    },
+    "Describe your idea…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述你的想法…"
+          }
+        }
+      }
+    },
+    "No model connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未连接模型"
+          }
+        }
+      }
+    },
+    "AI service": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 服务商"
+          }
+        }
+      }
+    },
+    "AI model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 模型"
+          }
+        }
+      }
+    },
+    "Choose a model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择模型"
+          }
+        }
+      }
+    },
+    "Page history": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "页面历史版本"
           }
         }
       }
