@@ -11,6 +11,7 @@ your own Apple account and is not made for the App Store.
 | `PhoneControl/` | A UI test that never ends and serves phone actions to the app |
 | `Tests/` | Unit tests for protocols, history and project files |
 | `run.sh` | Builds, installs and starts phone control |
+| `publish.sh` | Builds and uploads a TestFlight version without phone control |
 
 The layout follows the Android edition: a header with language and Settings, and the
 chat over your page. Collapse the chat to see the page; a tab on the right edge brings
@@ -41,7 +42,23 @@ them. Your chats and page stay as long as you do not delete the app.
 detects. Set the same bundle ID every time, because another ID installs a second app.
 `run.sh simulator` uses a running iOS Simulator.
 
+## TestFlight
+
+`SAPLING_TEAM=<paid team ID> bash kernel/ios-app/publish.sh` builds and checks a signed
+package in `build/TestFlight/`; add `upload` to send it to App Store Connect. The app
+record with the same bundle ID (`org.saplingagent.ios`, or `SAPLING_BUNDLE_ID`) must
+exist there first, and the team must have accepted Apple's current agreements.
+
+- Phone control needs Xcode on a Mac, so this build hides it, the floating window and the
+  background audio that serves them.
+- If `local-secrets/api-keys/ios-test-ai.json` exists, its key is built in. Every tester
+  can extract and use it, so give it a spending limit and revoke it after the test.
+- A build expires after 90 days. External testers need Apple's beta review first.
+
 ## Chat and models
+
+Before anything is sent to a service for the first time, the app names it and asks.
+
 
 The app speaks two protocols: Anthropic Messages and OpenAI Chat Completions. Any
 service that offers one of them with tool calls works, including one on your own

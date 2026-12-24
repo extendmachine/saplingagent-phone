@@ -30,6 +30,17 @@ final class Store {
 
     var connection: Connection? { connections.first { $0.id == selectedConnectionID } ?? connections.first }
 
+    /// Services the user agreed to send their messages and pictures to.
+    private(set) var allowedHosts = UserDefaults.standard.stringArray(forKey: "allowedHosts") ?? []
+
+    var needsPermission: Bool { connection?.host.map { !allowedHosts.contains($0) } ?? false }
+
+    func allowConnection() {
+        guard let host = connection?.host, !allowedHosts.contains(host) else { return }
+        allowedHosts.append(host)
+        UserDefaults.standard.set(allowedHosts, forKey: "allowedHosts")
+    }
+
     var current: Conversation { conversation(currentID) }
 
     func conversation(_ id: UUID) -> Conversation { conversations.first { $0.id == id } ?? Conversation(id: id) }

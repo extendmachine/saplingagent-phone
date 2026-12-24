@@ -78,7 +78,8 @@ struct Connection: Codable, Identifiable, Equatable {
     /// Used by the Anthropic protocol, which requires a limit.
     var maxOutput = 16000
 
-    var isComplete: Bool { !model.isEmpty && URL(string: baseURL)?.host != nil }
+    var host: String? { URL(string: baseURL)?.host }
+    var isComplete: Bool { !model.isEmpty && host != nil }
 
     static let presets: [Connection] = [
         Connection(name: "Anthropic", kind: .anthropic, baseURL: "https://api.anthropic.com/v1"),

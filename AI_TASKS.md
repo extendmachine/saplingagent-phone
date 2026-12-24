@@ -272,6 +272,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-005 — iOS TestFlight build
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: publish a test version with the AuraSound LLC account, with the test key built in.
+- Scope: kernel/ios-app, kernel/DEPLOY.md, kernel/manifest.json, TODO.md, CHANGELOG.md.
+- Status: build prepared and checked unsigned; signing and upload blocked until the account holder accepts Apple's updated Program License Agreement; human acceptance not performed.
+
 ### TASK-20261224-004 — Android floating window while the AI operates other apps
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: while the AI controls pages outside the app, show in a transparent window what it is doing; only while the AI is running; the user can turn the window off in settings and let the AI run without it. Android only; another session owns the iOS edition.

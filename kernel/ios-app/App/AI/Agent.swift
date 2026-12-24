@@ -72,6 +72,7 @@ final class Agent {
 
     private func client() throws -> ModelClient {
         guard let connection = store.connection, connection.isComplete else { throw AppError(tr("Connect a model in Settings first.")) }
+        guard !store.needsPermission else { throw AppError(tr("Send a message in the chat first and allow sending data to the AI service.")) }
         let store = store
         return ModelClient(connection: connection, key: Keychain.read(connection.id), loadImage: { store.imageData($0) })
     }
@@ -83,7 +84,7 @@ final class Agent {
             activity = tr("Thinking…")
             liveText = ""
             let history = History.prepare(store.conversation(id).messages)
-            let reply = try await client.reply(system: system, messages: history, tools: Toolbox.pageTools + Toolbox.phoneTools) { [weak self] parser in
+            let reply = try await client.reply(system: system, messages: history, tools: Toolbox.pageTools + (PhoneClient.isConfigured ? Toolbox.phoneTools : [])) { [weak self] parser in
                 guard let self else { return }
                 self.liveText = parser.visibleText
                 if let tool = parser.pendingTool { self.activity = Self.label(tool) }
@@ -162,6 +163,13 @@ final class Agent {
         - The project is saved automatically before your first change in each turn; the user can go back in Settings > Page history.
         - The header, chat panel and settings are compiled Swift and cannot be changed from here. Say so if asked.
 
+        \(PhoneClient.isConfigured ? phoneInstructions : "This build cannot operate other apps on the phone. Say so if asked.")
+
+        Report only what you actually did and saw. Today is \(Date().formatted(date: .complete, time: .shortened)).
+        """
+    }
+
+    private static let phoneInstructions = """
         THE PHONE
         The phone_ tools operate other apps on this phone. Use them only when the user asks for something in another app.
         - Read phone_screen before acting, act on one thing at a time, then read again to confirm what happened. Use a screenshot when the elements are not enough.
@@ -169,8 +177,5 @@ final class Agent {
         - Ask the user in chat and wait for a yes before sending a message, posting, buying, paying, deleting or changing an account. Never type passwords, payment details or verification codes; let the user do that.
         - A small dark window with your own progress may appear in screenshots. Ignore it; it moves away when you act beneath it.
         - If phone control is not running, explain what to do and stop.
-
-        Report only what you actually did and saw. Today is \(Date().formatted(date: .complete, time: .shortened)).
         """
-    }
 }

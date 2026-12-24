@@ -954,6 +954,56 @@
           }
         }
       }
+    },
+    "Allow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      }
+    },
+    "Send a message in the chat first and allow sending data to the AI service.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在对话里发一条消息，并允许向 AI 服务发送数据。"
+          }
+        }
+      }
+    },
+    "Send your data to this AI service?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把你的数据发送给这个 AI 服务？"
+          }
+        }
+      }
+    },
+    "While the AI operates the phone, screen contents go there too.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 操作手机时，屏幕内容也会发送过去。"
+          }
+        }
+      }
+    },
+    "Your messages, the pictures you add and the files of your page go to %@ (%@), a third-party AI service, to answer you.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为了回答你，你的消息、添加的图片和页面文件会发送给第三方 AI 服务 %1$@（%2$@）。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

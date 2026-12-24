@@ -17,6 +17,7 @@ struct ChatView: View {
     @State private var showsPhotos = false
     @State private var showsCamera = false
     @State private var problem: String?
+    @State private var waiting: (() -> Void)?
     @FocusState private var focused: Bool
 
     private var messages: [Message] { store.current.messages }
@@ -35,6 +36,10 @@ struct ChatView: View {
         .onChange(of: picked) { loadPicked() }
         .fullScreenCover(isPresented: $showsCamera) { CameraView { pictures.append($0) }.ignoresSafeArea() }
         .alert("Something went wrong", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {} message: { Text(problem ?? "") }
+        .alert("Send your data to this AI service?", isPresented: Binding(get: { waiting != nil }, set: { if !$0 { waiting = nil } }), presenting: waiting) { action in
+            Button("Allow") { store.allowConnection(); action() }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in Text(permissionText) }
         .alert("Rename conversation", isPresented: $renaming) {
             TextField("Title", text: $title)
             Button("Save") { store.rename(store.currentID, title.trimmingCharacters(in: .whitespacesAndNewlines)) }
@@ -102,7 +107,7 @@ struct ChatView: View {
                     if let failure = agent.failure, failure.id == store.currentID {
                         HStack(alignment: .top, spacing: 12) {
                             Text(failure.text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                            Button("Try again", systemImage: "arrow.counterclockwise") { agent.retry() }
+                            Button("Try again", systemImage: "arrow.counterclockwise") { withPermission { agent.retry() } }
                         }
                         .font(.system(size: 13)).foregroundStyle(Theme.warning)
                     }
@@ -146,7 +151,7 @@ struct ChatView: View {
                     if agent.isRunning {
                         Button { agent.stop() } label: { sendIcon("stop.fill", size: 13, active: true) }.accessibilityLabel(Text("Stop"))
                     } else {
-                        Button(action: send) { sendIcon("arrow.up", size: 17, active: canSend) }.disabled(!canSend).accessibilityLabel(Text("Send"))
+                        Button { withPermission(send) } label: { sendIcon("arrow.up", size: 17, active: canSend) }.disabled(!canSend).accessibilityLabel(Text("Send"))
                     }
                 }
             }
@@ -212,6 +217,17 @@ struct ChatView: View {
 
     private var canSend: Bool {
         store.connection?.isComplete == true && !(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pictures.isEmpty)
+    }
+
+    private var permissionText: String {
+        let name = store.connection?.name ?? "", host = store.connection?.host ?? ""
+        let base = tr("Your messages, the pictures you add and the files of your page go to \(name) (\(host)), a third-party AI service, to answer you.")
+        return PhoneClient.isConfigured ? base + " " + tr("While the AI operates the phone, screen contents go there too.") : base
+    }
+
+    /// Asks once per service before anything is sent to it.
+    private func withPermission(_ action: @escaping () -> Void) {
+        if store.needsPermission { waiting = action } else { action() }
     }
 
     private func send() {

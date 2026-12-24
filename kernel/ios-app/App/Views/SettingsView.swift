@@ -41,14 +41,16 @@ struct SettingsView: View {
                     Button("Reload page") { page.reload(); dismiss() }
                     NavigationLink("Page history") { HistoryView(close: { dismiss() }) }
                 } header: { Text("Page") } footer: { Text("The page is saved before each change the AI makes.") }
-                Section {
-                    LabeledContent("Status") {
-                        if let phoneRunning { Text(phoneRunning ? "Running" : "Not running") } else { ProgressView() }
+                if PhoneClient.isConfigured {
+                    Section {
+                        LabeledContent("Status") {
+                            if let phoneRunning { Text(phoneRunning ? "Running" : "Not running") } else { ProgressView() }
+                        }
+                        Button("Check again") { check() }
+                        if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
+                    } header: { Text("Phone control") } footer: {
+                        Text("Lets the AI operate other apps. Connect the phone to your Mac and run kernel/ios-app/run.sh. It stops when the Mac command stops or the phone restarts.")
                     }
-                    Button("Check again") { check() }
-                    if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
-                } header: { Text("Phone control") } footer: {
-                    Text("Lets the AI operate other apps. Connect the phone to your Mac and run kernel/ios-app/run.sh. It stops when the Mac command stops or the phone restarts.")
                 }
                 Section {
                     Link("Source code", destination: URL(string: "https://github.com/extendmachine/saplingagent-phone")!)

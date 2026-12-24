@@ -5,6 +5,9 @@ struct PhoneClient {
     static let port = 8123
     static let token = Bundle.main.object(forInfoDictionaryKey: "SaplingBridgeToken") as? String ?? ""
 
+    /// Only builds from run.sh have a token. Others, such as TestFlight builds, hide phone control.
+    static var isConfigured: Bool { !token.isEmpty }
+
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.connectionProxyDictionary = [:]

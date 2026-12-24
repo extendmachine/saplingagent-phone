@@ -7,7 +7,7 @@ import SwiftUI
 final class FloatingWindow: NSObject, AVPictureInPictureControllerDelegate {
     static let preference = "floatingWindow"
 
-    static var isSupported: Bool { AVPictureInPictureController.isPictureInPictureSupported() }
+    static var isSupported: Bool { PhoneClient.isConfigured && AVPictureInPictureController.isPictureInPictureSupported() }
     private var isShown = false
     /// iOS animates the window out of this view, which has to be on screen.
     let source = UIView()

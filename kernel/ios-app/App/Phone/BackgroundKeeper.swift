@@ -10,6 +10,7 @@ final class BackgroundKeeper: @unchecked Sendable {
 
     @MainActor func start() {
         UIApplication.shared.isIdleTimerDisabled = true
+        guard PhoneClient.isConfigured else { return }
         queue.async { [self] in
             guard player == nil else { return }
             do {
@@ -25,6 +26,7 @@ final class BackgroundKeeper: @unchecked Sendable {
 
     @MainActor func stop() {
         UIApplication.shared.isIdleTimerDisabled = false
+        guard PhoneClient.isConfigured else { return }
         queue.async { [self] in
             player?.stop()
             player = nil

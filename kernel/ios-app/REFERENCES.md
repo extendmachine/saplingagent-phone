@@ -8,6 +8,8 @@ Checked 2026-12-24, TASK-20261224-001. No sign-in is needed to read these pages.
 | https://developer.apple.com/app-store/review/guidelines/ | Why this edition is distributed as source (2.5.2, 4.7) |
 | https://github.com/appium/appium-xcuitest-driver/blob/master/docs/guides/run-preinstalled-wda.md | How XCUITest runners start on real devices, and why iOS 27 needs `xcodebuild` |
 | https://developer.apple.com/documentation/AVKit/adopting-picture-in-picture-for-video-calls | Floating window: supported devices and no touch input (address and summary checked through search; details from the AVKit headers in Xcode 27.3) |
+| https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/ | TestFlight tester limits, beta review and 90-day expiry (checked through search, 2026-12-24) |
+| https://developer.apple.com/news/?id=ey6d8onl | Permission before sharing data with third-party AI (checked through search, 2026-12-24) |
 | https://github.com/appium/WebDriverAgent | Reference for running a server inside a UI test. No code was copied |
 
 XCUITest, WebKit and Keychain behaviour was checked against the headers in Xcode 27.3
