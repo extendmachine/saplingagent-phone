@@ -277,7 +277,8 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Claude Code, `main`, owner request. Scope: `kernel/android-app/seed-ai.mjs`, its README, `kernel/manifest.json`, project records. iOS files excluded.
 - The preset script accepts `SAPLING_AI_ENGINE` / `SAPLING_AI_PROTOCOL`. Private test APK: Codex, Responses, `grok-4.7` at openmiao.cn. The key is only in ignored `local-secrets/api-keys/grok-openmiao.json` and inside that APK.
 - Checks: with Claude Agent the gateway returns 502 after a tool call (thinking blocks replayed); Codex with Responses completed a shell tool and an image tool. Both presets save correctly.
-- Status: implemented; phone installation and test in progress. The owner will say when to remove the connection before a release.
+- Phone (PGKM10, Android 15), 2026-12-24: 1000403 installed over 1000401 with data kept; Grok added in the app's AI settings (an update keeps the old AI settings, so the preset itself was not exercised). Codex with `grok-4.7` answered after a shell command and `phone_status`, no 502. The settings page shows the floating window switch.
+- Status: the floating window, Stop and landscape are not tested: phone control (accessibility) is off and the owner must turn it on. The owner will say when to remove the connection before a release.
 
 ### TASK-20261224-007 — iOS phone control without a Mac
 
