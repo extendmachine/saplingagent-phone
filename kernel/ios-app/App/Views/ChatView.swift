@@ -254,16 +254,22 @@ struct ChatView: View {
     }
 }
 
-/// Appears after the user stopped phone control with the volume buttons, and turns it on again.
+/// Appears when phone control stopped, and turns it on again.
 private struct PhoneStoppedBanner: View {
     let status: PhoneStatus
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        if status.state == .stopped || status.isRestarting || status.restartFailed {
+        content.onChange(of: phase) { if phase == .active { Task { await status.check(quietly: true) } } }
+    }
+
+    @ViewBuilder private var content: some View {
+        if status.state == .stopped || status.state == .unreachable || status.isRestarting || status.restartFailed {
             HStack(spacing: 12) {
                 Text(status.isRestarting ? "Turning phone control on. Keep the phone unlocked…"
                      : status.restartFailed ? "Phone control did not start. On your Mac, run kernel/ios-app/run.sh again."
-                     : "Phone control was stopped with the volume buttons.")
+                     : status.state == .stopped ? "Phone control was stopped with the volume buttons."
+                     : "Phone control is not running.")
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if status.isRestarting { ProgressView().controlSize(.small) }
                 else { Button("Turn on again") { Task { await status.restart() } }.fontWeight(.semibold).foregroundStyle(Theme.strong) }

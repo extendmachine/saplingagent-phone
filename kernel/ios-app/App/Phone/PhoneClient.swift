@@ -15,10 +15,8 @@ struct PhoneClient {
         return URLSession(configuration: configuration)
     }()
 
-    static let unavailable = "Phone control is not running. Tell the user to connect the phone to their Mac and run kernel/ios-app/run.sh, then try again."
-
     func call(_ action: String, _ input: [String: Any] = [:], timeout: TimeInterval = 90) async throws -> [String: Any] {
-        guard !Self.token.isEmpty else { throw AppError(Self.unavailable) }
+        guard !Self.token.isEmpty else { throw PhoneUnreachable() }
         var request = URLRequest(url: URL(string: "http://127.0.0.1:\(Self.port)/phone/\(action)")!, timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.setValue("Bearer " + Self.token, forHTTPHeaderField: "Authorization")
@@ -26,13 +24,16 @@ struct PhoneClient {
         let data: Data
         do { (data, _) = try await Self.session.data(for: request) }
         catch let error as URLError where error.code == .timedOut { throw AppError("The phone action timed out. Read the screen before trying again.") }
-        catch let error as URLError where error.code != .cancelled { throw AppError(Self.unavailable) }
+        catch let error as URLError where error.code != .cancelled { throw PhoneUnreachable() }
         guard let result = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { throw AppError("Phone control sent an unexpected answer.") }
         if let error = result["error"] as? [String: Any], error["code"] as? String == "STOPPED" { throw PhoneStopped() }
         if let error = result["error"] as? [String: Any] { throw AppError(error["message"] as? String ?? "The phone action failed.") }
         return result
     }
+}
 
+struct PhoneUnreachable: LocalizedError {
+    var errorDescription: String? { "Phone control is not running. Do not try again now. Tell the user to tap \"\(tr("Turn on again"))\" above the message box while kernel/ios-app/run.sh runs on their Mac with the phone connected, and then repeat the request." }
 }
 
 /// The user ended the session by holding both volume buttons, as the iOS automation banner suggests.
@@ -48,22 +49,28 @@ final class PhoneStatus {
     private(set) var isRestarting = false
     private(set) var restartFailed = false
 
-    func check() async {
-        guard PhoneClient.isConfigured else { return }
+    /// `quietly` leaves people alone who have not used phone control since the app started.
+    func check(quietly: Bool = false) async {
+        guard PhoneClient.isConfigured, !(quietly && (state == .unknown || isRestarting)) else { return }
         do { _ = try await PhoneClient().call("status", timeout: 5); state = .running; restartFailed = false }
         catch is PhoneStopped { state = .stopped }
         catch { state = .unreachable }
     }
 
-    func noteStopped() { state = .stopped }
+    func noteRunning() { if state != .running { state = .running } }
 
-    /// Asks the runner to quit. run.sh on the Mac then starts it with new rights.
+    func note(_ error: Error) {
+        if error is PhoneStopped { state = .stopped } else if error is PhoneUnreachable { state = .unreachable }
+    }
+
+    /// Asks the runner to quit. run.sh on the Mac then starts it with new rights, as it also does
+    /// by itself when the runner was closed, so there is nothing to ask if it cannot be reached.
     func restart() async {
         guard !isRestarting else { return }
         isRestarting = true
         restartFailed = false
         defer { isRestarting = false }
-        do { _ = try await PhoneClient().call("restart", timeout: 10) } catch { restartFailed = true; return }
+        _ = try? await PhoneClient().call("restart", timeout: 10)
         // Counted, not timed: iOS suspends this app while the runner is in front.
         for _ in 0..<60 {
             try? await Task.sleep(for: .seconds(1))

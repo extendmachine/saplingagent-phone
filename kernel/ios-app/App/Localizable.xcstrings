@@ -120,17 +120,6 @@
         }
       }
     },
-    "Check again": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新检查"
-          }
-        }
-      }
-    },
     "Checking the page": {
       "extractionState": "manual",
       "localizations": {
@@ -1044,16 +1033,6 @@
         }
       }
     },
-    "Lets the AI operate other apps while kernel/ios-app/run.sh runs on your Mac. iOS shows an “Automation Running” banner that apps cannot hide. Holding both volume buttons stops phone control; turn it on again here while the Mac command is still running.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 上运行 kernel/ios-app/run.sh 时，AI 可以操作其他应用。iOS 会显示“自动化正在运行”横幅，App 无法隐藏它。同时按住两个音量键会停止手机控制；只要 Mac 上的命令还在运行，就可以在这里重新开启。"
-          }
-        }
-      }
-    },
     "Speak Screen": {
       "localizations": {
         "zh-Hans": {
@@ -1110,6 +1089,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "有些应用（例如用 Flutter 制作的）只有打开“朗读屏幕”后，AI 才能读到其中的按钮。请在 设置 > 辅助功能 > 朗读内容（或“阅读与朗读”）> 朗读屏幕 中打开，然后关闭并重新打开那个应用。"
+          }
+        }
+      }
+    },
+    "Restart phone control": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新启动手机控制"
+          }
+        }
+      }
+    },
+    "Phone control is not running.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制没有在运行。"
+          }
+        }
+      }
+    },
+    "Lets the AI operate other apps while kernel/ios-app/run.sh runs on your Mac. iOS shows an “Automation Running” banner that apps cannot hide. Holding both volume buttons or closing the PhoneControl app stops phone control; turn it on again here while the Mac command is still running.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 上运行 kernel/ios-app/run.sh 时，AI 可以操作其他应用。iOS 会显示“自动化正在运行”横幅，App 无法隐藏它。同时按住两个音量键，或在后台关闭 PhoneControl，都会停止手机控制；只要 Mac 上的命令还在运行，就可以在这里重新开启。"
           }
         }
       }

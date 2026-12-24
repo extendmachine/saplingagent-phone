@@ -111,8 +111,10 @@ iOS gives apps no way to operate other apps. Apple's UI testing framework can, s
   Settings can turn it off. iPhone simulators do not support it; iPad simulators do.
 - iOS shows an "Automation Running" banner during control, and no app can hide it. Holding
   both volume buttons ends the automation session while the runner process stays alive
-  without rights, so every action fails. The app then shows "Turn on again" in the chat
-  and in Settings: action `restart` ends the runner and `run.sh` starts a new session.
+  without rights, so every action fails. The chat then offers "Turn on again", and
+  Settings > Phone control always has a restart button: action `restart` ends the runner
+  and `run.sh` starts a new session. `run.sh` also starts one by itself when the
+  PhoneControl app was closed on the phone (about half a minute), until Ctrl-C.
   This needs the Mac command to be running. iOS has no way to restart it from the phone alone.
 - Settings > Accessibility shows whether Speak Screen is on; some apps (Flutter) may only
   expose their buttons then. Apps cannot turn it on. "Open iPhone Settings" uses an

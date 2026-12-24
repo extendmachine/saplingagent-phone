@@ -1004,8 +1004,8 @@
     },
     {
       "path": "kernel/ios-app/App/AI/Tools.swift",
-      "sha256": "31c4a3bb59601ddf1bb41e109395ec7a11962f6b79755e4dbeceb9d13fb5f3be",
-      "bytes": 9339,
+      "sha256": "d591b4bc97dfd1619402522d39ba2939613c90e9adb9bf75682dbfce17a5f6e6",
+      "bytes": 9349,
       "executable": false
     },
     {
@@ -1046,8 +1046,8 @@
     },
     {
       "path": "kernel/ios-app/App/Localizable.xcstrings",
-      "sha256": "08d089e7cd8e41b36250b2c5d512a2ab31ba91ea6a5868bd57e469cbfde85412",
-      "bytes": 26542,
+      "sha256": "8f40c70170832a58b344b6e3d83c7bf6d654bbf880d4da67cbd5eeb77e68d68f",
+      "bytes": 26838,
       "executable": false
     },
     {
@@ -1064,8 +1064,8 @@
     },
     {
       "path": "kernel/ios-app/App/Phone/PhoneClient.swift",
-      "sha256": "1632d8b7437afa71287163834d8ac0532f80089adfea6aec28ef418b027105fa",
-      "bytes": 3758,
+      "sha256": "23cd7ac118c0eb992cf9d9fc761b8cf11e299ebf1927e70871998f2afecc62d7",
+      "bytes": 4303,
       "executable": false
     },
     {
@@ -1112,8 +1112,8 @@
     },
     {
       "path": "kernel/ios-app/App/Views/ChatView.swift",
-      "sha256": "5741c02bcc8253944459184703628b345db512e82d4dc021468859fe328944b6",
-      "bytes": 22742,
+      "sha256": "77db0cd5352595d1c173918831b4d5bc3297c3cd6f432a255ea94ad1dde90497",
+      "bytes": 23035,
       "executable": false
     },
     {
@@ -1124,8 +1124,8 @@
     },
     {
       "path": "kernel/ios-app/App/Views/SettingsView.swift",
-      "sha256": "861e550f357f676c4026d10d0e2bbae3ad9bf26bfb56477b30ae9ea8b18f5fef",
-      "bytes": 9456,
+      "sha256": "6fb3a43a74168e4f8aa035909e419d212cb54e0dd122ef09fa019123dbc0af28",
+      "bytes": 9824,
       "executable": false
     },
     {
@@ -1184,8 +1184,8 @@
     },
     {
       "path": "kernel/ios-app/README.md",
-      "sha256": "028d9c725b00c54af6c6d3904d5a17d8bb37bc10278935cc0f7724f391315b48",
-      "bytes": 7785,
+      "sha256": "48f17ed9a0136c3ebeaf6b07861ee789e749c3694f51d61e958f4c4730c368b7",
+      "bytes": 7943,
       "executable": false
     },
     {
@@ -1196,8 +1196,8 @@
     },
     {
       "path": "kernel/ios-app/run.sh",
-      "sha256": "84b4e5b5987fcfb8da3b07a9f057fd1b4efac88dfdc6bc13f8d25efe47b7bb82",
-      "bytes": 5301,
+      "sha256": "9a2019587017fae266434428753af676f3db946753a3916deab7b1011fde9bdf",
+      "bytes": 5571,
       "executable": true
     },
     {

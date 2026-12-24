@@ -67,7 +67,8 @@ final class Toolbox {
             if !["phone_status", "phone_apps"].contains(name) { await window.show() }
             var result: [String: Any]
             do { result = try await phone.call(String(name.dropFirst(6)), input) }
-            catch let error as PhoneStopped { phoneStatus.noteStopped(); throw error }
+            catch { phoneStatus.note(error); throw error }
+            phoneStatus.noteRunning()
             let image = (result.removeValue(forKey: "image") as? String).flatMap { Data(base64Encoded: $0) }.flatMap(UIImage.init(data:))
             if let text = result["text"] as? String { return ToolOutput(text: text, image: image) }
             let data = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys, .withoutEscapingSlashes])

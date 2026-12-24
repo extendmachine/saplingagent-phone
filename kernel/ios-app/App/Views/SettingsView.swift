@@ -13,6 +13,19 @@ struct SettingsView: View {
         @Bindable var store = store
         NavigationStack {
             Form {
+                if PhoneClient.isConfigured {
+                    Section {
+                        LabeledContent("Status") {
+                            if checking || phone.isRestarting { ProgressView() } else { Text(phoneState) }
+                        }
+                        Button(phone.state == .running ? "Restart phone control" : "Turn on again") { Task { await phone.restart() } }.disabled(phone.isRestarting)
+                        if phone.isRestarting { Text("Turning phone control on. Keep the phone unlocked…").font(.footnote).foregroundStyle(.secondary) }
+                        else if phone.restartFailed { Text("Phone control did not start. On your Mac, run kernel/ios-app/run.sh again.").font(.footnote).foregroundStyle(.secondary) }
+                        if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
+                    } header: { Text("Phone control") } footer: {
+                        Text("Lets the AI operate other apps while kernel/ios-app/run.sh runs on your Mac. iOS shows an “Automation Running” banner that apps cannot hide. Holding both volume buttons or closing the PhoneControl app stops phone control; turn it on again here while the Mac command is still running.")
+                    }
+                }
                 Section {
                     ForEach(store.connections) { connection in
                         HStack {
@@ -44,16 +57,6 @@ struct SettingsView: View {
                     NavigationLink("Page history") { HistoryView(close: { dismiss() }) }
                 } header: { Text("Page") } footer: { Text("The page is saved before each change the AI makes.") }
                 if PhoneClient.isConfigured {
-                    Section {
-                        LabeledContent("Status") {
-                            if checking || phone.isRestarting { ProgressView() } else { Text(phoneState) }
-                        }
-                        if phone.state == .stopped { Button("Turn on again") { Task { await phone.restart() } }.disabled(phone.isRestarting) }
-                        Button("Check again") { check() }.disabled(phone.isRestarting)
-                        if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
-                    } header: { Text("Phone control") } footer: {
-                        Text("Lets the AI operate other apps while kernel/ios-app/run.sh runs on your Mac. iOS shows an “Automation Running” banner that apps cannot hide. Holding both volume buttons stops phone control; turn it on again here while the Mac command is still running.")
-                    }
                     Section {
                         LabeledContent("Speak Screen") { Text(speakScreen ? "On" : "Off") }
                         #if DEBUG
