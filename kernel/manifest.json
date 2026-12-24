@@ -188,8 +188,8 @@
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "25698f19b721e95ec34188b1b2f064f49afcf211dac169d5b003d4b7504e3195",
-      "bytes": 18708,
+      "sha256": "7d1643dfe6af52bfad6c9b540feda1903a47d4cfe6cff4846a0868b04da9c475",
+      "bytes": 19362,
       "executable": false
     },
     {
@@ -236,8 +236,8 @@
     },
     {
       "path": "kernel/android-app/seed-ai.mjs",
-      "sha256": "71264a2565dd899562f93f869c45b50129dca039a05c655eb72527f8f50bd446",
-      "bytes": 2188,
+      "sha256": "632ca30ed3497cca3ac31dc317b494ceed51d59f6588931a30a9cc6fa10beea2",
+      "bytes": 2384,
       "executable": false
     },
     {

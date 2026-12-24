@@ -1,6 +1,8 @@
 // Prepare a preset AI configuration for a standalone APK build.
 // Usage: node kernel/android-app/seed-ai.mjs KEY_FILE OUTPUT_ROOT
 // KEY_FILE is JSON with "api_key" (default preset: MiniMax via Claude Agent).
+// SAPLING_AI_ENGINE and SAPLING_AI_PROTOCOL select another engine; the
+// ConfigurationStore rejects combinations the engine does not support.
 // OUTPUT_ROOT receives local-secrets/{ai-config,api-keys,notes}, written by the
 // normal ConfigurationStore so the phone reads it exactly like a saved setup.
 // The key ends up inside the APK: keep such APKs private.
@@ -20,7 +22,7 @@ if (!/^[A-Za-z0-9._-]{20,400}$/.test(apiKey)) {
 }
 const env = process.env;
 const preset = {
-  engine: 'claude', kind: 'api', protocol: 'anthropic',
+  engine: env.SAPLING_AI_ENGINE || 'claude', kind: 'api', protocol: env.SAPLING_AI_PROTOCOL || 'anthropic',
   label: env.SAPLING_AI_LABEL || 'MiniMax',
   baseUrl: env.SAPLING_AI_BASE_URL || 'https://api.minimaxi.com/anthropic/v1',
   model: env.SAPLING_AI_MODEL || 'MiniMax-M3',

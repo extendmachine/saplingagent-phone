@@ -171,6 +171,20 @@ model `MiniMax-M3` (override with `SAPLING_AI_BASE_URL`, `SAPLING_AI_MODEL`,
 `SAPLING_AI_LABEL`, `SAPLING_AI_CONTEXT`, `SAPLING_AI_MAX_OUTPUT`). The files go
 into the packed project's `local-secrets/`; Settings can still change them.
 
+`SAPLING_AI_ENGINE` and `SAPLING_AI_PROTOCOL` select another engine. Example for
+an OpenAI-compatible gateway serving Grok models:
+
+```bash
+SAPLING_ANDROID_AI_KEY_FILE=local-secrets/api-keys/grok-openmiao.json \
+SAPLING_AI_ENGINE=codex SAPLING_AI_PROTOCOL=responses SAPLING_AI_LABEL=Grok \
+SAPLING_AI_BASE_URL=https://openmiao.cn/v1 SAPLING_AI_MODEL=grok-4.7 \
+  bash kernel/android-app/build-standalone.sh HEAD dist/Saplingagent-Android-Standalone-Grok.apk
+```
+
+Use Codex with `responses` for that gateway (checked 2026-12-24). With Claude
+Agent it returns 502 on the request after a tool call, because it does not
+accept the replayed thinking blocks.
+
 - **The key is inside the APK.** Keep it private, never attach it to GitHub
   Releases, and rotate the key if the APK leaks.
 - The preset applies to a fresh install. An install updated over an older one

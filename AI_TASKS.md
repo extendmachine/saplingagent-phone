@@ -272,6 +272,13 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-008 — Android preset AI: selectable engine, Grok test connection
+
+- Claude Code, `main`, owner request. Scope: `kernel/android-app/seed-ai.mjs`, its README, `kernel/manifest.json`, project records. iOS files excluded.
+- The preset script accepts `SAPLING_AI_ENGINE` / `SAPLING_AI_PROTOCOL`. Private test APK: Codex, Responses, `grok-4.7` at openmiao.cn. The key is only in ignored `local-secrets/api-keys/grok-openmiao.json` and inside that APK.
+- Checks: with Claude Agent the gateway returns 502 after a tool call (thinking blocks replayed); Codex with Responses completed a shell tool and an image tool. Both presets save correctly.
+- Status: implemented; phone installation and test in progress. The owner will say when to remove the connection before a release.
+
 ### TASK-20261224-007 — iOS phone control without a Mac
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: build Pinky's approach into the iOS edition instead of installing Pinky, and set up everything on the owner's phone.

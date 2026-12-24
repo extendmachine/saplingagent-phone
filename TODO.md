@@ -8,6 +8,10 @@
 - Installed apps need the new APK. The `purpose` text needs the new MCP files, which an APK update does not replace.
 - Open: with several running conversations, Stop refuses phone control but cancels none.
 
+## Android Grok test connection — TASK-20261224-008
+
+- [ ] Before a release: build without the Grok preset, delete the private Grok APKs and ask the owner to revoke the key (it is also used by the iOS test builds).
+
 ## Native iOS edition — TASK-20261224-001
 
 - 2026-12-24, Claude Code, `main`. Owner request: a native Swift iOS version with AI chat, page modification and phone control; open source, not for the App Store; packaging on the phone only if easy and stable. Done in `kernel/ios-app/` (see its README). Packaging is left out because a phone cannot sign apps.
