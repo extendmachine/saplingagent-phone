@@ -1,5 +1,13 @@
 # Current progress of SeedAgent
 
+## Android floating window while the AI operates other apps — TASK-20261224-004
+
+- 2026-12-24, Claude Code, `main`. Owner request: show in a transparent window what the AI does outside the app, only while it runs, with a switch in settings to turn it off. Done as described in `kernel/android-app/README.md` ("Floating window"); launcher revision 3 (versionCode 1000403).
+- Checks: Android sources compile and dex; `PhoneOverlayStateTest` and `AiWakePolicyTest` pass; MCP suite 8/8; settings page tests 13/13; localization 9/9; Agent accepts the session list and cancel with the service token only. Runtime-manager suite: the same 3 failures as before the change. The switch works in a browser on the new settings page and on the previous one.
+- Not verified: anything on a phone, including the window itself, Stop, screenshots without the window, landscape, and vendor limits on overlays (ColorOS). No phone or emulator was connected.
+- Installed apps need the new APK. The `purpose` text needs the new MCP files, which an APK update does not replace.
+- Open: with several running conversations, Stop refuses phone control but cancels none.
+
 ## Native iOS edition — TASK-20261224-001
 
 - 2026-12-24, Claude Code, `main`. Owner request: a native Swift iOS version with AI chat, page modification and phone control; open source, not for the App Store; packaging on the phone only if easy and stable. Done in `kernel/ios-app/` (see its README). Packaging is left out because a phone cannot sign apps.

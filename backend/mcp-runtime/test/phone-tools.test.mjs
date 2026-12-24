@@ -29,9 +29,9 @@ async function fixture(t, handler) {
   const env = { SAPLING_PHONE_BRIDGE_FILE: join(directory, 'port'), SAPLING_PHONE_SECRET_FILE: join(directory, 'secret') };
   await writeFile(env.SAPLING_PHONE_BRIDGE_FILE, String(server.address().port));
   await writeFile(env.SAPLING_PHONE_SECRET_FILE, `${SECRET}\n`);
-  const tools = new Map();
-  registerPhoneTools((name, description, schema, run) => tools.set(name, run), ToolError, env);
-  return { env, tools, requests };
+  const tools = new Map(), schemas = new Map();
+  registerPhoneTools((name, description, schema, run) => { tools.set(name, run); schemas.set(name, schema); }, ToolError, env);
+  return { env, tools, schemas, requests };
 }
 
 test('phone tools are registered only when the app recorded a bridge port', async t => {
@@ -55,4 +55,15 @@ test('an empty bridge file reports that phone control has not started', async t 
   const { env, tools } = await fixture(t, () => [200, {}]);
   await writeFile(env.SAPLING_PHONE_BRIDGE_FILE, '');
   await assert.rejects(tools.get('phone_status')({}, {}), error => error.code === 'PHONE_UNAVAILABLE');
+});
+
+test('actions pass on what the AI says it is doing, and Stop on the phone reaches the AI', async t => {
+  const { tools, schemas, requests } = await fixture(t, url => url === '/phone/swipe'
+    ? [409, { error: { code: 'PHONE_STOPPED_BY_USER', message: 'The user pressed Stop on the phone.' } }]
+    : [200, { done: true }]);
+  await tools.get('phone_tap')({ node: 3, purpose: 'Looking for cafés' }, {});
+  assert.deepEqual(requests[0].body, { node: 3, purpose: 'Looking for cafés' });
+  await assert.rejects(tools.get('phone_swipe')({ x1: 1, y1: 1, x2: 1, y2: 9 }, {}), error => error.code === 'PHONE_STOPPED_BY_USER');
+  const silent = ['phone_status', 'phone_open_settings', 'phone_apps'];
+  for (const name of PHONE_TOOL_NAMES) assert.equal('purpose' in schemas.get(name), !silent.includes(name), name);
 });

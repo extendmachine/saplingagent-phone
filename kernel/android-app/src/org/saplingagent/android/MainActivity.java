@@ -673,19 +673,23 @@ public final class MainActivity extends Activity {
             String picker = selectSheet();
             if (picker != null && inApp(address)) view.evaluateJavascript("(" + picker + ")(document);", null);
             if (!standalone || !"/__saplingagent/runtime".equals(address.getPath())) return;
-            view.evaluateJavascript("(function(label,onLabel,offLabel){var b=document.getElementById('package-app');"
+            view.evaluateJavascript("(function(label,onLabel,offLabel,windowOn,windowOff){var b=document.getElementById('package-app');"
                 + "if(!b){var a=document.querySelector('.actions');if(!a)return;b=document.createElement('button');"
                 + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"
                 + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};"
                 + "var l=document.getElementById('logs');if(l)l.hidden=true;"
-                // Newer settings pages have their own Keep running tile; older ones get one here.
-                + "if(document.getElementById('keep-resident'))return;var a2=b.parentNode;if(!a2)return;"
-                + "var k=document.createElement('button');k.id='keep-resident';k.type='button';k.className=b.className;a2.appendChild(k);"
-                + "var show=function(){var on=window.SaplingagentAndroid.keepResident();k.textContent=on?onLabel:offLabel;k.setAttribute('aria-pressed',String(on));};"
-                + "k.hidden=false;k.onclick=function(){window.SaplingagentAndroid.setKeepResident(!window.SaplingagentAndroid.keepResident());show();};show();})("
+                // Newer settings pages have their own switches; older ones get them here.
+                + "var add=function(id,get,set,on,off){var p=b.parentNode;if(!p||document.getElementById(id))return;"
+                + "var k=document.createElement('button');k.id=id;k.type='button';k.className=b.className;p.appendChild(k);"
+                + "var show=function(){var v=window.SaplingagentAndroid[get]();k.textContent=v?on:off;k.setAttribute('aria-pressed',String(v));};"
+                + "k.onclick=function(){window.SaplingagentAndroid[set](!window.SaplingagentAndroid[get]());show();};show();};"
+                + "add('keep-resident','keepResident','setKeepResident',onLabel,offLabel);"
+                + "add('floating-window','floatingWindow','setFloatingWindow',windowOn,windowOff);})("
                 + org.json.JSONObject.quote(getString(R.string.package_app)) + ","
                 + org.json.JSONObject.quote(getString(R.string.keep_resident_on)) + ","
-                + org.json.JSONObject.quote(getString(R.string.keep_resident_off)) + ")", null);
+                + org.json.JSONObject.quote(getString(R.string.keep_resident_off)) + ","
+                + org.json.JSONObject.quote(getString(R.string.floating_window_on)) + ","
+                + org.json.JSONObject.quote(getString(R.string.floating_window_off)) + ")", null);
         }
 
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -767,6 +771,15 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface public void setKeepResident(boolean on) {
             getSharedPreferences("android-app", MODE_PRIVATE).edit().putBoolean(StandaloneService.KEEP_RESIDENT, on).apply();
+        }
+
+        /** The floating window that shows what the AI does in other apps. */
+        @JavascriptInterface public boolean floatingWindow() {
+            return PhoneOverlay.enabled(MainActivity.this);
+        }
+
+        @JavascriptInterface public void setFloatingWindow(boolean on) {
+            PhoneOverlay.setEnabled(MainActivity.this, on);
         }
 
         @JavascriptInterface public void packageApp() {

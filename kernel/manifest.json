@@ -182,14 +182,14 @@
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "b9dac4458b393381029bcefaff11153faae4586aed8deb2a005685b7f16ba28b",
+      "sha256": "941c07b6d64b714a04169431722f7c1b3047983eaccaeb1510752430f3961e00",
       "bytes": 5812,
       "executable": false
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "981a73ee3d7941c3cabae5eccd10ae52c27f450a3f7c540e0b1fed9fa20d2962",
-      "bytes": 17206,
+      "sha256": "25698f19b721e95ec34188b1b2f064f49afcf211dac169d5b003d4b7504e3195",
+      "bytes": 18708,
       "executable": false
     },
     {
@@ -212,14 +212,14 @@
     },
     {
       "path": "kernel/android-app/res/values-zh/strings.xml",
-      "sha256": "2c8dde9cfa2c6236a3f856b9a5c92cf9422c52b68ef7c79c73598831add8d861",
-      "bytes": 5170,
+      "sha256": "79e2c89c2f76a50868642cac771b01ae4e87045197ea8db33f3c76d4de22b5bd",
+      "bytes": 6871,
       "executable": false
     },
     {
       "path": "kernel/android-app/res/values/strings.xml",
-      "sha256": "e46f9b6215f24deea414b9cd47a2c3b30acee598067409f42f3a1ae291605d14",
-      "bytes": 5201,
+      "sha256": "0426d40c1aebd9d0281236852ea3f2fa7cda575fb44c1974aa5315669252e1ef",
+      "bytes": 6930,
       "executable": false
     },
     {
@@ -272,20 +272,38 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "3f7b3f635a0829f83596c962ec7c71ab57cf2cc7311da07e86669d23836af399",
-      "bytes": 36788,
+      "sha256": "a85b4bc5fe1b21dec5eddbe976a1d9de1539a8c67ab7b9330a3e83a956ae14de",
+      "bytes": 37473,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/PhoneBridge.java",
-      "sha256": "7601d7c0fddd074316ed925bbcd0afe4555962b2142389edd411eb44627df3a0",
-      "bytes": 10932,
+      "sha256": "e596e88e7b55689bdea1a18caf19213cdd89649be31736f2f7dc002de118d990",
+      "bytes": 12152,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/PhoneControlService.java",
-      "sha256": "41a9b4f237d5fdbd1c254b7a118dd74240c429c640d4623ca12b3276c5b44198",
-      "bytes": 11938,
+      "sha256": "327880aaeae19d52f57c499ca6778021c0b0e3efd2bbaa73953c8de3ac809e66",
+      "bytes": 14244,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/PhoneOverlay.java",
+      "sha256": "6f32955176145e0bae9dd019cb4ff3aeb51e96b0340216b7975884d0642b49d3",
+      "bytes": 11872,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/PhoneOverlayState.java",
+      "sha256": "bc82ad2fee541df3a8b16535966b0cdd8c50a2cf5b92d7d69e77ce0fa608ceba",
+      "bytes": 2860,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/PhoneStep.java",
+      "sha256": "ffefd58771c3006c706eb26b903411e2465c827c3b9aadae230ca07ae1b053fa",
+      "bytes": 3706,
       "executable": false
     },
     {
@@ -308,8 +326,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneService.java",
-      "sha256": "9946b2df800dbcf574fe9f70bb89fe94b45653d8a0ad2d34685d8d56dc42629f",
-      "bytes": 15363,
+      "sha256": "c070f2ffb43216e26c666bfd17c470975a2e56c7173280e78e13d4fb67eac9b4",
+      "bytes": 17721,
       "executable": false
     },
     {
@@ -359,6 +377,12 @@
       "sha256": "668c18e8177c833639084de11c41c0fd63cc584ad6e8e6c41f85d049e5a2b774",
       "bytes": 5526,
       "executable": true
+    },
+    {
+      "path": "kernel/android-app/test/PhoneOverlayStateTest.java",
+      "sha256": "5be5c0b522c4b0649b4af379be6cf041a258fad626f79f473fa50a38a00fc231",
+      "bytes": 3211,
+      "executable": false
     },
     {
       "path": "kernel/android-app/test/RuntimeRecoveryTest.java",
@@ -1502,8 +1526,8 @@
     },
     {
       "path": "kernel/localization/runtime-messages.mjs",
-      "sha256": "dd8989c5d3a2f95e33333efac600455d456c33cc1882d5e2b2666fba64924480",
-      "bytes": 24831,
+      "sha256": "f5205575281e3cad06acd22ba1f1c8c6b34705b01bbda5da4ac25fdd909a2d4f",
+      "bytes": 25056,
       "executable": false
     },
     {
@@ -2102,8 +2126,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/status-page.mjs",
-      "sha256": "74d136eb76f4e35f0b5ce98862562356bb1a52439daf4907027382a223c394c7",
-      "bytes": 27758,
+      "sha256": "bff9897bed7eeebf933474ac0ff845c1f98380bb6406c6f90f18de87b041c69f",
+      "bytes": 28207,
       "executable": false
     },
     {
@@ -2156,8 +2180,8 @@
     },
     {
       "path": "kernel/services/runtime-manager/test/status.test.mjs",
-      "sha256": "1b0485b5570b5286f1662e5da67cdd55c306df71908492cb5ef8fa7bcf8d6b1f",
-      "bytes": 14286,
+      "sha256": "24115ac0f67f44337d6e82bf4094e9082933f9507f46aa9291a57ed67dba4f42",
+      "bytes": 15514,
       "executable": false
     },
     {

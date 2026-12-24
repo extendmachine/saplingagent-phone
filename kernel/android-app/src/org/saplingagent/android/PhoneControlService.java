@@ -5,6 +5,7 @@ import android.accessibilityservice.GestureDescription;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -16,6 +17,7 @@ import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -46,13 +48,20 @@ public final class PhoneControlService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
     @Override public void onInterrupt() { }
 
+    @Override public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        PhoneOverlay.rebuild();
+    }
+
     @Override public boolean onUnbind(Intent intent) {
         if (active == this) active = null;
+        PhoneOverlay.rebuild();
         return super.onUnbind(intent);
     }
 
     @Override public void onDestroy() {
         if (active == this) active = null;
+        PhoneOverlay.rebuild();
         super.onDestroy();
     }
 
@@ -61,13 +70,52 @@ public final class PhoneControlService extends AccessibilityService {
         nodes.clear();
         JSONObject result = new JSONObject();
         JSONArray list = new JSONArray();
-        AccessibilityNodeInfo root = getRootInActiveWindow();
+        AccessibilityNodeInfo root = appRoot();
         result.put("package", root == null || root.getPackageName() == null ? JSONObject.NULL : root.getPackageName().toString());
         if (root != null) walk(root, 0, list, limit);
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         result.put("width", metrics.widthPixels).put("height", metrics.heightPixels);
         result.put("nodes", list).put("truncated", list.length() >= limit);
         return result;
+    }
+
+    /** The active window's tree; never the floating window's, which is active for a moment after a touch on Stop. */
+    private AccessibilityNodeInfo appRoot() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        AccessibilityWindowInfo window = root == null ? null : root.getWindow();
+        if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return root;
+        for (AccessibilityWindowInfo other : getWindows()) {
+            if (other.getType() == AccessibilityWindowInfo.TYPE_APPLICATION && other.getRoot() != null) return other.getRoot();
+        }
+        return null;
+    }
+
+    /** Name of the app on screen, or null. */
+    String currentApp() {
+        AccessibilityNodeInfo root = appRoot();
+        return root == null || root.getPackageName() == null ? null : appLabel(root.getPackageName().toString());
+    }
+
+    String appLabel(String packageName) {
+        try {
+            PackageManager manager = getPackageManager();
+            return String.valueOf(manager.getApplicationLabel(manager.getApplicationInfo(packageName, 0)));
+        } catch (PackageManager.NameNotFoundException hidden) {
+            return null;
+        }
+    }
+
+    /** What the user sees on this element, or null; never the content of an input field. */
+    synchronized String label(int index) {
+        if (index < 0 || index >= nodes.size()) return null;
+        AccessibilityNodeInfo target = nodes.get(index);
+        if (target.isEditable() || target.isPassword()) return null;
+        String text = clip(target.getText());
+        return text != null ? text : clip(target.getContentDescription());
+    }
+
+    synchronized boolean isInput(int index) {
+        return index >= 0 && index < nodes.size() && nodes.get(index).isEditable();
     }
 
     private void walk(AccessibilityNodeInfo node, int depth, JSONArray list, int limit) throws JSONException {
@@ -127,6 +175,7 @@ public final class PhoneControlService extends AccessibilityService {
     }
 
     boolean gesture(float x1, float y1, float x2, float y2, long duration) throws InterruptedException {
+        PhoneOverlay.clear(x1, y1);
         Path path = new Path();
         path.moveTo(x1, y1);
         if (x1 != x2 || y1 != y2) path.lineTo(x2, y2);
@@ -178,9 +227,13 @@ public final class PhoneControlService extends AccessibilityService {
         return false;
     }
 
-    /** JPEG of the display scaled to at most 720 px wide; needs Android 11 or later. */
+    /** JPEG of the display, without the floating window, at most 720 px wide; needs Android 11 or later. */
     String screenshot() throws InterruptedException {
         if (Build.VERSION.SDK_INT < 30) throw new IllegalStateException("Screenshots need Android 11 or later.");
+        return PhoneOverlay.concealed(this::capture);
+    }
+
+    private String capture() throws InterruptedException {
         CountDownLatch done = new CountDownLatch(1);
         AtomicReference<String> image = new AtomicReference<>();
         AtomicReference<String> failure = new AtomicReference<>("Screenshot timed out.");

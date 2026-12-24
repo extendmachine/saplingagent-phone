@@ -272,6 +272,14 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-004 — Android floating window while the AI operates other apps
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: while the AI controls pages outside the app, show in a transparent window what it is doing; only while the AI is running; the user can turn the window off in settings and let the AI run without it. Android only; another session owns the iOS edition.
+- Scope: kernel/android-app, kernel/services/runtime-manager/status-page.mjs, kernel/localization/runtime-messages.mjs, backend/mcp-runtime (phone tools, test, contract), kernel/manifest.json, CHANGELOG.md, TODO.md.
+- Out of scope: kernel/ios-app, release branch/tag, GitHub Releases, installing on the owner's phone.
+- Branch / checkout: `main`, prepared in detached worktree `.worktrees/android-overlay` from `3edecaf`, rebased on `6198911`.
+- Status: implemented; computer checks pass; not run on a phone (see TODO.md); human acceptance not performed.
+
 ### TASK-20261224-003 — iOS floating progress window
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: show the conversation in a small transparent window while the AI works outside the app.

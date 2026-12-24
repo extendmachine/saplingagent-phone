@@ -111,6 +111,9 @@ final class PhoneBridge {
                 reply(connection, 200, handle(action, arguments));
             } catch (IllegalArgumentException | IllegalStateException | JSONException failure) {
                 reply(connection, 400, error("PHONE_ACTION_FAILED", String.valueOf(failure.getMessage())));
+            } catch (StoppedException stopped) {
+                reply(connection, 409, error("PHONE_STOPPED_BY_USER",
+                    "The user pressed Stop on the phone. Do not retry or continue phone control in this turn; end the turn and say where you stopped."));
             } catch (DisabledException disabled) {
                 reply(connection, 409, error("PHONE_CONTROL_DISABLED",
                     "Turn on \"Saplingagent phone control\" in Android Settings → Accessibility, then retry. phone_open_settings opens that screen."));
@@ -126,6 +129,7 @@ final class PhoneBridge {
     }
 
     private static final class DisabledException extends Exception { }
+    private static final class StoppedException extends Exception { }
 
     private PhoneControlService control() throws DisabledException {
         PhoneControlService service = PhoneControlService.active();
@@ -133,7 +137,22 @@ final class PhoneBridge {
         return service;
     }
 
-    private JSONObject handle(String action, JSONObject in) throws JSONException, DisabledException, InterruptedException {
+    /** Runs the action and shows it in the floating window while the user is in another app. */
+    private JSONObject handle(String action, JSONObject in)
+        throws JSONException, DisabledException, StoppedException, InterruptedException {
+        if (action.equals("status")) return perform(action, in);
+        if (PhoneOverlay.blocked()) throw new StoppedException();
+        if (action.equals("open_settings") || action.equals("apps")) return perform(action, in);
+        PhoneControlService service = control();
+        PhoneStep step = PhoneStep.of(service, action, in);
+        if (step == null) return perform(action, in);
+        if (!PhoneOverlay.begin(service, step.app, step.text, step.purpose)) throw new StoppedException();
+        StandaloneService.checkAi();
+        try { return perform(action, in); }
+        finally { PhoneOverlay.finish(); }
+    }
+
+    private JSONObject perform(String action, JSONObject in) throws JSONException, DisabledException, InterruptedException {
         switch (action) {
             case "status":
                 return new JSONObject().put("enabled", PhoneControlService.active() != null)

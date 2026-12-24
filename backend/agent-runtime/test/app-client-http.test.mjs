@@ -28,6 +28,15 @@ test('with the Android app secret, only its cookie or the service token reaches 
   result = await status({ Cookie: 'sapling_client=' + secret });
   assert.equal(result.code, 200);
   assert.equal(typeof result.body.activeRuns, 'number');
-  result = await status({ Authorization: 'Bearer ' + fixtureToken });
+  const internal = { Authorization: 'Bearer ' + fixtureToken };
+  result = await status(internal);
   assert.equal(result.code, 200);
+
+  // The Android app's Stop button lists the conversations and cancels one with the service token alone.
+  const sessions = await fetch(fixture.base + '/api/sessions', { headers: internal });
+  assert.equal(sessions.status, 200);
+  assert.ok(Array.isArray((await sessions.json()).sessions));
+  const cancel = headers => fetch(fixture.base + '/api/sessions/fixture-session/cancel', { method: 'POST', headers });
+  assert.equal((await cancel(internal)).status, 200);
+  assert.equal((await cancel(forged)).status, 401);
 });

@@ -35,6 +35,8 @@ public final class StandaloneService extends Service {
     private static final String TAG = "SaplingagentLocal";
     private static final int NOTIFICATION = 1;
     private static final long CHECK_INTERVAL_MS = 5_000;
+    /** While the AI operates the phone: the floating window should close soon after it finishes. */
+    private static final long WATCH_INTERVAL_MS = 1_000;
     // Renewed on every confirmed active report; bounds the hold if the runtime stops answering.
     private static final long AI_HOLD_MS = 10 * 60_000L;
     private static final long BRIEF_HOLD_MS = 15_000;
@@ -108,6 +110,7 @@ public final class StandaloneService extends Service {
     /** The app came on screen or left it; the runtime shortens idle times while hidden. */
     static void appVisible(boolean visible) {
         backgroundSince = visible ? 0 : Math.max(1, SystemClock.elapsedRealtime());
+        PhoneOverlay.appOnScreen(visible);
         report(visible ? "foreground" : "background");
     }
 
@@ -199,6 +202,7 @@ public final class StandaloneService extends Service {
             while (!stopping && process != null && process.isAlive()) {
                 Integer runs = activeRuns(project);
                 aiActive = runs != null && runs > 0;
+                PhoneOverlay.runs(runs);
                 long hidden = backgroundSince;
                 if (hidden != 0 && runs != null && runs == 0 && !keepResident(this)
                     && SystemClock.elapsedRealtime() - hidden >= BACKGROUND_STOP_MS) {
@@ -219,7 +223,7 @@ public final class StandaloneService extends Service {
                     held = false;
                 }
                 if (briefWake.isHeld()) briefWake.release();
-                synchronized (SIGNAL) { SIGNAL.wait(CHECK_INTERVAL_MS); }
+                synchronized (SIGNAL) { SIGNAL.wait(PhoneOverlay.watching() ? WATCH_INTERVAL_MS : CHECK_INTERVAL_MS); }
             }
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
@@ -260,6 +264,12 @@ public final class StandaloneService extends Service {
 
     /** Active AI runs reported by the project's agent, or null when the status is unavailable. */
     private static Integer activeRuns(File project) {
+        JSONObject status = request(project, "GET", "/api/status");
+        return status != null && status.has("activeRuns") ? status.optInt("activeRuns", 0) : null;
+    }
+
+    /** JSON answer of the local project, or null when it is unavailable or refuses. */
+    private static JSONObject request(File project, String method, String path) {
         HttpURLConnection connection = null;
         try {
             JSONObject address = new JSONObject(read(new File(project, ".runtime/runtime-address.json"), 16_384));
@@ -267,29 +277,67 @@ public final class StandaloneService extends Service {
             if (port < 1024 || port > 65535) return null;
             String token = read(new File(project, "local-secrets/runtime/service-token"), 1_024).trim();
             if (token.isEmpty()) return null;
-            connection = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/api/status")
+            connection = (HttpURLConnection) new URL("http://127.0.0.1:" + port + path)
                 .openConnection(java.net.Proxy.NO_PROXY);
             connection.setConnectTimeout(1_000);
             connection.setReadTimeout(3_000);
             connection.setInstanceFollowRedirects(false);
+            connection.setRequestMethod(method);
             connection.setRequestProperty("Authorization", "Bearer " + token);
-            if (connection.getResponseCode() != 200) return null;
+            int code = connection.getResponseCode();
+            if (code != 200 && code != 202) return null;
             try (InputStream stream = connection.getInputStream()) {
                 ByteArrayOutputStream body = new ByteArrayOutputStream();
                 byte[] buffer = new byte[4096];
                 int size;
                 while ((size = stream.read(buffer)) != -1) {
-                    if (body.size() + size > 262_144) return null;
+                    if (body.size() + size > 1_048_576) return null;
                     body.write(buffer, 0, size);
                 }
-                JSONObject status = new JSONObject(new String(body.toByteArray(), StandardCharsets.UTF_8));
-                return status.has("activeRuns") ? status.optInt("activeRuns", 0) : null;
+                return new JSONObject(new String(body.toByteArray(), StandardCharsets.UTF_8));
             }
         } catch (IOException | JSONException | RuntimeException failure) {
             return null;
         } finally {
             if (connection != null) connection.disconnect();
         }
+    }
+
+    /**
+     * Stop in the floating window: phone actions are already refused. Also ends the conversation
+     * when only one is running; with several, the one using the phone is not known.
+     */
+    static void stopAi() {
+        StandaloneService service = current;
+        if (service == null || service.stopping) return;
+        try { service.reporter.execute(service::cancelOnlyRun); }
+        catch (java.util.concurrent.RejectedExecutionException ignored) { }
+    }
+
+    private void cancelOnlyRun() {
+        File project = new File(getFilesDir(), getString(R.string.project_folder));
+        JSONObject answer = request(project, "GET", "/api/sessions");
+        org.json.JSONArray sessions = answer == null ? null : answer.optJSONArray("sessions");
+        String only = null;
+        int count = 0;
+        for (int index = 0; sessions != null && index < sessions.length(); index++) {
+            JSONObject session = sessions.optJSONObject(index);
+            if (session == null || !session.optBoolean("running", false)) continue;
+            only = session.optString("id");
+            count++;
+        }
+        if (count == 1 && only.matches("[A-Za-z0-9_-]{1,160}")) {
+            boolean accepted = request(project, "POST", "/api/sessions/" + only + "/cancel") != null;
+            Log.i(TAG, accepted ? "Stop pressed: AI run cancelled" : "Stop pressed: the AI run did not confirm");
+        } else {
+            Log.i(TAG, "Stop pressed: phone control refused; running conversations: " + count);
+        }
+        checkAi();
+    }
+
+    /** Asks for the AI status now instead of at the next interval. */
+    static void checkAi() {
+        synchronized (SIGNAL) { SIGNAL.notifyAll(); }
     }
 
     private static String read(File file, int limit) throws IOException {
@@ -309,6 +357,7 @@ public final class StandaloneService extends Service {
         monitor.shutdownNow();
         reporter.shutdownNow();
         aiActive = false;
+        PhoneOverlay.reset();
         PhoneBridge bridge;
         synchronized (lifecycle) {
             bridge = phoneBridge;

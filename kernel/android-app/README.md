@@ -130,6 +130,31 @@ passwords; turn it off when you do not use it.
 - The MCP tools are project (application) code: an app extracted by an older APK
   needs a fresh install, or the AI can copy the new MCP files into its project.
 
+#### Floating window
+
+While the AI operates another app, a translucent window at the top of the screen
+shows the app, the current step and the one before it, with a Stop button.
+
+- It appears with the AI's first phone action in a run and closes when the
+  project reports no active AI run (checked every second meanwhile), or 60
+  seconds after the last action if that status cannot be read. It is hidden
+  while Saplingagent itself is on screen.
+- Settings page → "AI floating window: on/off" (default on). When off, the AI
+  works the same without the window, so there is no Stop button either; stop it
+  in the chat.
+- Stop refuses every further phone action with 409 `PHONE_STOPPED_BY_USER` until
+  no AI run is left. It also cancels the conversation when exactly one is
+  running; with several, the others keep running without phone control.
+- It is an accessibility overlay of the phone-control service and needs no extra
+  permission. Touches pass through it except on Stop. It hides during
+  screenshots, is left out of `screen`, and moves to the other end of the screen
+  before a tap or swipe that would start under it.
+- Typed text and the content of input fields are never shown. Actions may carry
+  `purpose`, the AI's own short description, which is shown first. That field
+  comes from the project's MCP files; without it the step alone is shown.
+- Code: `PhoneOverlayState` (when and what, tested by
+  `test/PhoneOverlayStateTest.java`), `PhoneOverlay` (views), `PhoneStep` (texts).
+
 ## Standalone APK with a preset AI (MiniMax)
 
 The same full standalone APK can ship with an AI connection already saved, so

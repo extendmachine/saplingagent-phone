@@ -23,12 +23,12 @@ test('logs dispatch opens only the project folder with argv on Mac and Windows, 
   await assert.rejects(openProjectLogs(root,{platform:'darwin',launch}),{code:'LOGS_UNAVAILABLE'});assert.equal(calls.length,2);
 });
 
-function pageHarness(fetch) {
+function pageHarness(fetch, android) {
   const elements=new Map(), listeners=new Map();
   const element=()=>({textContent:'',disabled:false,hidden:false,children:[],attrs:{},appendChild(child){this.children.push(child)},replaceChildren(...children){this.children=children},setAttribute(key,value){this.attrs[key]=value},removeAttribute(key){delete this.attrs[key];delete this[key]}});
-  const document={hidden:false,addEventListener(name,handler){listeners.set(name,handler)},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element,title:'',documentElement:{lang:'en'},querySelectorAll(){return []}};
+  const document={hidden:false,addEventListener(name,handler){listeners.set(name,handler)},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element,title:'',head:element(),documentElement:{lang:'en'},querySelectorAll(){return []}};
   const timers=[];
-  const context=vm.createContext({document,fetch,URL,AbortSignal,Date,console,setTimeout(fn){const timer={fn,cancelled:false};timers.push(timer);return timer},clearTimeout(timer){if(timer)timer.cancelled=true}});
+  const context=vm.createContext({...(android?{window:{SaplingagentAndroid:android}}:{}),document,fetch,URL,AbortSignal,Date,console,setTimeout(fn){const timer={fn,cancelled:false};timers.push(timer);return timer},clearTimeout(timer){if(timer)timer.cancelled=true}});
   vm.runInContext(renderRuntimeStatusPage({state:()=>({applicationRoot:'/project'})}).match(/<script>([\s\S]*)<\/script>/)[1],context);
   return{context,elements,timers,show(visible){document.hidden=!visible;listeners.get('visibilitychange')();},flush:()=>new Promise(resolve=>setImmediate(resolve)),run:code=>vm.runInContext(code,context)};
 }
@@ -157,4 +157,18 @@ test('a lost opening response remains unconfirmed until setup polling resolves i
  await h.flush();await h.elements.get('configure').onclick();assert.equal(h.elements.get('configure').disabled,true);assert.match(h.elements.get('configuration-message').textContent,/may still be preparing/);
  await h.run('update()');assert.equal(h.elements.get('configure').disabled,true);
  job={id:'accepted',phase:'ready',url:'http://127.0.0.1:61234/',browserRequested:true};await h.run('update()');assert.equal(h.elements.get('configure').disabled,false);assert.match(h.elements.get('configuration-message').textContent,/Requested AI setup/);
+});
+
+test('Android switches show and change the app settings; an APK without the floating window hides its switch',async()=>{
+  const saved={keep:false,floating:true};
+  const app={packageApp(){},keepResident:()=>saved.keep,setKeepResident(on){saved.keep=on},floatingWindow:()=>saved.floating,setFloatingWindow(on){saved.floating=on}};
+  const page=pageHarness(async()=>response(state),app);
+  const tile=page.elements.get('floating-window'),label=page.elements.get('floating-window-label');
+  assert.equal(tile.hidden,false);assert.equal(label.textContent,'AI floating window: on');assert.equal(tile.attrs['aria-pressed'],'true');
+  tile.onclick();
+  assert.equal(saved.floating,false);assert.equal(label.textContent,'AI floating window: off');assert.equal(tile.attrs['aria-pressed'],'false');
+  assert.equal(saved.keep,false);page.elements.get('keep-resident').onclick();
+  assert.equal(saved.keep,true);assert.equal(page.elements.get('keep-resident-label').textContent,'Keep running: on');
+  const {floatingWindow,setFloatingWindow,...older}=app;
+  assert.equal(pageHarness(async()=>response(state),older).elements.has('floating-window'),false);
 });
