@@ -285,6 +285,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Cause: after 30 minutes in the background the service stopped but PRoot ignores SIGTERM, so the project kept running; the next start found it and exited, which closed the phone bridge.
 - Phone check with a temporary 20-second limit: the runtime ends in under 1 second.
 
+### TASK-20261224-009 — Built-in loopback VPN in the iOS edition
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: put the loopback VPN into the app, signed with the AuraSound LLC account, and keep the Clash Mi way.
+- Scope: kernel/ios-app, kernel/manifest.json, CHANGELOG.md, TODO.md; App IDs and the owner's phone registered in the AuraSound team.
+- Status: implemented and installed; both ways worked on the owner's iPhone; human acceptance not performed.
+
 ### TASK-20261224-008 — Android preset AI: selectable engine, Grok test connection
 
 - Claude Code, `main`, owner request. Scope: `kernel/android-app/seed-ai.mjs`, its README, `kernel/manifest.json`, project records. iOS files excluded.

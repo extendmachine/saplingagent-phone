@@ -16,8 +16,9 @@ struct PhoneClient {
         return URLSession(configuration: configuration)
     }()
 
-    func call(_ action: String, _ input: [String: Any] = [:], timeout: TimeInterval = 90) async throws -> [String: Any] {
-        if PhoneCore.isAvailable { return try await PhoneCore.call(action, input, timeout: timeout) }
+    /// `turnsOnVPN` allows turning the built-in loopback VPN on, which turns off another VPN.
+    func call(_ action: String, _ input: [String: Any] = [:], timeout: TimeInterval = 90, turnsOnVPN: Bool = true) async throws -> [String: Any] {
+        if PhoneCore.isAvailable { return try await PhoneCore.call(action, input, timeout: timeout, turnsOnVPN: turnsOnVPN) }
         guard !Self.token.isEmpty else { throw PhoneUnreachable() }
         var request = URLRequest(url: URL(string: "http://127.0.0.1:\(Self.port)/phone/\(action)")!, timeoutInterval: timeout)
         request.httpMethod = "POST"
@@ -54,8 +55,14 @@ final class PhoneStatus {
     /// `quietly` leaves people alone who have not used phone control since the app started.
     func check(quietly: Bool = false) async {
         guard PhoneClient.isConfigured, !(quietly && (state == .unknown || isRestarting)) else { return }
-        do { _ = try await PhoneClient().call("status", timeout: PhoneCore.isAvailable ? 25 : 5); state = .running; restartFailed = false }
-        catch { state = Self.state(for: error) ?? .unreachable }
+        // The end of a task closes the connection, which may break a check that runs just then.
+        for last in PhoneCore.isAvailable ? [false, true] : [true] {
+            do { _ = try await PhoneClient().call("status", timeout: PhoneCore.isAvailable ? 25 : 5, turnsOnVPN: false); state = .running; restartFailed = false; return }
+            catch {
+                if let known = Self.state(for: error) { state = known; return }
+                if last { state = .unreachable }
+            }
+        }
     }
 
     func noteRunning() { if state != .running { state = .running } }

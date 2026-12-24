@@ -19,7 +19,7 @@ enum PhoneCore {
     /// Blocking calls run here. Pairing waits on its own thread.
     private static let queue = DispatchQueue(label: "saplingagent.phone-core", attributes: .concurrent)
 
-    static func call(_ action: String, _ input: [String: Any], timeout: TimeInterval) async throws -> [String: Any] {
+    static func call(_ action: String, _ input: [String: Any], timeout: TimeInterval, turnsOnVPN: Bool) async throws -> [String: Any] {
         var pairing = PhonePairing.importFile()
         if pairing.isEmpty { pairing = PhonePairing.stored }
         guard !pairing.isEmpty else { throw PhoneSetupNeeded.pairing }
@@ -29,6 +29,8 @@ enum PhoneCore {
         }
         do { return await finish(action, try await attempt(await PairingPort.shared.current())) }
         catch PhoneSetupNeeded.loopback {
+            if turnsOnVPN, await LoopbackVPN.shared.resume(),
+               let answer = try? await attempt(await PairingPort.shared.current()) { return await finish(action, answer) }
             // The port changes when the phone restarts.
             guard let port = await PairingPort.shared.refresh() else { throw PhoneSetupNeeded.loopback }
             return await finish(action, try await attempt(port))
@@ -139,7 +141,7 @@ enum PhoneSetupNeeded: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .pairing: "This app is not paired with the phone yet. Do not try again now. Tell the user to open Settings > \(tr("Phone control")) > \(tr("Pair this iPhone")) in this app, and then repeat the request."
-        case .loopback: "The app cannot reach the phone's own services. Do not try again now. Tell the user to turn on the VPN in Clash Mi with the loopback override, keep Wi-Fi on, and then repeat the request. Settings > \(tr("Phone control")) in this app has a button for it."
+        case .loopback: "The app cannot reach the phone's own services. Do not try again now. Tell the user to turn on the loopback VPN under Settings > \(tr("Phone control")) > \(tr("Set up the loopback VPN")) in this app, keep Wi-Fi on, and then repeat the request."
         }
     }
 }

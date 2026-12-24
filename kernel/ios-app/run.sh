@@ -64,17 +64,29 @@ if [[ "$mode" == pair || "$mode" == install ]]; then
   core=PHONE_CORE
 fi
 
+# Apple allows VPN extensions only with a paid account. Xcode knows which kind the team is.
+vpn=""
+if [[ -n "$core" ]]; then
+  if defaults export com.apple.dt.Xcode - 2>/dev/null | plutil -extract IDEProvisioningTeamByIdentifier json -o - - 2>/dev/null |
+    tr '{' '\n' | grep "\"teamID\":\"$team\"" | grep -q '"isFreeProvisioningTeam":false'; then
+    vpn=LOOPBACK_VPN
+  else
+    echo "Without a paid Apple developer account the app has no loopback VPN of its own; use Clash Mi. / 没有付费的 Apple 开发者账号，App 不含内置回环 VPN，请使用 Clash Mi。"
+  fi
+fi
+
 cat > "$local" <<EOF
 SAPLING_BUNDLE_ID = $bundle
 SAPLING_VERSION = ${version:-1.0.4}
 SAPLING_BRIDGE_TOKEN = $token
 SAPLING_TEST_AI = $test_value
 SAPLING_PHONE_CORE[sdk=iphoneos*] = $core
+SAPLING_VPN[sdk=iphoneos*] = $vpn
 DEVELOPMENT_TEAM = $team
 EOF
 chmod 600 "$local"
 
-args=(-project Saplingagent.xcodeproj -destination "id=$device" -derivedDataPath build/DerivedData -allowProvisioningUpdates)
+args=(-project Saplingagent.xcodeproj -destination "id=$device" -derivedDataPath build/DerivedData -allowProvisioningUpdates -allowProvisioningDeviceRegistration)
 products=build/DerivedData/Build/Products
 if [[ "$mode" == pair || "$mode" == install ]]; then
   xcodebuild build -quiet -scheme Saplingagent "${args[@]}"

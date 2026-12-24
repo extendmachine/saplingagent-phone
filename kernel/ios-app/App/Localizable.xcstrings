@@ -1153,16 +1153,6 @@
         }
       }
     },
-    "Lets the AI operate other apps without a Mac. It needs Developer Mode, a pairing with this phone, Wi-Fi, and a VPN app that leads the app back to this phone.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "让 AI 不依赖 Mac 就能操作其他 App。需要打开开发者模式、与这台手机配对、连着 Wi-Fi，并用一个 VPN App 把连接引回这台手机。"
-          }
-        }
-      }
-    },
     "Ready": {
       "localizations": {
         "zh-Hans": {
@@ -1373,16 +1363,6 @@
         }
       }
     },
-    "Phone control needs the loopback VPN in Clash Mi.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手机控制需要 Clash Mi 的回环 VPN。"
-          }
-        }
-      }
-    },
     "Turn on": {
       "localizations": {
         "zh-Hans": {
@@ -1419,6 +1399,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "已保存"
+          }
+        }
+      }
+    },
+    "Lets the AI operate other apps without a Mac. It needs Developer Mode, a pairing with this phone, Wi-Fi, and a loopback VPN that leads the app back to this phone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 AI 不用 Mac 就能操作其他 App。需要打开开发者模式、与这台手机配对、连接 Wi-Fi，并打开让 App 连回本机的回环 VPN。"
+          }
+        }
+      }
+    },
+    "Built-in VPN": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置 VPN"
+          }
+        }
+      }
+    },
+    "Built-in (recommended)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置（推荐）"
+          }
+        }
+      }
+    },
+    "Needs no other app. It only leads this app back to this phone; your other traffic does not go through it. iOS runs one VPN at a time, so turning it on turns off your proxy app. The first time, iOS asks for permission. If another VPN replaced it, it turns on again when the AI needs it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不用安装其他 App。它只让本 App 连回这台手机，其他上网流量不经过它。iOS 同一时间只能开一个 VPN，所以打开它会断开你的代理 App。第一次打开时 iOS 会请求允许。如果之后被别的 VPN 顶掉，AI 需要时会自动重新打开。"
+          }
+        }
+      }
+    },
+    "With Clash Mi, if you need your proxy at the same time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 Clash Mi（需要同时使用代理时）"
+          }
+        }
+      }
+    },
+    "The VPN did not start.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 没有启动。"
+          }
+        }
+      }
+    },
+    "Phone control needs the loopback VPN.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制手机需要打开回环 VPN。"
           }
         }
       }

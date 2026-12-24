@@ -14,10 +14,10 @@ struct PhoneCoreSection: View {
             }
             Button("Connect again") { check() }.disabled(checking)
             NavigationLink("Pair this iPhone") { PairingView(paired: { check() }) }
-            NavigationLink("Set up the loopback VPN") { LoopbackView() }
+            NavigationLink("Set up the loopback VPN") { LoopbackView(changed: { check() }) }
             if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
         } header: { Text("Phone control") } footer: {
-            Text("Lets the AI operate other apps without a Mac. It needs Developer Mode, a pairing with this phone, Wi-Fi, and a VPN app that leads the app back to this phone.")
+            Text("Lets the AI operate other apps without a Mac. It needs Developer Mode, a pairing with this phone, Wi-Fi, and a loopback VPN that leads the app back to this phone.")
         }
         .onAppear { check() }
         .onChange(of: phase) { if phase == .active { check() } }
@@ -72,12 +72,30 @@ struct PairingView: View {
 }
 
 private struct LoopbackView: View {
+    var changed: () -> Void
     /// Merged into the profile in use, so its proxies and rules stay.
     static let override = "tun:\n  enable: true\n  loopback-address:\n    - 10.7.0.1\n"
     @State private var saved = false
+    @State private var working = false
+    private var vpn: LoopbackVPN { .shared }
 
     var body: some View {
         Form {
+            if LoopbackVPN.isBuiltIn {
+                Section {
+                    Toggle(isOn: Binding(get: { vpn.isOn }, set: { on in
+                        working = true
+                        Task {
+                            if on { await vpn.turnOn() } else { vpn.turnOff() }
+                            working = false
+                            changed()
+                        }
+                    })) { HStack { Text("Built-in VPN"); if working { ProgressView() } } }.disabled(working)
+                    if let problem = vpn.problem { Text(problem).foregroundStyle(.red) }
+                } header: { Text("Built-in (recommended)") } footer: {
+                    Text("Needs no other app. It only leads this app back to this phone; your other traffic does not go through it. iOS runs one VPN at a time, so turning it on turns off your proxy app. The first time, iOS asks for permission. If another VPN replaced it, it turns on again when the AI needs it.")
+                }
+            }
             Section {
                 Text("1. Install Clash Mi from the App Store. A profile you already use there keeps its proxies and rules.")
                 Text("2. Save the override file below. In Clash Mi, open Core Settings > Overwrite, choose Add > Import Profile File, pick saplingagent-loopback.yaml from the Saplingagent folder, save it and select it.")
@@ -87,10 +105,11 @@ private struct LoopbackView: View {
                 }
                 Text("3. Turn on the VPN in Clash Mi.")
                 Button("Turn on the VPN in Clash Mi") { UIApplication.shared.open(URL(string: "clashmi://connect")!) }
-            } footer: {
+            } header: { Text("With Clash Mi, if you need your proxy at the same time") } footer: {
                 Text("iOS only opens its control services to a paired computer. The loopback leads the address 10.7.0.1 back to this phone, so this app can take that place. iOS runs one VPN at a time.")
             }
         }
+        .task { await vpn.load() }
         .navigationTitle("Set up the loopback VPN").navigationBarTitleDisplayMode(.inline)
     }
 }

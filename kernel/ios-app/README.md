@@ -9,6 +9,7 @@ your own Apple account and is not made for the App Store.
 | `App/` | The app: chat, settings, the AI tool loop and the page view |
 | `App/Starter/` | The page a new install starts with |
 | `PhoneCore/` | Phone control without a Mac: actions in Go on top of Pinky's iOS driver |
+| `LoopbackVPN/` | The built-in loopback VPN extension (paid developer accounts) |
 | `PhoneControl/` | The older way: a UI test that never ends, started from a Mac |
 | `Tests/` | Unit tests for protocols, history and project files |
 | `run.sh` | Builds, installs and pairs |
@@ -39,10 +40,12 @@ You need a Mac with Xcode 16 or later. Development used Xcode 27.3.
 6. Set up the loopback VPN once: Settings > Phone control > Set up the loopback VPN.
 
 A free Apple account's apps stop opening after 7 days; run the script again to renew
-them. Your chats and page stay as long as you do not delete the app.
+them. Your chats and page stay as long as you do not delete the app. With a paid account
+the app lasts a year; the script registers the app, its VPN extension and the phone there.
 
 `SAPLING_TEAM`, `SAPLING_DEVICE` and `SAPLING_BUNDLE_ID` override what the script
 detects. Set the same bundle ID every time, because another ID installs a second app.
+The default ID contains the team, so changing the team does that too.
 `run.sh simulator` uses a running iOS Simulator.
 
 ## TestFlight
@@ -98,7 +101,7 @@ and can only be changed in Xcode.
 iOS gives apps no way to operate other apps, but it serves screen reading and touches to a
 paired computer in Developer Mode. The app takes the place of that computer on the phone itself:
 
-1. A VPN app returns packets for 10.7.0.1 to the phone, so the app reaches the phone's own
+1. A loopback VPN returns packets for 10.7.0.1 to the phone, so the app reaches the phone's own
    `remotepairingd` as if from the network.
 2. The app proves its pairing, opens an encrypted tunnel and uses the phone's accessibility,
    touch, screenshot and app services through [Pinky](https://github.com/DIYgod/pinky)'s driver.
@@ -109,11 +112,17 @@ when the phone is first connected to it. Without iOS 27 use `run.sh control` (be
 - **Pairing.** `run.sh` pairs over USB and moves the file into the app. The app can also pair
   alone: Settings > Phone control > Pair this iPhone. Whoever has the pairing can operate the
   phone. The app keeps it in the keychain; the Mac copy is in `local-secrets/ssh/`, which Git ignores.
-- **Loopback.** iOS runs one VPN at a time, so the loopback goes into the proxy app. For Clash
-  Mi the app saves `saplingagent-loopback.yaml`; import it under Core Settings > Overwrite and
-  select it. Your profile, proxies and rules stay. To keep Clash Mi's own overrides as before, set
-  "append overwrite" of that entry to the built-in overwrite. LocalDevVPN with 10.7.0.1 should
-  work too, but was not tried.
+- **Loopback.** There are two ways; iOS runs one VPN at a time.
+  - *Built-in* (`LoopbackVPN/`): turn it on in Settings > Phone control > Set up the loopback VPN.
+    It routes only 10.7.0.1 and sends its packets back to the phone; other traffic does not pass it.
+    It turns off a proxy VPN. If another VPN replaces it, it comes back when the AI next acts.
+    Apple allows VPN extensions only with a **paid** developer account, so `run.sh` asks Xcode what
+    kind the team is and leaves the extension out for free accounts.
+  - *Clash Mi*, for free accounts and for people who need their proxy at the same time: the app
+    saves `saplingagent-loopback.yaml`; import it under Core Settings > Overwrite and select it.
+    Your profile, proxies and rules stay, so other traffic uses the proxy chosen there. To keep
+    Clash Mi's own overrides as before, set "append overwrite" of that entry to the built-in
+    overwrite. LocalDevVPN with 10.7.0.1 should work too, but was not tried.
 - **What it reads.** Elements with label, state and position, also in Flutter apps, which
   XCUITest could not read. When an app describes little of its screen, such as the system file picker, the
   app adds text recognized in a picture with its positions.
