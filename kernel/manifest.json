@@ -1136,8 +1136,8 @@
     },
     {
       "path": "kernel/ios-app/run.sh",
-      "sha256": "7f9455418b5352c9934e947054c09f91aa0b06de53ab6e2a1dbdfc12e62e04b8",
-      "bytes": 4338,
+      "sha256": "33007d3d3da94a35d3e6a02cf2583ab9d52a4ecb12bd1c42bd7ee34640a35a8b",
+      "bytes": 4669,
       "executable": true
     },
     {

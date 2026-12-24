@@ -5,6 +5,7 @@
 - 2026-12-24, Claude Code, `main`. Owner request: a native Swift iOS version with AI chat, page modification and phone control; open source, not for the App Store; packaging on the phone only if easy and stable. Done in `kernel/ios-app/` (see its README). Packaging is left out because a phone cannot sign apps.
 - Checks (Xcode 27.3, iOS 27.0 Simulator): unit tests 12/12; app and phone control also compile for iOS devices (unsigned). Driven through the real app with a local mock model: both protocols, tool loop, page edit and check, `sapling.ai()`, history restore, stop, opening Settings with a screenshot and scroll and returning to the app, chats kept after reinstall, Chinese interface. Phone control: open, read, tap, type (Chinese, replace, enter), scroll, back, home, notifications, URL, screenshot, 401 without the token.
 - Not verified: a real iPhone (signing, `run.sh` device detection, phone control on a device, how long the app survives in the background, camera and microphone), a real model service, iPad layout, opening an app that is not installed after its wait was shortened.
+- 2026-12-24 fix: `run.sh` started phone control without installing the app itself; it now installs the app first (confirmed on a clean iPhone 17 Simulator, iOS 26.5; the iPhone path is unverified).
 - Open: phone control must be started from a Mac and again after a restart.
 
 ## Start after a forced stop when the old process ID was reused — TASK-20261222-001

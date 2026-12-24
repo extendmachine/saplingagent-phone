@@ -57,15 +57,19 @@ EOF
 chmod 600 "$local"
 
 args=(-project Saplingagent.xcodeproj -destination "id=$device" -derivedDataPath build/DerivedData -allowProvisioningUpdates)
+products=build/DerivedData/Build/Products
 if [[ "$mode" == install ]]; then
   xcodebuild build -quiet -scheme Saplingagent "${args[@]}"
-  xcrun devicectl device install app --device "$device" build/DerivedData/Build/Products/Debug-iphoneos/Saplingagent.app
+  xcrun devicectl device install app --device "$device" "$products/Debug-iphoneos/Saplingagent.app"
   echo "Installed. / 已安装。"
   exit
 fi
 
 echo "Building… / 正在构建…"
 xcodebuild build-for-testing -quiet -scheme PhoneControl "${args[@]}"
+# Starting the test only installs the control part, so install the app itself first.
+if [[ "$mode" == simulator ]]; then xcrun simctl install "$device" "$products/Debug-iphonesimulator/Saplingagent.app"
+else xcrun devicectl device install app --device "$device" "$products/Debug-iphoneos/Saplingagent.app"; fi
 echo "Starting phone control. Keep the phone unlocked. / 正在启动手机控制，请保持手机解锁。"
 xcodebuild test-without-building -scheme PhoneControl "${args[@]}" 2>&1 | tee build/phone-control.log | awk '
   /SAPLING_PHONE_CONTROL_READY/ { print "Phone control is running. Leave this window open; Ctrl-C stops it. / 手机控制运行中。请保留此窗口，按 Ctrl-C 停止。"; fflush(); ready=1 }
