@@ -173,14 +173,15 @@ export function createSeedServer(options = {}) {
         const outcome = await handler(args, extra, taskId);
         const output = registrationWarning ? { ...outcome, warnings: [...(Array.isArray(outcome.warnings) ? outcome.warnings : []), registrationWarning] } : outcome;
         await logTool(name, 'OK');
+        // No structuredContent beside an image: Codex passes only that to the model and drops the picture.
         if (name.startsWith('phone_') && typeof output.image === 'string') {
           const { image, ...metadata } = output;
-          return { content: [{ type: 'text', text: JSON.stringify(metadata) }, { type: 'image', data: image, mimeType: 'image/jpeg' }], structuredContent: metadata };
+          return { content: [{ type: 'text', text: JSON.stringify(metadata) }, { type: 'image', data: image, mimeType: 'image/jpeg' }] };
         }
         if (name === 'page_read' && output.snapshot?.image) {
           const { image, ...snapshot } = output.snapshot;
           const metadata = { ...output, snapshot };
-          return { content: [{ type: 'text', text: JSON.stringify(metadata) }, { type: 'image', data: image.data, mimeType: image.mimeType }], structuredContent: metadata };
+          return { content: [{ type: 'text', text: JSON.stringify(metadata) }, { type: 'image', data: image.data, mimeType: image.mimeType }] };
         }
         return { content: [{ type: 'text', text: JSON.stringify(output) }], structuredContent: output };
       } catch (error) {

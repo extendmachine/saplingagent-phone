@@ -272,6 +272,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-010 — Screenshots reach the model with the Codex engine
+
+- Claude Code, `main`, found in the same phone test. Scope: `backend/mcp-runtime/server.mjs`, its CONTRACT and protocol test, project records.
+- Cause, reproduced with the bundled Codex 0.171.0: when an MCP result has structuredContent, only that reaches the model, so image results arrived as `{}`. Results with an image no longer carry structuredContent.
+- An installed app keeps its own `backend/` on update; it gets this fix with a fresh install or when its project file is edited.
+
 ### TASK-20261224-009 — Android: phone control lost after a background stop
 
 - Claude Code, `main`, found while testing the floating window on the owner's phone. Scope: `kernel/android-app` (`LinuxRuntime.java`, `StandaloneService.java`, `PhoneOverlay.java` colour, `build.sh` revision 4, README), `kernel/manifest.json`, project records. iOS files excluded.

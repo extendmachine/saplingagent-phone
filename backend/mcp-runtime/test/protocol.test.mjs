@@ -121,6 +121,7 @@ test('official MCP stdio transport, 16 full-access tools, HTTP mapping and nonbl
   assert.equal(result(inspected).snapshot.text, 'Fresh rendered page');
   assert.equal(result(inspected).snapshot.image, undefined);
   assert.equal(inspected.content.find(part => part.type === 'image').mimeType, 'image/png');
+  assert.equal(inspected.structuredContent, undefined, 'Codex drops the image when structuredContent is present');
   assert.equal(listed.tools.find(tool => tool.name === 'page_read').annotations.readOnlyHint, true);
   const context = result(await client.callTool({ name: 'project_context', arguments: {} }));
   assert.equal(context.files.length, 6);
