@@ -926,8 +926,8 @@
     },
     {
       "path": "kernel/ios-app/App/AI/Agent.swift",
-      "sha256": "45ec4d08216f5507bc0be344023563918adff3830ea94c7dc09bd2f7cdfc0f0d",
-      "bytes": 9313,
+      "sha256": "1645eceacfee0fedbd68faefb446c4745ecfb28626d979b0980010620ccd6277",
+      "bytes": 9591,
       "executable": false
     },
     {
@@ -980,8 +980,8 @@
     },
     {
       "path": "kernel/ios-app/App/AI/Tools.swift",
-      "sha256": "e70aea9ed96e9b9ae949466414e4d015fd752d96ea1c06b52304cee3ddd6f35e",
-      "bytes": 9055,
+      "sha256": "fdab3936f5e8b11fa73ec2131b1383447c209292d7523a4265673ced0083b86a",
+      "bytes": 9175,
       "executable": false
     },
     {
@@ -1022,14 +1022,20 @@
     },
     {
       "path": "kernel/ios-app/App/Localizable.xcstrings",
-      "sha256": "32d6b110a14ed0e36508012de33642e17bf3f6422bfe24bf476a87afe4624585",
-      "bytes": 21476,
+      "sha256": "bdd30db774097319c3f9622dc6794ab5eb31ad4c33f35249f6ddafe6a890a826",
+      "bytes": 21910,
       "executable": false
     },
     {
       "path": "kernel/ios-app/App/Phone/BackgroundKeeper.swift",
       "sha256": "d7251b4cad5a6c3fc5b7b3bdfa10c32966876cfd911157438ad94b6d92b03a05",
       "bytes": 2055,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Phone/FloatingWindow.swift",
+      "sha256": "48c5355ff809335f36a8b970370a22ddfbdedc538cd92a6f22c5903d85b30981",
+      "bytes": 5998,
       "executable": false
     },
     {
@@ -1082,14 +1088,14 @@
     },
     {
       "path": "kernel/ios-app/App/Views/RootView.swift",
-      "sha256": "754d237281fb162d40f5e09f1a24265700854124e7114b2a04deed6063455581",
-      "bytes": 9091,
+      "sha256": "c58b531972e40108d5b448f00df9f98ff0e4c6f4e0a169c4c3cf3bc288191bfd",
+      "bytes": 9239,
       "executable": false
     },
     {
       "path": "kernel/ios-app/App/Views/SettingsView.swift",
-      "sha256": "7defc86d2abc25457467346eb031c11dd07c96cfff98928c7147fa8adddd0d45",
-      "bytes": 7542,
+      "sha256": "2d7c6a982832f80f433bf6c04b71888db660a71cf1a17f25ab2498ca30b3a27e",
+      "bytes": 7741,
       "executable": false
     },
     {
@@ -1130,8 +1136,8 @@
     },
     {
       "path": "kernel/ios-app/PhoneControl/PhoneActions.swift",
-      "sha256": "0bff804eef163d096d5a5f1374cb662d2cfc81b57b73f4416236297c27915663",
-      "bytes": 12167,
+      "sha256": "ff9a9be940b8ecd3740632fa037890171b31ff1fa301dbafcd825292fa8f9dc1",
+      "bytes": 13253,
       "executable": false
     },
     {
@@ -1142,14 +1148,14 @@
     },
     {
       "path": "kernel/ios-app/README.md",
-      "sha256": "ade99d91e246b157bbd2a7419b3c3ff47475bbe62fef43bbf45453ffea778aa2",
-      "bytes": 5723,
+      "sha256": "4424d1ccf176f51c0803b3364e5d68f0b6af1228146f26c2e2162dd8b6b45702",
+      "bytes": 6156,
       "executable": false
     },
     {
       "path": "kernel/ios-app/REFERENCES.md",
-      "sha256": "07c6853003f33759d73f0773e668b07919e506ed32fe78be6196e02178a9e636",
-      "bytes": 812,
+      "sha256": "e14bdccdae67b6a204a4a0339a6deb0731e88e8d9723ce25b8be4c1678c9d968",
+      "bytes": 1055,
       "executable": false
     },
     {

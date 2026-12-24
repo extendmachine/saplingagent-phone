@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(PageController.self) private var page
     @Environment(\.dismiss) private var dismiss
     @State private var phoneRunning: Bool?
+    @AppStorage(FloatingWindow.preference) private var floatingWindow = true
 
     var body: some View {
         @Bindable var store = store
@@ -45,6 +46,7 @@ struct SettingsView: View {
                         if let phoneRunning { Text(phoneRunning ? "Running" : "Not running") } else { ProgressView() }
                     }
                     Button("Check again") { check() }
+                    if FloatingWindow.isSupported { Toggle("Show progress in a floating window", isOn: $floatingWindow) }
                 } header: { Text("Phone control") } footer: {
                     Text("Lets the AI operate other apps. Connect the phone to your Mac and run kernel/ios-app/run.sh. It stops when the Mac command stops or the phone restarts.")
                 }

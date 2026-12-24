@@ -272,6 +272,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-003 — iOS floating progress window
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: show the conversation in a small transparent window while the AI works outside the app.
+- Scope: kernel/ios-app, kernel/manifest.json, TODO.md, CHANGELOG.md.
+- Status: implemented with Picture in Picture (opaque, an iOS limit); iPad Simulator checks pass; not run on an iPhone; human acceptance not performed.
+
 ### TASK-20261224-002 — iOS layout like Android; Grok connection for test builds
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: make the iOS layout similar to the Android edition, and build in the supplied Grok service for testing, to be removed at release.

@@ -4,6 +4,7 @@ import SwiftUI
 /// that collapses to a tab on the right edge.
 struct RootView: View {
     @Environment(Language.self) private var language
+    @Environment(Agent.self) private var agent
     @Environment(\.horizontalSizeClass) private var width
     @State private var chatOpen = true
     @State private var showsSettings = false
@@ -48,6 +49,7 @@ struct RootView: View {
             }
         }
         .padding(.leading, 20).padding(.trailing, 12).frame(height: 56)
+        .background { FloatingWindowSource(window: agent.toolbox.window).accessibilityHidden(true) }
     }
 
     private func setChat(_ open: Bool) {

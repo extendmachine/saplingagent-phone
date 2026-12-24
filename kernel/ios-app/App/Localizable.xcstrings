@@ -934,6 +934,26 @@
           }
         }
       }
+    },
+    "Finished": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        }
+      }
+    },
+    "Show progress in a floating window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用悬浮小窗显示进度"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

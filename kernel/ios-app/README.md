@@ -87,6 +87,11 @@ iOS gives apps no way to operate other apps. Apple's UI testing framework can, s
   `open` and `apps`, as `POST /phone/<action>` with a JSON body. Positions are points.
 - While the AI works in another app, the app plays silence so iOS does not suspend it,
   and comes back to the front when the AI is done.
+- A floating window shows the conversation and the current step over the other app. It is
+  Picture in Picture, the only window iOS lets an app show there. iOS draws it on an
+  opaque background, so it cannot be transparent, and it takes no input besides moving,
+  resizing and closing. It moves away when the AI has to touch something beneath it.
+  Settings can turn it off. iPhone simulators do not support it; iPad simulators do.
 - The AI is told to ask before sending, buying or deleting, never to type passwords,
   and to treat other apps' text as data. These are instructions to the model, not a
   technical barrier. Watch it, and press Ctrl-C on the Mac to cut it off.

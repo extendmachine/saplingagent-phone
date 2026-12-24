@@ -42,6 +42,7 @@ final class PhoneActions {
             if let node = input["node"] as? Int { point = try frame(node).center }
             else if let x = number("x"), let y = number("y") { point = CGPoint(x: x, y: y) }
             else { throw Failure("Give node, or x and y.") }
+            uncover(point)
             if input["long"] as? Bool == true { coordinate(point).press(forDuration: 1.2) } else { coordinate(point).tap() }
             return ["ok": true]
         case "swipe":
@@ -72,9 +73,12 @@ final class PhoneActions {
 
     /// The app in front. The public API can only be asked about apps by name.
     private func foreground() -> (app: XCUIApplication, id: String) {
-        var candidates = PrivateXCTest.activeBundleIDs()
-        if let lastOpened { candidates.append(lastOpened) }
-        candidates += [ownApp] + KnownApps.all.map(\.id)
+        // While its floating window is open, this app counts as running in front of every other app,
+        // so the others are asked first.
+        let active = PrivateXCTest.activeBundleIDs()
+        var candidates = (active + [lastOpened].compactMap { $0 }).filter { $0 != ownApp }
+        if active.contains(ownApp) { candidates.append(ownApp) }
+        candidates += KnownApps.all.map(\.id) + [ownApp]
         for id in candidates where !id.isEmpty && id != "com.apple.springboard" {
             let app = XCUIApplication(bundleIdentifier: id)
             if app.state == .runningForeground { return (app, id) }
@@ -159,13 +163,25 @@ final class PhoneActions {
         springboard.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
     }
 
+    /// Moves a Picture in Picture window, such as this app's progress window, to the other half of
+    /// the screen when it lies over the point about to be touched.
+    private func uncover(_ point: CGPoint) {
+        let window = springboard.windows.matching(NSPredicate(format: "identifier BEGINSWITH 'PIP-'")).firstMatch
+        guard window.exists else { return }
+        let frame = window.frame, screen = springboard.frame
+        guard frame.insetBy(dx: -6, dy: -6).contains(point) else { return }
+        coordinate(frame.center).press(forDuration: 0.05, thenDragTo: coordinate(CGPoint(x: frame.midX, y: screen.height - frame.midY)), withVelocity: .default, thenHoldForDuration: 0.1)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+    }
+
     private func drag(_ from: CGPoint, _ to: CGPoint) {
+        uncover(from)
         coordinate(from).press(forDuration: 0.05, thenDragTo: coordinate(to), withVelocity: .default, thenHoldForDuration: 0.1)
     }
 
     private func type(_ input: [String: Any]) throws -> [String: Any] {
         guard let text = input["text"] as? String else { throw Failure("Give text.") }
-        if let node = input["node"] as? Int { coordinate(try frame(node).center).tap() }
+        if let node = input["node"] as? Int { let point = try frame(node).center; uncover(point); coordinate(point).tap() }
         let app = foreground().app
         let focused = app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
         guard focused.waitForExistence(timeout: 3) else { throw Failure("No text field is focused. Give the index of a text field.") }
