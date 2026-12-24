@@ -1178,8 +1178,8 @@
     },
     {
       "path": "kernel/ios-app/publish.sh",
-      "sha256": "2fe83626c5cf1b82cbe364242549661e6e66e53ec0a0e8768bd14ba28d1ea9cc",
-      "bytes": 4319,
+      "sha256": "67124b6ff4b4b27456ab166d9333045d9fa145e0f5b2f2db84997541e4845299",
+      "bytes": 4429,
       "executable": true
     },
     {

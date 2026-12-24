@@ -38,8 +38,10 @@ SAPLING_TEST_AI = $test_value
 DEVELOPMENT_TEAM = $team
 CURRENT_PROJECT_VERSION = $number
 INFOPLIST_FILE = $out/Info.plist
+CODE_SIGNING_ALLOWED = NO
 EOF
 )
+# Signed once, for distribution, during export: development signing would need a registered device.
 # The silent background audio only serves phone control.
 cp Config/App-Info.plist "$out/Info.plist"
 /usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$out/Info.plist"
@@ -64,7 +66,7 @@ EOF
 
 echo "Building $version ($number)… / 正在构建…"
 xcodebuild archive -quiet -project Saplingagent.xcodeproj -scheme Saplingagent -configuration Release \
-  -destination "generic/platform=iOS" -derivedDataPath build/dd-testflight -archivePath "$out/Saplingagent.xcarchive" -xcconfig "$settings" "${account[@]}"
+  -destination "generic/platform=iOS" -derivedDataPath build/dd-testflight -archivePath "$out/Saplingagent.xcarchive" -xcconfig "$settings"
 
 app="$out/Saplingagent.xcarchive/Products/Applications/Saplingagent.app"
 value() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist" 2>/dev/null || true; }

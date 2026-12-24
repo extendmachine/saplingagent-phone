@@ -276,7 +276,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: publish a test version with the AuraSound LLC account, with the test key built in.
 - Scope: kernel/ios-app, kernel/DEPLOY.md, kernel/manifest.json, TODO.md, CHANGELOG.md.
-- Status: build prepared and checked unsigned; signing and upload blocked until the account holder accepts Apple's updated Program License Agreement; human acceptance not performed.
+- Status: build 1.0.4 (202612240953) signed and uploaded to App Store Connect; external group and Apple's beta review not started; human acceptance not performed.
 
 ### TASK-20261224-004 — Android floating window while the AI operates other apps
 
