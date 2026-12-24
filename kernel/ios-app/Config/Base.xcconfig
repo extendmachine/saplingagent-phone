@@ -5,7 +5,13 @@ SAPLING_VERSION = 1.0.4
 SAPLING_BRIDGE_TOKEN =
 // A model connection for local test builds, from local-secrets/. Empty in the source.
 SAPLING_TEST_AI =
+// PHONE_CORE builds in phone control without a Mac (PhoneCore/, iPhone only).
+SAPLING_PHONE_CORE =
 #include? "../build/Local.xcconfig"
+
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(SAPLING_PHONE_CORE)
+SWIFT_INCLUDE_PATHS = $(SRCROOT)/PhoneCore/include
+LIBRARY_SEARCH_PATHS[sdk=iphoneos*] = $(SRCROOT)/build/PhoneCore
 
 IPHONEOS_DEPLOYMENT_TARGET = 17.0
 SWIFT_VERSION = 5.0

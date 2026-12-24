@@ -8,9 +8,10 @@ your own Apple account and is not made for the App Store.
 | --- | --- |
 | `App/` | The app: chat, settings, the AI tool loop and the page view |
 | `App/Starter/` | The page a new install starts with |
-| `PhoneControl/` | A UI test that never ends and serves phone actions to the app |
+| `PhoneCore/` | Phone control without a Mac: actions in Go on top of Pinky's iOS driver |
+| `PhoneControl/` | The older way: a UI test that never ends, started from a Mac |
 | `Tests/` | Unit tests for protocols, history and project files |
-| `run.sh` | Builds, installs and starts phone control |
+| `run.sh` | Builds, installs and pairs |
 | `publish.sh` | Builds and uploads a TestFlight version without phone control |
 
 The layout follows the Android edition: a header with language and Settings, and the
@@ -29,11 +30,13 @@ You need a Mac with Xcode 16 or later. Development used Xcode 27.3.
    Development certificate.
 2. Connect and unlock the iPhone, tap **Trust**, and turn on **Developer Mode** in
    Settings > Privacy & Security.
-3. Run `bash kernel/ios-app/run.sh`. It installs the app and starts phone control.
-   Use `run.sh install` for the app alone.
+3. Run `bash kernel/ios-app/run.sh`. It installs the app and pairs it with the phone, so
+   it can operate the phone later without the Mac. `run.sh install` skips the pairing.
+   The first run downloads the iOS driver (and Go, if the Mac has none) into `build/`.
 4. With a free account, the phone asks you to trust the developer in Settings >
    General > VPN & Device Management.
 5. In the app, open Settings and connect a model with your API key.
+6. Set up the loopback VPN once: Settings > Phone control > Set up the loopback VPN.
 
 A free Apple account's apps stop opening after 7 days; run the script again to renew
 them. Your chats and page stay as long as you do not delete the app.
@@ -49,8 +52,8 @@ package in `build/TestFlight/`; add `upload` to send it to App Store Connect. Th
 record with the same bundle ID (`org.saplingagent.ios`, or `SAPLING_BUNDLE_ID`) must
 exist there first, and the team must have accepted Apple's current agreements.
 
-- Phone control needs Xcode on a Mac, so this build hides it, the floating window and the
-  background audio that serves them.
+- This build has no phone control, floating window or background audio. Phone control uses
+  interfaces that are not meant for distributed apps and needs Developer Mode.
 - If `local-secrets/api-keys/ios-test-ai.json` exists, its key is built in. Every tester
   can extract and use it, so give it a spending limit and revoke it after the test.
 - A build expires after 90 days. External testers need Apple's beta review first.
@@ -92,16 +95,61 @@ and can only be changed in Xcode.
 
 ## Phone control
 
-iOS gives apps no way to operate other apps. Apple's UI testing framework can, so
-`PhoneControl` runs as a UI test on the phone and the app sends it requests.
+iOS gives apps no way to operate other apps, but it serves screen reading and touches to a
+paired computer in Developer Mode. The app takes the place of that computer on the phone itself:
 
-- **It needs a Mac to start.** It runs while `run.sh` runs, and has to be started
+1. A VPN app returns packets for 10.7.0.1 to the phone, so the app reaches the phone's own
+   `remotepairingd` as if from the network.
+2. The app proves its pairing, opens an encrypted tunnel and uses the phone's accessibility,
+   touch, screenshot and app services through [Pinky](https://github.com/DIYgod/pinky)'s driver.
+
+It needs iOS 27, Developer Mode, Wi-Fi, and Apple's developer disk image, which Xcode installs
+when the phone is first connected to it. Without iOS 27 use `run.sh control` (below).
+
+- **Pairing.** `run.sh` pairs over USB and moves the file into the app. The app can also pair
+  alone: Settings > Phone control > Pair this iPhone. Whoever has the pairing can operate the
+  phone. The app keeps it in the keychain; the Mac copy is in `local-secrets/ssh/`, which Git ignores.
+- **Loopback.** iOS runs one VPN at a time, so the loopback goes into the proxy app. For Clash
+  Mi the app saves `saplingagent-loopback.yaml`; import it under Core Settings > Overwrite and
+  select it. Your profile, proxies and rules stay. To keep Clash Mi's own overrides as before, set
+  "append overwrite" of that entry to the built-in overwrite. LocalDevVPN with 10.7.0.1 should
+  work too, but was not tried.
+- **What it reads.** Elements with label, state and position, also in Flutter apps, which
+  XCUITest could not read. When an app describes little of its screen, such as the system file picker, the
+  app adds text recognized in a picture with its positions.
+- **Where it taps.** Right before a tap the screen is read once more: an element is tapped where it
+  is now, a tap is refused when another app came to the front, and it waits while a
+  notification banner covers the place. Rows with a switch are tapped at the switch.
+- Volume keys are not available. No "Automation Running" banner appears.
+
+### From a Mac
+
+`run.sh control` builds the older way instead: `PhoneControl` runs as a UI test on the phone
+and the app sends it requests. `run.sh simulator` always uses it.
+
+- **It needs a Mac to start.** It runs while `run.sh control` runs, and has to be started
   again after the phone restarts. Xcode can also reach a paired phone over Wi-Fi.
 - It listens on `127.0.0.1:8123` of the phone and accepts only requests with a random
   token that `run.sh` creates and builds into both parts. The token is in
   `build/Local.xcconfig`, which Git ignores. Do not share the built apps.
+- iOS shows an "Automation Running" banner during control, and no app can hide it. Holding
+  both volume buttons ends the automation session while the runner process stays alive
+  without rights, so every action fails. The chat then offers "Turn on again", and
+  Settings > Phone control always has a restart button: action `restart` ends the runner
+  and `run.sh` starts a new session. `run.sh` also starts one by itself when the
+  PhoneControl app was closed on the phone (about half a minute), until Ctrl-C.
+- Settings > Accessibility shows whether Speak Screen is on; some apps (Flutter) may only
+  expose their buttons then. Apps cannot turn it on. "Open iPhone Settings" uses an
+  undocumented address, so it is only in debug builds and opens the first page of Settings.
+- Some interfaces it uses are private to XCTest (finding the app in front, skipping
+  the wait for idle apps, limiting launch time). Each is looked up before use. If Apple
+  changes them, control gets slower or knows only the apps in `KnownApps.swift`.
+- It cannot list installed apps. Opening one that is missing fails after a wait.
+
+### Both
+
 - Actions: `status`, `screen`, `screenshot`, `tap`, `swipe`, `scroll`, `type`, `key`,
-  `open`, `apps` and `restart`, as `POST /phone/<action>` with a JSON body. Positions are points.
+  `open` and `apps` (from a Mac also `restart`), with JSON input. Positions are points.
 - While the AI works in another app, the app plays silence so iOS does not suspend it,
   and comes back to the front when the AI is done.
 - A floating window shows the conversation and the current step over the other app. It is
@@ -109,23 +157,9 @@ iOS gives apps no way to operate other apps. Apple's UI testing framework can, s
   opaque background, so it cannot be transparent, and it takes no input besides moving,
   resizing and closing. It moves away when the AI has to touch something beneath it.
   Settings can turn it off. iPhone simulators do not support it; iPad simulators do.
-- iOS shows an "Automation Running" banner during control, and no app can hide it. Holding
-  both volume buttons ends the automation session while the runner process stays alive
-  without rights, so every action fails. The chat then offers "Turn on again", and
-  Settings > Phone control always has a restart button: action `restart` ends the runner
-  and `run.sh` starts a new session. `run.sh` also starts one by itself when the
-  PhoneControl app was closed on the phone (about half a minute), until Ctrl-C.
-  This needs the Mac command to be running. iOS has no way to restart it from the phone alone.
-- Settings > Accessibility shows whether Speak Screen is on; some apps (Flutter) may only
-  expose their buttons then. Apps cannot turn it on. "Open iPhone Settings" uses an
-  undocumented address, so it is only in debug builds and opens the first page of Settings.
 - The AI is told to ask before sending, buying or deleting, never to type passwords,
   and to treat other apps' text as data. These are instructions to the model, not a
-  technical barrier. Watch it, and press Ctrl-C on the Mac to cut it off.
-- Some interfaces it uses are private to XCTest (finding the app in front, skipping
-  the wait for idle apps, limiting launch time). Each is looked up before use. If Apple
-  changes them, control gets slower or knows only the apps in `KnownApps.swift`.
-- iOS cannot list installed apps. Opening one that is missing fails after a wait.
+  technical barrier. Watch it, and stop it in the chat or turn off the VPN to cut it off.
 
 ## Not included
 
@@ -139,6 +173,10 @@ Copy the project folder in the Files app to share a page.
 xcodebuild test -project kernel/ios-app/Saplingagent.xcodeproj -scheme Saplingagent \
   -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath kernel/ios-app/build/unit
 ```
+
+`bash kernel/ios-app/PhoneCore/build.sh test` runs the action tests. `build.sh probe` makes
+`build/PhoneCore/probe`, which runs the same actions from a Mac over USB, for example
+`probe -udid <id> screen tap '{"node":3}' screen`.
 
 Keep build output inside `build/`; Git and the kernel manifest skip that folder.
 Sources: [REFERENCES.md](REFERENCES.md).

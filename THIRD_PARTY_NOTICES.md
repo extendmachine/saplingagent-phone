@@ -28,6 +28,8 @@ User-generated code and applications are not automatically relicensed by this pr
 
 - **apksig** (Android SDK Build-Tools 36.0.0): The Android Open Source Project, Apache License 2.0. It is compiled into the Android APKs to sign apps packaged on the phone. Source and license: https://android.googlesource.com/platform/tools/apksig/ (checked 2026-12-15).
 
+- **Pinky** (commit `31357d6`): DIYgod and contributors, Apache License 2.0. `kernel/ios-app/PhoneCore/build.sh` downloads it to build phone control into iOS apps that you install yourself; its source is not in this repository, and the TestFlight build leaves it out. Anyone who distributes an app built with it must include its license and those of the Go modules it uses. Source and license: https://github.com/DIYgod/pinky (checked 2026-12-24).
+
 ## Project-local Go toolchain
 
 Customer launcher compilation downloads official Go1.27.2 archives from https://go.dev/dl/ with pinned SHA256 verification. Go uses its BSD-style license; the downloaded distribution includes its LICENSE/PATENTS and remains in the customer's .runtime directory. The source package ships launcher source and checksum metadata, not a Go distribution or customer-generated executable. See kernel/launcher/REFERENCES.md.

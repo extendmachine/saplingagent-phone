@@ -1,15 +1,16 @@
 #!/bin/bash
-# Builds the iOS app, installs it on your iPhone and keeps phone control running.
-#   run.sh            install the app and start phone control (Ctrl-C stops it)
-#   run.sh install    install the app only
+# Builds the iOS app and installs it on your iPhone.
+#   run.sh            install the app with phone control that needs no Mac (iOS 27), and pair it
+#   run.sh install    the same without pairing; the app can pair by itself
+#   run.sh control    older way: phone control that runs while this command runs (Ctrl-C stops it)
 #   run.sh simulator  use a running iOS Simulator instead of an iPhone
 # Settings: SAPLING_TEAM (Apple team ID), SAPLING_DEVICE (device ID), SAPLING_BUNDLE_ID.
 set -euo pipefail
 cd "$(dirname "$0")"
 fail() { printf '%s\n' "$@" >&2; exit 1; }
 
-mode="${1:-control}"
-case "$mode" in control|install|simulator) ;; *) fail "Usage: run.sh [install|simulator]" ;; esac
+mode="${1:-pair}"
+case "$mode" in pair|install|control|simulator) ;; *) fail "Usage: run.sh [install|control|simulator]" ;; esac
 
 if ! xcodebuild -version >/dev/null 2>&1; then
   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -56,21 +57,39 @@ if [[ -f "$test_ai" ]]; then
   echo "This build contains the API key from local-secrets/api-keys/ios-test-ai.json. Do not share it. / 此构建内含测试用 API 密钥，请勿分发。"
 fi
 
+core=""
+if [[ "$mode" == pair || "$mode" == install ]]; then
+  echo "Building phone control… The first time takes a few minutes. / 正在构建手机控制，首次需要几分钟…"
+  bash PhoneCore/build.sh
+  core=PHONE_CORE
+fi
+
 cat > "$local" <<EOF
 SAPLING_BUNDLE_ID = $bundle
 SAPLING_VERSION = ${version:-1.0.4}
 SAPLING_BRIDGE_TOKEN = $token
 SAPLING_TEST_AI = $test_value
+SAPLING_PHONE_CORE[sdk=iphoneos*] = $core
 DEVELOPMENT_TEAM = $team
 EOF
 chmod 600 "$local"
 
 args=(-project Saplingagent.xcodeproj -destination "id=$device" -derivedDataPath build/DerivedData -allowProvisioningUpdates)
 products=build/DerivedData/Build/Products
-if [[ "$mode" == install ]]; then
+if [[ "$mode" == pair || "$mode" == install ]]; then
   xcodebuild build -quiet -scheme Saplingagent "${args[@]}"
   xcrun devicectl device install app --device "$device" "$products/Debug-iphoneos/Saplingagent.app"
   echo "Installed. / 已安装。"
+  [[ "$mode" == pair ]] || exit 0
+  # Whoever has this file can operate the phone. It stays in the Git-ignored folder for credentials.
+  secrets=../../local-secrets/ssh
+  mkdir -p "$secrets"
+  bash PhoneCore/build.sh pair
+  (umask 077; build/PhoneCore/pair pair -udid "$device" -out "$secrets/ios-pairing-$device.plist" >/dev/null) ||
+    fail "Pairing over USB failed. Unlock the phone and run this again, or pair in the app: Settings > Phone control. / USB 配对失败，请解锁手机后重试，或在 App 的 设置 > 手机控制 里配对。"
+  xcrun devicectl device copy to --quiet --device "$device" --domain-type appDataContainer --domain-identifier "$bundle" \
+    --source "$secrets/ios-pairing-$device.plist" --destination Library/phone-pairing.plist
+  echo "Paired. Next, set up the loopback VPN in the app: Settings > Phone control. / 已配对。接下来在 App 的 设置 > 手机控制 里设置回环 VPN。"
   exit
 fi
 

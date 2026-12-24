@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lets you connect to an AI model running on your own network."
+            "value": "Lets the app connect to an AI model on your own network and to this phone's own control services."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用于连接你自己网络里的 AI 模型。"
+            "value": "用于连接你自己网络里的 AI 模型，以及这台手机自身的控制服务。"
           }
         }
       }

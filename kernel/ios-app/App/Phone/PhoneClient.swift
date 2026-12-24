@@ -1,13 +1,14 @@
 import Foundation
 import Observation
 
-/// Talks to the phone-control runner (the PhoneControl target) on this phone.
+/// Operates the phone: from the app itself (PhoneCore), or through the runner that a Mac started
+/// on this phone (the PhoneControl target).
 struct PhoneClient {
     static let port = 8123
     static let token = Bundle.main.object(forInfoDictionaryKey: "SaplingBridgeToken") as? String ?? ""
 
-    /// Only builds from run.sh have a token. Others, such as TestFlight builds, hide phone control.
-    static var isConfigured: Bool { !token.isEmpty }
+    /// Only builds from run.sh have either way. Others, such as TestFlight builds, hide phone control.
+    static var isConfigured: Bool { PhoneCore.isAvailable || !token.isEmpty }
 
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
@@ -16,6 +17,7 @@ struct PhoneClient {
     }()
 
     func call(_ action: String, _ input: [String: Any] = [:], timeout: TimeInterval = 90) async throws -> [String: Any] {
+        if PhoneCore.isAvailable { return try await PhoneCore.call(action, input, timeout: timeout) }
         guard !Self.token.isEmpty else { throw PhoneUnreachable() }
         var request = URLRequest(url: URL(string: "http://127.0.0.1:\(Self.port)/phone/\(action)")!, timeoutInterval: timeout)
         request.httpMethod = "POST"
@@ -44,7 +46,7 @@ struct PhoneStopped: LocalizedError {
 /// What the chat and settings show about phone control.
 @MainActor @Observable
 final class PhoneStatus {
-    enum State { case unknown, running, stopped, unreachable }
+    enum State { case unknown, running, stopped, unreachable, unpaired, loopbackOff }
     private(set) var state = State.unknown
     private(set) var isRestarting = false
     private(set) var restartFailed = false
@@ -52,15 +54,24 @@ final class PhoneStatus {
     /// `quietly` leaves people alone who have not used phone control since the app started.
     func check(quietly: Bool = false) async {
         guard PhoneClient.isConfigured, !(quietly && (state == .unknown || isRestarting)) else { return }
-        do { _ = try await PhoneClient().call("status", timeout: 5); state = .running; restartFailed = false }
-        catch is PhoneStopped { state = .stopped }
-        catch { state = .unreachable }
+        do { _ = try await PhoneClient().call("status", timeout: PhoneCore.isAvailable ? 25 : 5); state = .running; restartFailed = false }
+        catch { state = Self.state(for: error) ?? .unreachable }
     }
 
     func noteRunning() { if state != .running { state = .running } }
 
     func note(_ error: Error) {
-        if error is PhoneStopped { state = .stopped } else if error is PhoneUnreachable { state = .unreachable }
+        if let new = Self.state(for: error) { state = new }
+    }
+
+    private static func state(for error: Error) -> State? {
+        switch error {
+        case is PhoneStopped: .stopped
+        case is PhoneUnreachable: .unreachable
+        case PhoneSetupNeeded.pairing: .unpaired
+        case PhoneSetupNeeded.loopback: .loopbackOff
+        default: nil
+        }
     }
 
     /// Asks the runner to quit. run.sh on the Mac then starts it with new rights, as it also does
@@ -70,6 +81,7 @@ final class PhoneStatus {
         isRestarting = true
         restartFailed = false
         defer { isRestarting = false }
+        if PhoneCore.isAvailable { PhoneCore.disconnect(); await check(); return }
         _ = try? await PhoneClient().call("restart", timeout: 10)
         // Counted, not timed: iOS suspends this app while the runner is in front.
         for _ in 0..<60 {

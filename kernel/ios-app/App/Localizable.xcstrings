@@ -1122,6 +1122,306 @@
           }
         }
       }
+    },
+    "Connect again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新连接"
+          }
+        }
+      }
+    },
+    "Pair this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与这台 iPhone 配对"
+          }
+        }
+      }
+    },
+    "Set up the loopback VPN": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置回环 VPN"
+          }
+        }
+      }
+    },
+    "Lets the AI operate other apps without a Mac. It needs Developer Mode, a pairing with this phone, Wi-Fi, and a VPN app that leads the app back to this phone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 AI 不依赖 Mac 就能操作其他 App。需要打开开发者模式、与这台手机配对、连着 Wi-Fi，并用一个 VPN App 把连接引回这台手机。"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以使用"
+          }
+        }
+      }
+    },
+    "Not paired": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没配对"
+          }
+        }
+      }
+    },
+    "Loopback VPN is off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回环 VPN 没开"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未连接"
+          }
+        }
+      }
+    },
+    "1. Tap Start below.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 点下面的“开始”。"
+          }
+        }
+      }
+    },
+    "2. Open iPhone Settings > Privacy & Security > Developer Mode.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 打开 iPhone 设置 > 隐私与安全性 > 开发者模式。"
+          }
+        }
+      }
+    },
+    "3. Under the pairing option there, choose Saplingagent and enter the code shown here. It also comes as a notification.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 在那里的配对选项中选择 Saplingagent，输入这里显示的配对码。配对码也会以通知形式出现。"
+          }
+        }
+      }
+    },
+    "Pairing lets this app operate your phone. It is kept in this phone's keychain only. Pair again after changing the passcode.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对后，本 App 可以操作你的手机。配对信息只保存在这台手机的钥匙串里。修改锁屏密码后需要重新配对。"
+          }
+        }
+      }
+    },
+    "Pair again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新配对"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始"
+          }
+        }
+      }
+    },
+    "Waiting for iPhone Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待 iPhone 设置…"
+          }
+        }
+      }
+    },
+    "Pairing code": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对码"
+          }
+        }
+      }
+    },
+    "The code was wrong. Choose Saplingagent in iPhone Settings again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对码不对，请在 iPhone 设置里重新选择 Saplingagent。"
+          }
+        }
+      }
+    },
+    "Paired": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已配对"
+          }
+        }
+      }
+    },
+    "Remove pairing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除配对"
+          }
+        }
+      }
+    },
+    "Pairing could not start. Turn on Wi-Fi and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开始配对，请打开 Wi-Fi 后重试。"
+          }
+        }
+      }
+    },
+    "1. Install Clash Mi from the App Store. A profile you already use there keeps its proxies and rules.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 从 App Store 安装 Clash Mi。你已在使用的配置会保留原来的代理和规则。"
+          }
+        }
+      }
+    },
+    "3. Turn on the VPN in Clash Mi.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 在 Clash Mi 里打开 VPN。"
+          }
+        }
+      }
+    },
+    "Turn on the VPN in Clash Mi": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Clash Mi 的 VPN"
+          }
+        }
+      }
+    },
+    "iOS only opens its control services to a paired computer. The loopback leads the address 10.7.0.1 back to this phone, so this app can take that place. iOS runs one VPN at a time.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 只对已配对的电脑开放控制服务。回环会把地址 10.7.0.1 引回这台手机，让本 App 充当那台电脑。iOS 同一时间只能运行一个 VPN。"
+          }
+        }
+      }
+    },
+    "Phone control needs a pairing. Open Settings > Phone control > Pair this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制需要先配对。请打开 设置 > 手机控制 > 与这台 iPhone 配对。"
+          }
+        }
+      }
+    },
+    "Phone control needs the loopback VPN in Clash Mi.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机控制需要 Clash Mi 的回环 VPN。"
+          }
+        }
+      }
+    },
+    "Turn on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开"
+          }
+        }
+      }
+    },
+    "2. Save the override file below. In Clash Mi, open Core Settings > Overwrite, choose Add > Import Profile File, pick saplingagent-loopback.yaml from the Saplingagent folder, save it and select it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 保存下面的覆写文件。在 Clash Mi 里打开 核心设置 > 覆写，选“添加 > 导入配置文件”，在 Saplingagent 文件夹里选 saplingagent-loopback.yaml，保存后选中它。"
+          }
+        }
+      }
+    },
+    "Save the override file": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存覆写文件"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

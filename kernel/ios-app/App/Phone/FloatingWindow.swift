@@ -8,7 +8,7 @@ final class FloatingWindow: NSObject, AVPictureInPictureControllerDelegate {
     static let preference = "floatingWindow"
 
     static var isSupported: Bool { PhoneClient.isConfigured && AVPictureInPictureController.isPictureInPictureSupported() }
-    private var isShown = false
+    private(set) var isShown = false
     /// iOS animates the window out of this view, which has to be on screen.
     let source = UIView()
     private var controller: AVPictureInPictureController?
@@ -103,7 +103,7 @@ struct FloatingWindowView: View {
             }
         }
         .foregroundStyle(.white).padding(12)
-        .background(Color(hex: 0x1B1F19))
+        .background(Color(hex: 0x1B1F19)) // PhoneCore/actions/window.go finds the window by this colour.
     }
 
     private var lines: [(text: String, isStep: Bool)] {

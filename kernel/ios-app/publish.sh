@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the app for TestFlight. Phone control needs Xcode on a Mac, so this build leaves it out.
+# Builds the app for TestFlight, without phone control.
 #   publish.sh          build and check build/TestFlight/Saplingagent.ipa
 #   publish.sh upload   build, check and upload it to App Store Connect
 # Settings: SAPLING_TEAM (paid Apple team ID, required), SAPLING_BUNDLE_ID, SAPLING_BUILD.
@@ -34,6 +34,7 @@ settings="$out/TestFlight.xcconfig"
 SAPLING_BUNDLE_ID = $bundle
 SAPLING_VERSION = ${version:?}
 SAPLING_BRIDGE_TOKEN =
+SAPLING_PHONE_CORE =
 SAPLING_TEST_AI = $test_value
 DEVELOPMENT_TEAM = $team
 CURRENT_PROJECT_VERSION = $number
@@ -44,7 +45,7 @@ EOF
 # Signed once, for distribution, during export: development signing would need a registered device.
 # The silent background audio only serves phone control.
 cp Config/App-Info.plist "$out/Info.plist"
-/usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$out/Info.plist"
+/usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" -c "Delete :NSBonjourServices" "$out/Info.plist"
 
 account=(-allowProvisioningUpdates)
 if [[ -n "${SAPLING_ASC_KEY:-}" ]]; then
@@ -71,7 +72,7 @@ xcodebuild archive -quiet -project Saplingagent.xcodeproj -scheme Saplingagent -
 app="$out/Saplingagent.xcarchive/Products/Applications/Saplingagent.app"
 value() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist" 2>/dev/null || true; }
 [[ "$(value CFBundleIdentifier)" == "$bundle" && "$(value CFBundleVersion)" == "$number" ]] || fail "The build has the wrong bundle ID or number."
-[[ -z "$(value SaplingBridgeToken)" && -z "$(value UIBackgroundModes)" ]] || fail "The build still contains phone control settings."
+[[ -z "$(value SaplingBridgeToken)" && -z "$(value UIBackgroundModes)" && -z "$(value NSBonjourServices)" ]] || fail "The build still contains phone control settings."
 [[ "$(value SaplingTestAI)" == "$test_value" ]] || fail "The test connection was not built in correctly."
 [[ -f "$app/PrivacyInfo.xcprivacy" && ! -d "$app/PlugIns" ]] || fail "The build lacks its privacy file or contains test code."
 

@@ -13,7 +13,9 @@ struct SettingsView: View {
         @Bindable var store = store
         NavigationStack {
             Form {
-                if PhoneClient.isConfigured {
+                if PhoneCore.isAvailable {
+                    PhoneCoreSection(status: phone)
+                } else if PhoneClient.isConfigured {
                     Section {
                         LabeledContent("Status") {
                             if checking || phone.isRestarting { ProgressView() } else { Text(phoneState) }
@@ -56,7 +58,7 @@ struct SettingsView: View {
                     Button("Reload page") { page.reload(); dismiss() }
                     NavigationLink("Page history") { HistoryView(close: { dismiss() }) }
                 } header: { Text("Page") } footer: { Text("The page is saved before each change the AI makes.") }
-                if PhoneClient.isConfigured {
+                if PhoneClient.isConfigured, !PhoneCore.isAvailable {
                     Section {
                         LabeledContent("Speak Screen") { Text(speakScreen ? "On" : "Off") }
                         #if DEBUG
@@ -77,7 +79,7 @@ struct SettingsView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }
         .tint(Theme.strong)
-        .onAppear { check() }
+        .onAppear { if !PhoneCore.isAvailable { check() } }
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.speakScreenStatusDidChangeNotification)) { _ in speakScreen = UIAccessibility.isSpeakScreenEnabled }
     }
 
@@ -92,7 +94,7 @@ struct SettingsView: View {
         switch phone.state {
         case .running: "Running"
         case .stopped: "Stopped with the volume buttons"
-        case .unreachable, .unknown: "Not running"
+        default: "Not running"
         }
     }
 }

@@ -66,6 +66,7 @@ final class Toolbox {
             usedPhone = true
             if !["phone_status", "phone_apps"].contains(name) { await window.show() }
             var result: [String: Any]
+            let input = window.isShown ? input.merging(["window": true]) { $1 } : input
             do { result = try await phone.call(String(name.dropFirst(6)), input) }
             catch { phoneStatus.note(error); throw error }
             phoneStatus.noteRunning()
@@ -81,6 +82,7 @@ final class Toolbox {
     func returnToApp() async {
         guard usedPhone, let bundle = Bundle.main.bundleIdentifier else { return }
         _ = try? await phone.call("open", ["app": bundle], timeout: 20)
+        PhoneCore.disconnect()
     }
 
     private func change<T>(_ work: () throws -> T) throws -> T {
@@ -113,8 +115,9 @@ final class Toolbox {
     nonisolated static let phoneTools: [ToolDefinition] = [
         ToolDefinition(name: "phone_status", description: "Check that phone control is running and which app is in front."),
         ToolDefinition(name: "phone_screen", description: "Read the app now on the screen: visible elements with index i, type, label, value and frame [x,y,width,height] in points. Indexes stay valid until the next phone_screen.",
-                       properties: ["image": flag("Also return a screenshot")]),
-        ToolDefinition(name: "phone_screenshot", description: "Take a screenshot. Its pixels are screen points, so positions in it can be tapped directly."),
+                       properties: ["image": flag("Also return a screenshot"), "move_window": flag("First move your progress window to the other half of the screen, when it hides what you need to see")]),
+        ToolDefinition(name: "phone_screenshot", description: "Take a screenshot. Its pixels are screen points, so positions in it can be tapped directly.",
+                       properties: ["move_window": flag("First move your progress window to the other half of the screen, when it hides what you need to see")]),
         ToolDefinition(name: "phone_tap", description: "Tap an element from phone_screen by index, or a position in points.",
                        properties: ["node": integer("Element index"), "x": number("Points from the left"), "y": number("Points from the top"), "long": flag("Press and hold")]),
         ToolDefinition(name: "phone_swipe", description: "Drag from one position to another, in points.",
@@ -127,6 +130,6 @@ final class Toolbox {
                        properties: ["key": choice(["home", "back", "recents", "notifications", "control_center", "volume_up", "volume_down"])], required: ["key"]),
         ToolDefinition(name: "phone_open", description: "Open an app by bundle ID, or open a URL.",
                        properties: ["app": text("Bundle ID, such as com.apple.mobilesafari"), "url": text("Web address or app link")]),
-        ToolDefinition(name: "phone_apps", description: "List bundle IDs of common apps. iOS cannot list what is installed; for other apps, go home and find the icon or search."),
+        ToolDefinition(name: "phone_apps", description: "List apps with their bundle IDs. If the one you need is missing, go home and find its icon or search."),
     ]
 }

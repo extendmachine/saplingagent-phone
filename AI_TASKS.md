@@ -272,6 +272,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261224-007 — iOS phone control without a Mac
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: build Pinky's approach into the iOS edition instead of installing Pinky, and set up everything on the owner's phone.
+- Scope: kernel/ios-app, kernel/manifest.json, THIRD_PARTY_NOTICES.md, CHANGELOG.md, TODO.md; on the phone: Saplingagent, its pairing, and an override in Clash Mi.
+- Status: implemented, installed and set up; a read-only AI task worked on the owner's iPhone; human acceptance not performed.
+
 ### TASK-20261224-006 — Turn iOS phone control on again after the volume buttons stop it
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: phone control lost its rights after the volume buttons were held; turn it on from the app and add the accessibility entry to Settings.

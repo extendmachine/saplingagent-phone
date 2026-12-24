@@ -11,6 +11,10 @@ Checked 2026-12-24, TASK-20261224-001. No sign-in is needed to read these pages.
 | https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/ | TestFlight tester limits, beta review and 90-day expiry (checked through search, 2026-12-24) |
 | https://developer.apple.com/news/?id=ey6d8onl | Permission before sharing data with third-party AI (checked through search, 2026-12-24) |
 | https://appium.github.io/appium-xcuitest-driver/6.2/guides/troubleshooting | The automation banner on iOS 15 and later and stopping with both volume buttons (checked through search, 2026-12-24) |
+| https://github.com/DIYgod/pinky (commit `31357d6`, Apache-2.0) | `PhoneCore/` builds on its iOS driver and pairing code; the port search follows its `PairingPort.swift` (2026-12-24, TASK-20261224-007) |
+| https://github.com/StikDebug/StikDebug | The loopback setting for Clash Mi, from `loopback.yaml` (2026-12-24) |
+| https://github.com/KaringX/clashmi | How Clash Mi imports and merges overrides (source read, no code used, 2026-12-24) |
+| https://go.dev/dl/ | Go 1.27.3, downloaded with its checksum when the Mac has no Go |
 | https://github.com/appium/WebDriverAgent | Reference for running a server inside a UI test. No code was copied |
 
 XCUITest, WebKit and Keychain behaviour was checked against the headers in Xcode 27.3

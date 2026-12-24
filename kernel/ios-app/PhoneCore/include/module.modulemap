@@ -1,0 +1,8 @@
+module SaplingPhone {
+    header "SaplingPhone.h"
+    link "saplingphone"
+    link "resolv"
+    link framework "CoreFoundation"
+    link framework "Security"
+    export *
+}

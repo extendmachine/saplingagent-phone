@@ -264,15 +264,18 @@ private struct PhoneStoppedBanner: View {
     }
 
     @ViewBuilder private var content: some View {
-        if status.state == .stopped || status.state == .unreachable || status.isRestarting || status.restartFailed {
+        if ![.unknown, .running].contains(status.state) || status.isRestarting || status.restartFailed {
             HStack(spacing: 12) {
                 Text(status.isRestarting ? "Turning phone control on. Keep the phone unlocked…"
                      : status.restartFailed ? "Phone control did not start. On your Mac, run kernel/ios-app/run.sh again."
+                     : status.state == .unpaired ? "Phone control needs a pairing. Open Settings > Phone control > Pair this iPhone."
+                     : status.state == .loopbackOff ? "Phone control needs the loopback VPN in Clash Mi."
                      : status.state == .stopped ? "Phone control was stopped with the volume buttons."
                      : "Phone control is not running.")
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if status.isRestarting { ProgressView().controlSize(.small) }
-                else { Button("Turn on again") { Task { await status.restart() } }.fontWeight(.semibold).foregroundStyle(Theme.strong) }
+                else if status.state == .loopbackOff { Button("Turn on") { UIApplication.shared.open(URL(string: "clashmi://connect")!) }.fontWeight(.semibold).foregroundStyle(Theme.strong) }
+                else if status.state != .unpaired { Button("Turn on again") { Task { await status.restart() } }.fontWeight(.semibold).foregroundStyle(Theme.strong) }
             }
             .font(.system(size: 13)).padding(12).background(Theme.bubble, in: .rect(cornerRadius: 11))
         }
