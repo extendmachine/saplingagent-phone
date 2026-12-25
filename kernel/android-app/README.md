@@ -7,7 +7,8 @@ Termux project. Both display the local gateway in Android WebView.
 ## Standalone APK
 
 Build a locally signed APK from a committed source revision with an ARM64
-Linux Docker runner, `bsdtar`, Node, JDK 17+, Android SDK 35 and Build-Tools 36.0.0.
+Linux Docker runner, `bsdtar`, Node, JDK 17+, Go 1.21+, Android SDK 35, Build-Tools 36.0.0
+and NDK 28.2.13676358.
 
 ```bash
 bash kernel/android-app/build-standalone.sh HEAD
@@ -154,6 +155,51 @@ shows the app, the current step and the one before it, with a Stop button.
   comes from the project's MCP files; without it the step alone is shown.
 - Code: `PhoneOverlayState` (when and what, tested by
   `test/PhoneOverlayStateTest.java`), `PhoneOverlay` (views), `PhoneStep` (texts).
+
+### Command line (standalone only)
+
+"Command line" on the start screen and on the settings page opens a Bash shell in
+the project's Linux system, in the project folder. It keeps its folder and
+variables between commands and also works while the project does not start.
+
+- The AI uses the same shell through the MCP tools `console_run`, `console_read`
+  and `console_stop` (bridge actions of the same names); its commands appear
+  with "AI $". One command runs at a time. This needs no accessibility service.
+- Stop sends SIGINT, 2 seconds later SIGKILL, and at last ends the shell; the
+  next command opens a new one in the same folder. An unused shell ends after
+  10 minutes.
+- There is no terminal behind it: programs get no input, and full-screen
+  programs (vim, top) do not work.
+- New installs contain ping, dig, nslookup and nc. An APK update does not replace
+  the Linux system, so older installs need
+  `apt-get update && apt-get install -y iputils-ping bind9-dnsutils netcat-openbsd`.
+- Code: `Console` (shell), `ConsoleStream` and `ConsoleText` (tested by
+  `test/ConsoleTest.java`), `ConsoleActivity` (page).
+
+### Clash VPN (standalone only)
+
+"VPN (Clash)" on the start screen and on the settings page imports the user's own
+Clash profile (YAML file or https subscription link) and runs it with the mihomo
+core as an Android VPN. Android asks for permission the first time.
+
+- The profile's proxies, groups, rules and DNS servers are kept. Ports,
+  controllers, TUN and interface settings are replaced (`clash/core/clash.go`).
+- Every app uses the VPN, also this one with its AI and command line. The core's
+  own connections are let out with `VpnService.protect()`.
+- `ClashVpnService` runs in its own process (`:vpn`), which ends with the VPN: a
+  failure of the core does not touch the project or an AI run.
+- Profiles contain passwords. They are in `files/clash`, outside the project and
+  its Linux system, and are left out of packaged apps.
+- The AI can read the state and test servers (`vpn_status`). It cannot import
+  profiles or turn the VPN on or off.
+- `ping` in the VPN goes directly to the address, or is answered by the core for
+  the placeholder addresses (198.18.x.x) that names resolve to. It does not measure
+  the proxy; "Test speed" does.
+- **License:** the core and its address lists are GPL-3.0, so an APK (also a
+  packaged app) may only be passed on under GPL-3.0 with its source. The license
+  texts are in the APK and on the VPN page. This repository's own source stays MIT.
+- `clash/build.sh` builds the core; it needs Go 1.21 or later and Android NDK
+  28.2.13676358. `clash/build.sh test` runs its tests.
 
 ## Stopping the Linux runtime (standalone only)
 

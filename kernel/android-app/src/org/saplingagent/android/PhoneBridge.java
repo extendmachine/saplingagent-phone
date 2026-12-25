@@ -141,6 +141,7 @@ final class PhoneBridge {
     private JSONObject handle(String action, JSONObject in)
         throws JSONException, DisabledException, StoppedException, InterruptedException {
         if (action.equals("status")) return perform(action, in);
+        if (action.startsWith("console_") || action.equals("vpn_status")) return local(action, in);
         if (PhoneOverlay.blocked()) throw new StoppedException();
         if (action.equals("open_settings") || action.equals("apps")) return perform(action, in);
         PhoneControlService service = control();
@@ -150,6 +151,37 @@ final class PhoneBridge {
         StandaloneService.checkAi();
         try { return perform(action, in); }
         finally { PhoneOverlay.finish(); }
+    }
+
+    /** The command line and the VPN's state. They need no accessibility service and no floating window. */
+    private JSONObject local(String action, JSONObject in) throws JSONException, StoppedException, InterruptedException {
+        try {
+            Console console = Console.of(context);
+            switch (action) {
+                case "console_run":
+                    if (PhoneOverlay.blocked()) throw new StoppedException();
+                    console.run(in.getString("command"), "AI");
+                    return console.result(Math.max(1, Math.min(50, in.optLong("wait", 20))) * 1_000);
+                case "console_read":
+                    return console.result(Math.max(0, Math.min(50, in.optLong("wait", 0))) * 1_000);
+                case "console_stop":
+                    console.stop();
+                    return console.result(500);
+                case "vpn_status": {
+                    ClashVpn vpn = ClashVpn.of(context);
+                    JSONObject state = vpn.state();
+                    if (!state.getBoolean("on")) return state;
+                    if (in.has("test")) vpn.test(in.getString("test"));
+                    return state.put("groups", vpn.groups());
+                }
+                default:
+                    throw new IllegalArgumentException("Unknown phone action " + action);
+            }
+        } catch (Console.BusyException busy) {
+            throw new IllegalStateException("Another command is still running. Use console_read to follow it or console_stop to end it.");
+        } catch (IOException failure) {
+            throw new IllegalStateException(failure.getMessage());
+        }
     }
 
     private JSONObject perform(String action, JSONObject in) throws JSONException, DisabledException, InterruptedException {

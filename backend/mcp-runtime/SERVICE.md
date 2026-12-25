@@ -56,4 +56,4 @@ The tool catalog now contains 16 tools, including read-only page_read({pageId?,s
 
 ## Android phone control (TASK-20261208-004)
 
-On the standalone Android app only, `phone-tools.mjs` adds 11 `phone_*` tools that call the app's loopback phone-control bridge (accessibility service) with the app client secret. They are registered only when `/run/saplingagent-phone-bridge` exists; no new dependency or listener in this service. See CONTRACT.md and `kernel/android-app/README.md`.
+On the standalone Android app only, `phone-tools.mjs` adds 11 `phone_*` tools, 3 `console_*` tools (the app's command line) and `vpn_status` that call the app's loopback phone-control bridge (accessibility service) with the app client secret. They are registered only when `/run/saplingagent-phone-bridge` exists; no new dependency or listener in this service. See CONTRACT.md and `kernel/android-app/README.md`.

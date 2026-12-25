@@ -64,6 +64,15 @@ test('actions pass on what the AI says it is doing, and Stop on the phone reache
   await tools.get('phone_tap')({ node: 3, purpose: 'Looking for cafés' }, {});
   assert.deepEqual(requests[0].body, { node: 3, purpose: 'Looking for cafés' });
   await assert.rejects(tools.get('phone_swipe')({ x1: 1, y1: 1, x2: 1, y2: 9 }, {}), error => error.code === 'PHONE_STOPPED_BY_USER');
-  const silent = ['phone_status', 'phone_open_settings', 'phone_apps'];
+  const silent = ['phone_status', 'phone_open_settings', 'phone_apps', 'console_run', 'console_read', 'console_stop', 'vpn_status'];
   for (const name of PHONE_TOOL_NAMES) assert.equal('purpose' in schemas.get(name), !silent.includes(name), name);
+});
+
+test('the AI runs commands in the app command line and learns when it is busy', async t => {
+  const { tools, requests } = await fixture(t, url => url === '/phone/console_run'
+    ? [200, { running: false, output: 'hi\n', exitCode: 0 }]
+    : [400, { error: { code: 'PHONE_ACTION_FAILED', message: 'Another command is still running.' } }]);
+  assert.equal((await tools.get('console_run')({ command: 'echo hi', wait: 5 }, {})).output, 'hi\n');
+  assert.deepEqual(requests[0].body, { command: 'echo hi', wait: 5 });
+  await assert.rejects(tools.get('console_stop')({}, {}), /still running/);
 });

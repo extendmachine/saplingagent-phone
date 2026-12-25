@@ -176,20 +176,68 @@
     },
     {
       "path": "kernel/android-app/build-standalone.sh",
-      "sha256": "e5e70ef298dd78d1b4bc90f4d0e735526de922dd6f2d0bf463a1dce346e9aa80",
-      "bytes": 6736,
+      "sha256": "783b23667507876ca29220460bff994ca6844a0914139484fe602fbb53d9f9f2",
+      "bytes": 6925,
       "executable": false
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "bd2c8917d3e16213595f8a02025a012d6c85878efef0ed84eb9b08519be67fe9",
-      "bytes": 5812,
+      "sha256": "5d97c3c47bdecf267bdea2ee05821f1c78883d0d62d429426c79beab5926b918",
+      "bytes": 5871,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/clash/build.sh",
+      "sha256": "36f0897415347d11f6190ff2fb46deb7bfe06db8a728d68d7b7c7ddd5095871a",
+      "bytes": 4043,
+      "executable": true
+    },
+    {
+      "path": "kernel/android-app/clash/core/call.go",
+      "sha256": "cbd882c0314d94bd300e2d743600afc1b81e3b26d382d8794e1158bac4b846aa",
+      "bytes": 1435,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/clash/core/clash_test.go",
+      "sha256": "f5b1c1e91c5a2bba7934ca575e03789e3e10ef7eeed8bd5dec4fa578f99cd874",
+      "bytes": 3746,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/clash/core/clash.go",
+      "sha256": "015d16f237ed189d2bb4f2d6ee2be3588dd09194ed5d0be85cebb04b3bd3752b",
+      "bytes": 6787,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/clash/core/jni_android.c",
+      "sha256": "64c80fd2bc8862da283890dc318edbcadf8461e17c46b2d4e1d67cb88ec8952f",
+      "bytes": 1966,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/clash/core/jni_android.go",
+      "sha256": "a454269b1721a9b48b6aa6a370f64216a8747d19426f2bebca3dea677cbb6fc8",
+      "bytes": 949,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/clash/go.mod",
+      "sha256": "bb4e072ab64afa811ac315d2f7d60e234f9d3fde99947b24a12dc0cc96592050",
+      "bytes": 8000,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/clash/go.sum",
+      "sha256": "9c4968c9a5fe547242b283f6cf5e18ef86d883ffaf2410cfb2d86d9419f94c77",
+      "bytes": 33308,
       "executable": false
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "8fd435c80a49f899a0d568ab19c54015eb968691bd0eab63e532c797af471fc2",
-      "bytes": 19855,
+      "sha256": "df31ae90f420eaae3aa19d9ea1220a1b68f5ea5775e38d691ef946995d86956f",
+      "bytes": 22533,
       "executable": false
     },
     {
@@ -212,14 +260,14 @@
     },
     {
       "path": "kernel/android-app/res/values-zh/strings.xml",
-      "sha256": "79e2c89c2f76a50868642cac771b01ae4e87045197ea8db33f3c76d4de22b5bd",
-      "bytes": 6871,
+      "sha256": "a6ce57aa676bb33d3346a78a61d17edf3bb50866796cf09c41931df3550a86ab",
+      "bytes": 9638,
       "executable": false
     },
     {
       "path": "kernel/android-app/res/values/strings.xml",
-      "sha256": "0426d40c1aebd9d0281236852ea3f2fa7cda575fb44c1974aa5315669252e1ef",
-      "bytes": 6930,
+      "sha256": "d80bc5cafa4328b961f3ec354d1eb328a2c1a8b5f100308f5324b26ab7133e80",
+      "bytes": 9686,
       "executable": false
     },
     {
@@ -265,6 +313,54 @@
       "executable": false
     },
     {
+      "path": "kernel/android-app/src/org/saplingagent/android/ClashCore.java",
+      "sha256": "1b09521e58727f29fa4341aebf6276423c6b00b7b727beb248eb5ce10faf725f",
+      "bytes": 1154,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/ClashProfiles.java",
+      "sha256": "6826a9f087e00d8e7875b26e30a3eb38257c410309334295bbf44edf6c10025b",
+      "bytes": 7944,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/ClashVpn.java",
+      "sha256": "bb26c96f05e68fd9d598e123227c7527958698766be9ef99f020d7ccfc3573cc",
+      "bytes": 4295,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/ClashVpnService.java",
+      "sha256": "c2ad84dc93d475c453be7569bfb3886275f88e7cab669676b5132d9804509ea0",
+      "bytes": 8360,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/Console.java",
+      "sha256": "0547d07665b404cd0ef2a2740f69f41b954d9232b60bdff7faa5c3da282b87cd",
+      "bytes": 7459,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/ConsoleActivity.java",
+      "sha256": "d9aafe97ad20b187daf477fe04013439b96214bc35be0b3b08e9e7a708d6a087",
+      "bytes": 5971,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/ConsoleStream.java",
+      "sha256": "54e826e65020d35f26aedbdc76a5bd971ec794bb017aa1800b1f51e28750e9ce",
+      "bytes": 1975,
+      "executable": false
+    },
+    {
+      "path": "kernel/android-app/src/org/saplingagent/android/ConsoleText.java",
+      "sha256": "9c75651e8cf0329f4f170934790a571de174a2e52cfb52ff4196874c707f7c49",
+      "bytes": 1849,
+      "executable": false
+    },
+    {
       "path": "kernel/android-app/src/org/saplingagent/android/KernelRefresh.java",
       "sha256": "d98c4348a041b44641c39c94f254f724b64e99d78c5c965229491b4679630ef0",
       "bytes": 10874,
@@ -272,20 +368,20 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/LinuxRuntime.java",
-      "sha256": "b9156e88261389e68faf306df7a52f128bf54d899dc986412d329dfa3396107e",
-      "bytes": 3390,
+      "sha256": "17e49c30ddcf23b963922062c2a54ef744cf0a0e7c530adb0a9640ffbbaa0b1d",
+      "bytes": 4303,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "a85b4bc5fe1b21dec5eddbe976a1d9de1539a8c67ab7b9330a3e83a956ae14de",
-      "bytes": 37473,
+      "sha256": "4bc3aecf63e1679b96f4ff336d38b3645d7ca168afe4e9b890e5b182ccd0379a",
+      "bytes": 39170,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/PhoneBridge.java",
-      "sha256": "e596e88e7b55689bdea1a18caf19213cdd89649be31736f2f7dc002de118d990",
-      "bytes": 12152,
+      "sha256": "d8bf1653dd8a32777db1c1fbf7faf5ac5f4e0656e004c4c8f9288fab1aab88b5",
+      "bytes": 13916,
       "executable": false
     },
     {
@@ -326,14 +422,14 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneRuntime.java",
-      "sha256": "ab0a05a75ee69bfa530a568d53685f84d8b193307d0b1272775e49c1dbd4f23c",
-      "bytes": 9439,
+      "sha256": "5b2ad009538c42da49a0fd21a8fffa03451275ecfe183d4e8ea6a6c271238a44",
+      "bytes": 11587,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneService.java",
-      "sha256": "41d7534d3b4341d663dbac876dc31cbdc755c0ae6ebe71f617ad3981b2ad3ec2",
-      "bytes": 18166,
+      "sha256": "ec98de2daea2f6cc2228a616cac3e39cd2f3d40a0776edbe5afceee2b4c56bfb",
+      "bytes": 18293,
       "executable": false
     },
     {
@@ -349,15 +445,21 @@
       "executable": false
     },
     {
+      "path": "kernel/android-app/src/org/saplingagent/android/VpnActivity.java",
+      "sha256": "da7f70e1163e94d50bc80a6d92f06425a8cfc85066871acb4f1f37fb364bb5d7",
+      "bytes": 15552,
+      "executable": false
+    },
+    {
       "path": "kernel/android-app/standalone/AndroidManifest.xml",
-      "sha256": "5451eeabdd2c0cc5b8223d98e9d022d750e24fb8aff3166c70a42287ebf823c8",
-      "bytes": 2880,
+      "sha256": "b45026d17792ae4bfea821ecc21ea2c3d3e72e7350bc7b354b4b92f8895a6006",
+      "bytes": 3889,
       "executable": false
     },
     {
       "path": "kernel/android-app/standalone/REFERENCES.md",
-      "sha256": "091059c9af72c43be0309d9e4164675a4ec49632e6977198c7fe7bcb39bfb2ad",
-      "bytes": 2180,
+      "sha256": "50d34af3dcb8b26438a5e96939948272d3ff085f105c83365e073a52286e2595",
+      "bytes": 2747,
       "executable": false
     },
     {
@@ -379,9 +481,15 @@
       "executable": false
     },
     {
+      "path": "kernel/android-app/test/ConsoleTest.java",
+      "sha256": "564c9e17fd10d28de3292136ac8f09496d285d89f23ef1a4df78a4c6afa848e7",
+      "bytes": 4340,
+      "executable": false
+    },
+    {
       "path": "kernel/android-app/test/derive-test.sh",
-      "sha256": "668c18e8177c833639084de11c41c0fd63cc584ad6e8e6c41f85d049e5a2b774",
-      "bytes": 5526,
+      "sha256": "aa6c265283f17843aa95509a4bf097e94b7a005b5f8be953e72d01e0b7d5a4d4",
+      "bytes": 5595,
       "executable": true
     },
     {

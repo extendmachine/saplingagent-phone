@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android: a command line in the app (start screen and settings page). The AI can use it too, for example to ping a server, and both see what the other ran. New installs include `ping`, `nslookup`, `dig` and `nc`.
+- Android: a built-in Clash VPN. Import your provider's profile (YAML file or https subscription link), turn it on, choose and test servers.
 - Fix page and phone screenshots never reaching the model with the Codex engine.
 - Android: fix phone control and the AI wake lock staying off when the app is reopened after its 30-minute background stop.
 - Android: while the AI operates another app, a translucent floating window shows what it is doing, with a Stop button. Turn it off on the settings page ("AI floating window").

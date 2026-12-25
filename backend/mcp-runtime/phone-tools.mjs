@@ -86,6 +86,17 @@ export function registerPhoneTools(tool, ToolError, env = process.env) {
     package: z.string().regex(/^[A-Za-z0-9_.]{1,200}$/).optional(), url: z.string().url().max(4000).optional(), purpose,
   }, call('open', 10_000), act);
   tool('phone_apps', 'List launchable apps on the phone with package names and labels.', {}, call('apps'), look);
+
+  const wait = z.number().int().min(1).max(50).optional();
+  tool('console_run', 'Run a command in the app\'s command line, which the user can open and read too. Use it for tests the user should see, for example `ping -c 4 223.5.5.5`, `curl -I https://example.com` or `nslookup example.com`. It is a Bash shell in this Linux system that keeps its folder and variables between commands. Waits up to `wait` seconds (default 20) and returns {running, output, exitCode?, folder?}; running:true means the command goes on: follow it with console_read or end it with console_stop. One command at a time, no input to programs, no full-screen programs.', {
+    command: z.string().min(1).max(20000), wait,
+  }, call('console_run', 60_000), act);
+  tool('console_read', 'Read the newest output of the last command in the app\'s command line, also one the user ran. With `wait`, wait up to that many seconds for it to end.', { wait }, call('console_read', 60_000), look);
+  tool('console_stop', 'Stop the running command in the app\'s command line (Ctrl+C, then by force).', {}, call('console_stop'), act);
+  tool('vpn_status', 'State of the app\'s built-in Clash VPN: {on, starting, profile?, problem?, groups?}. Groups list their servers, the current one (now) and known delays in ms. test: name of a group whose servers to measure first. Only the user can import profiles and turn the VPN on or off, on the VPN page (runtime settings page).', {
+    test: z.string().min(1).max(200).optional(),
+  }, call('vpn_status'), look);
 }
 
-export const PHONE_TOOL_NAMES = ['phone_status', 'phone_open_settings', 'phone_screen', 'phone_screenshot', 'phone_tap', 'phone_swipe', 'phone_scroll', 'phone_type', 'phone_key', 'phone_open', 'phone_apps'];
+export const PHONE_TOOL_NAMES = ['phone_status', 'phone_open_settings', 'phone_screen', 'phone_screenshot', 'phone_tap', 'phone_swipe', 'phone_scroll', 'phone_type', 'phone_key', 'phone_open', 'phone_apps',
+  'console_run', 'console_read', 'console_stop', 'vpn_status'];

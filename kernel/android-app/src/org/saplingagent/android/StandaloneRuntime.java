@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
+import android.net.NetworkCapabilities;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -20,7 +21,9 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -54,25 +57,50 @@ final class StandaloneRuntime {
         clientSecret(context);
         File bridge = phoneBridgeFile(context);
         if (!bridge.exists()) Files.write(bridge.toPath(), new byte[0]);
-        updateResolver(rootfs);
         String inside = "/opt/saplingagent/" + folder;
-        directory(new File(rootfs, inside.substring(1)));
-        for (String mount : Arrays.asList("proc", "dev", "run", "tmp")) directory(new File(rootfs, mount));
-        ProcessBuilder command = new ProcessBuilder(new File(libraries, "libproot.so").getPath(),
-            "--kill-on-exit", "--link2symlink", "-0", "-r", rootfs.getPath(),
-            "-b", "/proc", "-b", "/dev", "-b", project.getPath() + ":" + inside,
+        ProcessBuilder command = linux(rootfs, project,
             "-b", startup.getPath() + ":/run/saplingagent-start.sh",
             "-b", secret.getPath() + ":/run/saplingagent-client-secret",
             "-b", bridge.getPath() + ":/run/saplingagent-phone-bridge", "-w", inside,
             "/usr/bin/env", "-i", "HOME=/root", "LANG=C.UTF-8", "PATH=/usr/local/bin:/usr/bin:/bin",
             "/bin/bash", "/run/saplingagent-start.sh", inside);
+        command.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log));
+        StartupLog.append(context, "Starting the Linux runtime");
+        return command;
+    }
+
+    /**
+     * A shell for the command line, in the same Linux system and project folder but in its own PRoot,
+     * so it also works while the project is stopped. Null before the first start has unpacked them.
+     */
+    ProcessBuilder shell(String directory) throws IOException {
+        File rootfs = new File(files, "debian-v1");
+        File project = new File(files, folder);
+        if (!rootfs.isDirectory() || !project.isDirectory()) return null;
+        // stdbuf: programs write each line at once although there is no terminal.
+        return linux(rootfs, project, "-w", directory == null ? "/opt/saplingagent/" + folder : directory,
+            "/usr/bin/env", "-i", LinuxRuntime.CONSOLE, "HOME=/root", "LANG=C.UTF-8", "TERM=dumb", "PAGER=cat",
+            "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "/usr/bin/stdbuf", "-oL", "/bin/bash", "--noprofile", "--norc").redirectErrorStream(true);
+    }
+
+    private ProcessBuilder linux(File rootfs, File project, String... rest) throws IOException {
+        updateResolver(rootfs);
+        String inside = "/opt/saplingagent/" + folder;
+        directory(new File(rootfs, inside.substring(1)));
+        for (String mount : Arrays.asList("proc", "dev", "run", "tmp")) directory(new File(rootfs, mount));
+        File work = new File(files, ".android-runtime");
+        directory(work);
+        List<String> arguments = new ArrayList<>(Arrays.asList(new File(libraries, "libproot.so").getPath(),
+            "--kill-on-exit", "--link2symlink", "-0", "-r", rootfs.getPath(),
+            "-b", "/proc", "-b", "/dev", "-b", project.getPath() + ":" + inside));
+        arguments.addAll(Arrays.asList(rest));
+        ProcessBuilder command = new ProcessBuilder(arguments);
         Map<String, String> env = command.environment();
         env.put("PROOT_TMP_DIR", work.getPath());
         env.put("PROOT_LOADER", new File(libraries, "libproot_loader.so").getPath());
         env.put("LD_LIBRARY_PATH", libraries.getPath());
-        command.directory(files).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log));
-        StartupLog.append(context, "Starting the Linux runtime");
-        return command;
+        return command.directory(files);
     }
 
     /** App-private secret the WebView presents as a cookie; other apps cannot read it. */
@@ -136,6 +164,17 @@ final class StandaloneRuntime {
         ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
         Network active = manager.getActiveNetwork();
         LinkProperties link = active == null ? null : manager.getLinkProperties(active);
+        if (ClashVpnService.isOurs(link)) {
+            // The VPN answers DNS for every address, but its own address is gone once it is off.
+            link = null;
+            for (Network network : manager.getAllNetworks()) {
+                NetworkCapabilities kind = manager.getNetworkCapabilities(network);
+                if (kind == null || kind.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                    || !kind.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue;
+                link = manager.getLinkProperties(network);
+                if (link != null && !link.getDnsServers().isEmpty()) break;
+            }
+        }
         if (link == null || link.getDnsServers().isEmpty()) return;
         StringBuilder contents = new StringBuilder();
         for (InetAddress address : link.getDnsServers()) {

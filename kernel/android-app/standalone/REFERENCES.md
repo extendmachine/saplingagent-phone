@@ -24,3 +24,11 @@ Source links and versions checked on 2026-12-07.
   Build-Tools 36.0.0 `lib/apksigner.jar`. Checked 2026-12-15, TASK-20261215-001.
   [apksig source](https://android.googlesource.com/platform/tools/apksig/) ·
   [LICENSE](https://android.googlesource.com/platform/tools/apksig/+/refs/heads/main/LICENSE)
+- mihomo v1.19.36 (GPL-3.0) is the core of the Clash VPN, unchanged, built by
+  `../clash/build.sh` with the `cmfa` tag for Android apps without root. Address
+  and site lists: meta-rules-dat, commit `0e965f0` (GPL-3.0). Checked in the
+  downloaded source 2026-12-25, TASK-20261225-004.
+  [mihomo](https://github.com/MetaCubeX/mihomo) ·
+  [meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
+- Android's VPN API was used from the SDK Platform 35 stubs; the page was not
+  opened. [VpnService](https://developer.android.com/reference/android/net/VpnService)

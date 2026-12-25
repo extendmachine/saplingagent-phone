@@ -70,7 +70,8 @@ docker run --rm --platform linux/arm64 --mount "type=bind,src=$libraries,dst=/ap
   -e "FOLDER=$folder" "$image" \
   /bin/bash -euc '
     apt-get update -qq >&2
-    apt-get install -y -qq --no-install-recommends ca-certificates curl git patchelf >&2
+    apt-get install -y -qq --no-install-recommends ca-certificates curl git patchelf \
+      iputils-ping bind9-dnsutils netcat-openbsd >&2
     patchelf --replace-needed libtalloc.so.2 libtalloc.so /apk-libs/libproot.so
     for lib in libproot libtalloc libandroid-shmem; do patchelf --remove-rpath "/apk-libs/$lib.so"; done
     apt-get purge -y -qq patchelf >&2
@@ -110,6 +111,9 @@ docker run --rm --platform linux/arm64 --mount "type=bind,src=$libraries,dst=/ap
       --exclude=./tmp/* --exclude=./usr/local/lib/node_modules/yarn -C / -czf /out/debian.tar.gz .
   '
 cp "$native/standalone/start.sh" "$assets/start.sh"
+bash "$native/clash/build.sh" "$stage/clash"
+cp "$stage/clash/libsaplingclash.so" "$libraries/"
+cp "$stage/clash/licenses.txt" "$assets/"
 SAPLING_ANDROID_STANDALONE_PAYLOAD="$payload" bash "$native/build.sh" "$folder" "$output"
 output_dir="$(cd "$(dirname "$output")" && pwd -P)"
 (cd "$output_dir" && shasum -a 256 "$(basename "$output")") > "$output.sha256"

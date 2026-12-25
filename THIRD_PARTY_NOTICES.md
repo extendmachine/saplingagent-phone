@@ -26,6 +26,8 @@ User-generated code and applications are not automatically relicensed by this pr
 
 - **Claude Agent SDK 0.3.296 and its native platform packages** (`@anthropic-ai/claude-agent-sdk`): Anthropic. SDK use is governed by Anthropic Commercial Terms, with individual dependency licensing as supplied by the packages. This project's MIT license does not replace those terms or grant authentication rights. Official overview/terms entry: https://code.claude.com/docs/en/agent-sdk/overview ; package: https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk . Native binaries are installed locally by npm and are not bundled into the source ZIP.
 
+- **mihomo** (v1.19.36) and **meta-rules-dat** (commit `0e965f0`): MetaCubeX and contributors, GNU General Public License 3.0. `kernel/android-app/clash/build.sh` downloads them to build the Clash core of the standalone Android app's VPN; their source is not in this repository. This project's own source stays under MIT, but an APK built with the core, including apps packaged on the phone from it, may only be passed on under GPL-3.0 with its source code. The license texts of the core and its Go modules are in the APK (`assets/licenses.txt`, shown on the VPN page). Source and licenses: https://github.com/MetaCubeX/mihomo , https://github.com/MetaCubeX/meta-rules-dat (checked 2026-12-25).
+
 - **apksig** (Android SDK Build-Tools 36.0.0): The Android Open Source Project, Apache License 2.0. It is compiled into the Android APKs to sign apps packaged on the phone. Source and license: https://android.googlesource.com/platform/tools/apksig/ (checked 2026-12-15).
 
 ## Project-local Go toolchain

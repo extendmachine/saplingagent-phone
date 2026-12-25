@@ -18,7 +18,8 @@ mkdir -p "$payload/assets/empty" "$payload/lib/arm64-v8a"
 tar -czf "$payload/assets/debian.tar.gz" -C "$payload/assets/empty" .
 cp "$payload/assets/debian.tar.gz" "$payload/assets/project.tar.gz"
 printf '#!/bin/bash\n' > "$payload/assets/start.sh"
-for lib in libproot libproot_loader libtalloc libandroid-shmem; do printf 'ELF' > "$payload/lib/arm64-v8a/$lib.so"; done
+printf 'licenses\n' > "$payload/assets/licenses.txt"
+for lib in libproot libproot_loader libtalloc libandroid-shmem libsaplingclash; do printf 'ELF' > "$payload/lib/arm64-v8a/$lib.so"; done
 SAPLING_ANDROID_STANDALONE_PAYLOAD="$payload" bash "$native/build.sh" Saplingagent "$work/base.apk" >/dev/null
 
 password=test-only-password

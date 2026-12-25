@@ -272,6 +272,13 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261225-004 — Command line and Clash VPN in the Android app
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-25: a command line in the app that the AI may use for its own tests, and a built-in Clash VPN into which users import their profile. Android only.
+- Scope: kernel/android-app, backend/mcp-runtime (phone-tools, tests, CONTRACT, SERVICE), kernel/manifest.json, THIRD_PARTY_NOTICES.md, CHANGELOG.md, TODO.md.
+- Out of scope: the iOS project, release branch/tag, GitHub Releases.
+- Status: implemented; checks and open points in TODO.md. Human acceptance not performed.
+
 ### TASK-20261225-003 — Move the iOS edition to its own project
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-25: everything for iOS belongs in `../25.3.2 手机版本-ios`; it had been developed here in `kernel/ios-app` by mistake.

@@ -241,6 +241,18 @@ public final class MainActivity extends Activity {
             pack.setText(R.string.package_app);
             pack.setOnClickListener(view -> AppPackager.begin(this));
             screen.addView(pack, new LinearLayout.LayoutParams(-2, -2));
+            // Both also work while the project does not start.
+            LinearLayout tools = new LinearLayout(this);
+            tools.setGravity(Gravity.CENTER);
+            Button console = new Button(this);
+            console.setText(R.string.console_title);
+            console.setOnClickListener(view -> startActivity(new Intent(this, ConsoleActivity.class)));
+            tools.addView(console);
+            Button vpn = new Button(this);
+            vpn.setText(R.string.vpn_title);
+            vpn.setOnClickListener(view -> startActivity(new Intent(this, VpnActivity.class)));
+            tools.addView(vpn);
+            screen.addView(tools);
         }
         if (standalone) screen.addView(makeLogPanel(), new LinearLayout.LayoutParams(-1, 0, 1f));
         if (!standalone) {
@@ -673,7 +685,7 @@ public final class MainActivity extends Activity {
             String picker = selectSheet();
             if (picker != null && inApp(address)) view.evaluateJavascript("(" + picker + ")(document);", null);
             if (!standalone || !"/__saplingagent/runtime".equals(address.getPath())) return;
-            view.evaluateJavascript("(function(label,onLabel,offLabel,windowOn,windowOff){var b=document.getElementById('package-app');"
+            view.evaluateJavascript("(function(label,onLabel,offLabel,windowOn,windowOff,consoleLabel,vpnLabel){var b=document.getElementById('package-app');"
                 + "if(!b){var a=document.querySelector('.actions');if(!a)return;b=document.createElement('button');"
                 + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"
                 + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};"
@@ -684,12 +696,18 @@ public final class MainActivity extends Activity {
                 + "var show=function(){var v=window.SaplingagentAndroid[get]();k.textContent=v?on:off;k.setAttribute('aria-pressed',String(v));};"
                 + "k.onclick=function(){window.SaplingagentAndroid[set](!window.SaplingagentAndroid[get]());show();};show();};"
                 + "add('keep-resident','keepResident','setKeepResident',onLabel,offLabel);"
-                + "add('floating-window','floatingWindow','setFloatingWindow',windowOn,windowOff);})("
+                + "add('floating-window','floatingWindow','setFloatingWindow',windowOn,windowOff);"
+                + "var open=function(id,name,text){if(document.getElementById(id))return;var k=document.createElement('button');"
+                + "k.id=id;k.type='button';k.className=b.className;k.textContent=text;"
+                + "k.onclick=function(){window.SaplingagentAndroid[name]();};b.parentNode.appendChild(k);};"
+                + "open('open-console','openConsole',consoleLabel);open('open-vpn','openVpn',vpnLabel);})("
                 + org.json.JSONObject.quote(getString(R.string.package_app)) + ","
                 + org.json.JSONObject.quote(getString(R.string.keep_resident_on)) + ","
                 + org.json.JSONObject.quote(getString(R.string.keep_resident_off)) + ","
                 + org.json.JSONObject.quote(getString(R.string.floating_window_on)) + ","
-                + org.json.JSONObject.quote(getString(R.string.floating_window_off)) + ")", null);
+                + org.json.JSONObject.quote(getString(R.string.floating_window_off)) + ","
+                + org.json.JSONObject.quote(getString(R.string.console_title)) + ","
+                + org.json.JSONObject.quote(getString(R.string.vpn_title)) + ")", null);
         }
 
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -780,6 +798,15 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface public void setFloatingWindow(boolean on) {
             PhoneOverlay.setEnabled(MainActivity.this, on);
+        }
+
+        /** The command line and the VPN page. They only open; the user acts there. */
+        @JavascriptInterface public void openConsole() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, ConsoleActivity.class)));
+        }
+
+        @JavascriptInterface public void openVpn() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, VpnActivity.class)));
         }
 
         @JavascriptInterface public void packageApp() {

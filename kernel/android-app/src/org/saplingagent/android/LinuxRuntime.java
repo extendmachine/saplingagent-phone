@@ -22,7 +22,28 @@ final class LinuxRuntime {
     private static final long GRACE_MS = 8_000;
     private static final long KILL_MS = 3_000;
 
+    /** Marks the command line's PRoot, which end() leaves alone. */
+    static final String CONSOLE = "SAPLING_CONSOLE=1";
+    private static final String PROJECT = ":/run/saplingagent-start.sh";
+
     private LinuxRuntime() { }
+
+    /** Sends a signal to what the command line's shell is running, not to the shell itself. */
+    static void signalConsoleCommand(int signal) {
+        for (int root : roots(CONSOLE)) for (int shell : children(root)) signalBelow(shell, signal);
+    }
+
+    private static void signalBelow(int parent, int signal) {
+        for (int child : children(parent)) {
+            signalBelow(child, signal);
+            Process.sendSignal(child, signal);
+        }
+    }
+
+    /** Ends the command line with everything it runs. */
+    static void endConsole() {
+        for (int root : roots(CONSOLE)) Process.sendSignal(root, OsConstants.SIGQUIT);
+    }
 
     /** Blocks until the runtime has ended; returns at once when none is running. Not for the main thread. */
     static synchronized void end() throws InterruptedException {
@@ -49,14 +70,16 @@ final class LinuxRuntime {
         return true;
     }
 
-    /** This app's PRoot processes that run the project. Android shows an app only its own processes. */
-    private static List<Integer> roots() {
+    private static List<Integer> roots() { return roots(PROJECT); }
+
+    /** This app's PRoot processes with that argument. Android shows an app only its own processes. */
+    private static List<Integer> roots(String argument) {
         List<Integer> found = new ArrayList<>();
         for (int pid : pids()) {
             String command = read(pid, "cmdline");
             int end = command.indexOf('\0');
             if (end > 0 && command.substring(0, end).endsWith("/libproot.so")
-                && command.contains(":/run/saplingagent-start.sh\0")) found.add(pid);
+                && command.contains(argument + "\0")) found.add(pid);
         }
         return found;
     }
