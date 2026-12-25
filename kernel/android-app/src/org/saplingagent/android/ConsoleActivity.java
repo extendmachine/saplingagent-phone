@@ -74,10 +74,12 @@ public final class ConsoleActivity extends Activity {
         input.setHint("ping -c 4 223.5.5.5");
         input.setContentDescription(getString(R.string.console_input));
         // No capitals, corrections or suggestions; Enter runs the command, pasted lines stay lines.
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        // The address type opens Chinese keyboards in English. A password type does too, but
+        // ColorOS then blacks out every screenshot of the page.
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         input.setHorizontallyScrolling(false);
         input.setMaxLines(6);
-        input.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        input.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_FORCE_ASCII);
         input.setOnEditorActionListener((view, action, event) -> {
             if (event == null || event.getAction() == android.view.KeyEvent.ACTION_DOWN) runTyped();
             return true;
