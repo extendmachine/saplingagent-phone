@@ -283,7 +283,7 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-25: everything for iOS belongs in `../25.3.2 手机版本-ios`; it had been developed here in `kernel/ios-app` by mistake.
 - Scope: remove kernel/ios-app and its mentions here; kernel/manifest.json. The history of the folder was taken along; the commits here stay.
-- Status: moved; all open iOS work continues in the new project. Not pushed: waiting for the owner to decide where the iOS source goes online. Human acceptance not performed.
+- Status: moved; all open iOS work continues in the new project. The removal was pushed on 2026-12-25 together with TASK-20261225-004, before the owner had decided where the iOS source goes online; until then it is online only in this repository's history (up to 5902b13). Human acceptance not performed.
 
 ### TASK-20261225-001 — Clash profiles in the iOS edition's own VPN
 

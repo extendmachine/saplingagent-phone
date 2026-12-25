@@ -182,7 +182,7 @@
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "22c1bdfe27a7fb2e7fa90c78329efcb6f27083db77873457c0026b3b202297de",
+      "sha256": "1e4c561e2f69617bb99ff0d7338cbeb31fa5d6181ab3fc746f840f34848187dc",
       "bytes": 5871,
       "executable": false
     },
@@ -344,8 +344,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/ConsoleActivity.java",
-      "sha256": "102b7bacf7a0d3676ad958b43012799363ab42b348f64c4149871d4a8de051e7",
-      "bytes": 6161,
+      "sha256": "ed4e8dcf56bd09e6df018ae66ca9de5cb430c05362d51fb146952f8480eb4699",
+      "bytes": 6842,
       "executable": false
     },
     {

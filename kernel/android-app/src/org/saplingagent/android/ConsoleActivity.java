@@ -27,6 +27,8 @@ public final class ConsoleActivity extends Activity {
     private EditText input;
     private Button run;
     private boolean drawing;
+    /** The next drawing shows the newest lines, wherever the page was. */
+    private boolean toEnd;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -61,6 +63,11 @@ public final class ConsoleActivity extends Activity {
         output.setTextIsSelectable(true);
         output.setPadding(dp(12), dp(6), dp(12), dp(6));
         scroll.addView(output);
+        // The keyboard makes the page smaller: the last lines stay visible.
+        scroll.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top < oldBottom - oldTop && scroll.getScrollY() + oldBottom - oldTop >= output.getHeight() - dp(40))
+                scroll.post(() -> scroll.scrollTo(0, output.getHeight()));
+        });
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         LinearLayout line = new LinearLayout(this);
@@ -97,6 +104,7 @@ public final class ConsoleActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         console.observe(this::changed);
+        toEnd = true;
         draw();
     }
 
@@ -109,6 +117,7 @@ public final class ConsoleActivity extends Activity {
         String typed = input.getText().toString();
         if (typed.trim().isEmpty() || console.busy()) return;
         input.setText("");
+        toEnd = true;
         try {
             console.run(typed, null);
         } catch (IOException failure) {
@@ -135,10 +144,12 @@ public final class ConsoleActivity extends Activity {
 
     private void draw() {
         drawing = false;
-        boolean atEnd = scroll.getScrollY() + scroll.getHeight() >= output.getHeight() - dp(40);
+        boolean atEnd = toEnd || scroll.getScrollY() + scroll.getHeight() >= output.getHeight() - dp(40);
         String text = console.text();
         output.setText(text.isEmpty() ? getString(R.string.console_hint) : text);
         run.setText(console.busy() ? R.string.console_stop : R.string.console_run);
+        toEnd = false;
+        // After the new text has its size; right away the scroll view still knows the old one.
         if (atEnd) scroll.post(() -> scroll.scrollTo(0, output.getHeight()));
     }
 

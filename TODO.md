@@ -2,10 +2,10 @@
 
 ## Command line and Clash VPN in the Android app — TASK-20261225-004
 
-- 2026-12-25, Claude Code, `main`. Owner request: a command line that the AI may use for its own tests, and a Clash VPN that runs the user's imported profile. Launcher revision 6 (versionCode 1000406). Described in `kernel/android-app/README.md`.
+- 2026-12-25, Claude Code, `main`. Owner request: a command line that the AI may use for its own tests, and a Clash VPN that runs the user's imported profile. Launcher revision 7 (versionCode 1000407). Described in `kernel/android-app/README.md`.
 - Checks: `ConsoleTest`, packaging test (derive-test), MCP 9/9, Clash core tests. On an Android 15 ARM64 emulator with a fresh install: ping, nslookup, Stop (also for a loop of the shell itself), folder and exit codes kept; a wrong profile shows its reason; with a test proxy on the Mac foreign traffic went through the proxy and Chinese sites directly, also from the command line; server choice, speed test; killing the VPN process left the project running and the network working; Grok ran ping by itself with the VPN on.
-- 2026-12-25, OPPO PGKM10 (Android 15): fresh install of 1000405 starts, ping 127.0.0.1 works in the command line. Revision 6 fixes its input: the page came out black in screenshots; keyboards open in English. The phone had no network, so real pings, the VPN and an AI run are still open there.
-- Not verified: on a real phone the points above, the owner's own profile, a subscription link, switching between Wi-Fi and mobile data, long use and battery, UDP and IPv6 through a proxy, an app packaged on the phone. Ping times to other hosts are wrong on the emulator, also with Android's own ping.
+- 2026-12-25, OPPO PGKM10 (Android 15, Wi-Fi), fresh install: ping 223.5.5.5 66/66 at 24 ms on average, Stop, nslookup; Grok pinged baidu.com by itself through the command line; VPN with a test profile: import, consent, one site through the proxy and the others directly, speed test, turning off, network afterwards. Fixed there: black screenshots of the command line, Chinese keyboard mode, newest lines hidden after reopening or behind the keyboard.
+- Not verified: the owner's own profile, a subscription link, switching between Wi-Fi and mobile data, long use and battery, UDP and IPv6 through a proxy, an app packaged on the phone. Ping times to other hosts are wrong on the emulator, also with Android's own ping.
 - An APK update keeps the installed Linux system and MCP files: older installs lack ping (see README) and the AI's `console_*` tools. A fresh install has both.
 - Before a public APK: it contains the GPL-3.0 Clash core, so it must be passed on under GPL-3.0 with its source: publish the exact commit it was built from, and say so in the release notes.
 
