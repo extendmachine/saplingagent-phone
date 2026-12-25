@@ -1,5 +1,13 @@
 # Current progress of SeedAgent
 
+## Command line and Clash VPN in the Android app — TASK-20261225-004
+
+- 2026-12-25, Claude Code, `main`. Owner request: a command line that the AI may use for its own tests, and a Clash VPN that runs the user's imported profile. Launcher revision 5 (versionCode 1000405). Described in `kernel/android-app/README.md`.
+- Checks: `ConsoleTest`, packaging test (derive-test), MCP 9/9, Clash core tests. On an Android 15 ARM64 emulator with a fresh install: ping, nslookup, Stop (also for a loop of the shell itself), folder and exit codes kept; a wrong profile shows its reason; with a test proxy on the Mac foreign traffic went through the proxy and Chinese sites directly, also from the command line; server choice, speed test; killing the VPN process left the project running and the network working; Grok ran ping by itself with the VPN on.
+- Not verified: a real phone (it was not connected), the owner's own profile, a subscription link, switching between Wi-Fi and mobile data, long use and battery, UDP and IPv6 through a proxy, an app packaged on the phone. Ping times to other hosts are wrong on the emulator, also with Android's own ping.
+- An APK update keeps the installed Linux system and MCP files: older installs lack ping (see README) and the AI's `console_*` tools. A fresh install has both.
+- Before a public APK: it contains the GPL-3.0 Clash core, so it must be passed on under GPL-3.0 with its source (this repository is private so far).
+
 ## Android floating window while the AI operates other apps — TASK-20261224-004
 
 - 2026-12-24, Claude Code, `main`. Owner request: show in a transparent window what the AI does outside the app, only while it runs, with a switch in settings to turn it off. Done as described in `kernel/android-app/README.md` ("Floating window"); launcher revision 3 (versionCode 1000403).

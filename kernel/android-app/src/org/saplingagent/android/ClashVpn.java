@@ -22,13 +22,26 @@ final class ClashVpn {
     private final Context context;
     private IBinder service;
 
-    private ClashVpn(Context context) {
-        this.context = context;
-        // Without BIND_AUTO_CREATE this only follows the service: it never starts or keeps it.
-        context.bindService(new Intent(context, ClashVpnService.class).setAction(ClashVpnService.CONTROL), new ServiceConnection() {
-            @Override public void onServiceConnected(ComponentName name, IBinder binder) { connected(binder); }
-            @Override public void onServiceDisconnected(ComponentName name) { connected(null); }
-        }, 0);
+    private ServiceConnection connection;
+
+    private ClashVpn(Context context) { this.context = context; }
+
+    /**
+     * Without BIND_AUTO_CREATE this only finds a running service: it never starts or keeps it. Android
+     * does not renew such a binding for the service's next process, so each look makes a new one.
+     */
+    private synchronized IBinder find() throws InterruptedException {
+        if (exists()) return service;
+        service = null;
+        if (connection != null) context.unbindService(connection);
+        ServiceConnection made = new ServiceConnection() {
+            @Override public void onServiceConnected(ComponentName name, IBinder binder) { connected(this, binder); }
+            @Override public void onServiceDisconnected(ComponentName name) { connected(this, null); }
+        };
+        connection = made;
+        context.bindService(new Intent(context, ClashVpnService.class).setAction(ClashVpnService.CONTROL), made, 0);
+        if (service == null) wait(300);
+        return service;
     }
 
     static synchronized ClashVpn of(Context context) {
@@ -36,7 +49,11 @@ final class ClashVpn {
         return shared;
     }
 
-    private synchronized void connected(IBinder binder) { service = binder; }
+    private synchronized void connected(ServiceConnection from, IBinder binder) {
+        if (from != connection) return;
+        service = binder;
+        notifyAll();
+    }
 
     static void start(Context context) { context.startForegroundService(new Intent(context, ClashVpnService.class)); }
 
@@ -44,7 +61,7 @@ final class ClashVpn {
         if (exists()) context.startService(new Intent(context, ClashVpnService.class).setAction(ClashVpnService.STOP));
     }
 
-    /** Whether the service is there: on, starting or stopping. */
+    /** Whether the service was there at the last look: on, starting or stopping. Does not block. */
     synchronized boolean exists() { return service != null && service.isBinderAlive(); }
 
     /** {on, starting, profile?, problem?} */
@@ -86,7 +103,12 @@ final class ClashVpn {
 
     private String ask(byte[] request) throws IOException {
         IBinder binder;
-        synchronized (this) { binder = service; }
+        try {
+            binder = find();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted.");
+        }
         if (binder == null) throw new IOException("The VPN is off.");
         Parcel data = Parcel.obtain(), reply = Parcel.obtain();
         try {

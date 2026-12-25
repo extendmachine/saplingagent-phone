@@ -42,7 +42,7 @@ final class LinuxRuntime {
 
     /** Ends the command line with everything it runs. */
     static void endConsole() {
-        for (int root : roots(CONSOLE)) Process.sendSignal(root, OsConstants.SIGQUIT);
+        for (int root : roots(CONSOLE)) for (int shell : children(root)) Process.killProcess(shell);
     }
 
     /** Blocks until the runtime has ended; returns at once when none is running. Not for the main thread. */
@@ -51,8 +51,8 @@ final class LinuxRuntime {
         if (roots.isEmpty()) return;
         for (int root : roots) for (int child : children(root)) Process.sendSignal(child, OsConstants.SIGTERM);
         if (ended(GRACE_MS)) { Log.i(TAG, "Linux runtime stopped"); return; }
-        // PRoot handles SIGQUIT by killing everything it runs.
-        for (int root : roots()) Process.sendSignal(root, OsConstants.SIGQUIT);
+        // Without its first process PRoot (--kill-on-exit) ends the others and itself.
+        for (int root : roots()) for (int child : children(root)) Process.killProcess(child);
         if (ended(KILL_MS)) { Log.w(TAG, "Linux runtime stopped after the grace period"); return; }
         for (int root : roots()) {
             for (int child : children(root)) Process.killProcess(child);

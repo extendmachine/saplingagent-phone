@@ -205,7 +205,8 @@ core as an Android VPN. Android asks for permission the first time.
 
 PRoot ignores SIGTERM, so `Process.destroy()` does not end the project.
 `LinuxRuntime.end()` asks the project's launcher to stop, waits 8 seconds, then
-sends PRoot SIGQUIT, which ends everything it runs. It runs when the service
+kills PRoot's first process, which ends everything PRoot runs (Android blocks
+SIGQUIT in an app's child processes, so PRoot never receives it). It runs when the service
 stops (30 minutes in the background, or Stop in the notification) and before
 every start. Without it a reopened app found the old project, its new service
 exited, and phone control and the AI wake lock stayed off.

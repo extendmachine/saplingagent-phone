@@ -236,8 +236,8 @@
     },
     {
       "path": "kernel/android-app/README.md",
-      "sha256": "df31ae90f420eaae3aa19d9ea1220a1b68f5ea5775e38d691ef946995d86956f",
-      "bytes": 22533,
+      "sha256": "db5e83f04d5ec4d0ba27ba6d4ac97d7c4772f4311c1f6106631718f9b01c5f07",
+      "bytes": 22625,
       "executable": false
     },
     {
@@ -326,8 +326,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/ClashVpn.java",
-      "sha256": "bb26c96f05e68fd9d598e123227c7527958698766be9ef99f020d7ccfc3573cc",
-      "bytes": 4295,
+      "sha256": "2cb1af5dbea989428295115e43ed9ef04927945f46b7f5c450cd970efc8ad242",
+      "bytes": 5083,
       "executable": false
     },
     {
@@ -368,8 +368,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/LinuxRuntime.java",
-      "sha256": "17e49c30ddcf23b963922062c2a54ef744cf0a0e7c530adb0a9640ffbbaa0b1d",
-      "bytes": 4303,
+      "sha256": "fe33117d4686bb2197b2dbb86bfc5cd53da3c5c7191094156479d0bfebb3c59d",
+      "bytes": 4355,
       "executable": false
     },
     {
@@ -428,8 +428,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneService.java",
-      "sha256": "ec98de2daea2f6cc2228a616cac3e39cd2f3d40a0776edbe5afceee2b4c56bfb",
-      "bytes": 18293,
+      "sha256": "69fc64d71bca9f4a9c85d74f7055a8c67c5cb365931bb0704e2c6f522909541e",
+      "bytes": 18206,
       "executable": false
     },
     {

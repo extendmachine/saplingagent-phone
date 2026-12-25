@@ -182,7 +182,6 @@ public final class StandaloneService extends Service {
         StandaloneRuntime.clearPhoneBridgePort(this);
         PhoneBridge bridge = null;
         try {
-            ClashVpn.of(this); // Follows the VPN from now on, so vpn_status knows it.
             bridge = new PhoneBridge(this, StandaloneRuntime.clientSecret(this));
             int port = bridge.start();
             synchronized (lifecycle) {
