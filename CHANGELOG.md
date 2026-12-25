@@ -2,11 +2,9 @@
 
 ## Unreleased
 
-- iOS: the built-in VPN can also run your own Clash profile (YAML file or subscription link), so the proxy and phone control work at the same time.
 - Fix page and phone screenshots never reaching the model with the Codex engine.
 - Android: fix phone control and the AI wake lock staying off when the app is reopened after its 30-minute background stop.
 - Android: while the AI operates another app, a translucent floating window shows what it is doing, with a Stop button. Turn it off on the settings page ("AI floating window").
-- Add a native iOS edition in `kernel/ios-app/`, built from source with Xcode: chat with any Anthropic- or OpenAI-compatible model, let the AI change your page with version history, and let it operate other apps. On iOS 27 phone control runs on the phone alone after one setup: the app pairs with the phone and reaches it through a loopback VPN, which is built in when the app is signed with a paid developer account and otherwise comes from Clash Mi, using the driver of the open-source project Pinky. It reads Flutter apps, falls back to text recognition, and checks the screen again right before each tap. The older way from a Mac remains as `run.sh control`. The layout follows the Android edition, and a floating window shows progress while the AI works in other apps. The app asks before sending data to an AI service for the first time, and `publish.sh` makes a TestFlight build without phone control. Phone control that was stopped with the volume buttons can be turned on again in the app, and it restarts by itself after being closed. Phone control without a Mac was tried on one iPhone 17 Pro (iOS 27.2.1).
 
 ## 1.0.4 — Android standalone app and phone control (2026-12-09)
 

@@ -87,7 +87,7 @@ The build prepares all dependencies at the app's in-phone path, so the result st
 | --- | --- |
 | `front/` | The chat page and the app you grow from it |
 | `backend/` | Agent runtime, workspace, app builder and MCP tools (including the `phone_*` tools) |
-| `kernel/` | Installation, restart, AI configuration and engines; `kernel/android-app/` is the Android app, `kernel/ios-app/` the native [iOS edition](kernel/ios-app/README.md) (built from source with Xcode) |
+| `kernel/` | Installation, restart, AI configuration and engines; `kernel/android-app/` is the Android app |
 | `docs/` | Human-readable guides |
 
 Every release ships the four source packages (macOS, GNU/Linux, Windows, Android Termux) and the standalone APK, each with a SHA-256 file, built from the release commit. See [CHANGELOG](CHANGELOG.md) and [release rules](contracts/release.md).

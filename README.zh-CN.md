@@ -87,7 +87,7 @@ adb install -r dist/Saplingagent-Android-Standalone.apk
 | --- | --- |
 | `front/` | 聊天页面，以及从它成长出来的应用 |
 | `backend/` | Agent 运行时、工作区、应用构建器和 MCP 工具（包括 `phone_*` 工具） |
-| `kernel/` | 安装、重启、AI 配置和引擎；`kernel/android-app/` 是安卓应用，`kernel/ios-app/` 是原生 [iOS 版](kernel/ios-app/README.md)（用 Xcode 从源码构建） |
+| `kernel/` | 安装、重启、AI 配置和引擎；`kernel/android-app/` 是安卓应用 |
 | `docs/` | 面向使用者的说明文档 |
 
 每次发布都包含四个源码包（macOS、GNU/Linux、Windows、安卓 Termux）和独立版 APK，各附 SHA-256 文件，均由发布提交构建。参见 [CHANGELOG](CHANGELOG.md) 和[发布规则](contracts/release.md)。

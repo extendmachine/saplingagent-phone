@@ -150,7 +150,3 @@ Existing projects have a separate AI-only configuration entry from runtime Setti
 ## Current shared tool runtime (2026-11-03)
 
 TASK-20261103-001 supersedes historical project-local-tool-only statements for third-party Node/npm, Codex/Claude/OpenCode programs, engine SDKs, Go and their download cache. Installation detects compatible local programs, otherwise uses a per-user versioned shared library. Native launch, repair and full app/backend restart resolve the same bindings. Project credentials/sessions/config/data/logs/build output remain local. Portable mode is available. See kernel/tooling/CONTRACT.md (from the project root), rule11 and docs/shared-runtime.html. Shared tools were introduced in kernel 1.0.0. Native Windows acceptance is tracked separately.
-
-The iOS edition is installed from a Mac with `bash kernel/ios-app/run.sh`, which signs
-it with the user's own Apple account. See the [iOS guide](ios-app/README.md),
-which also covers TestFlight builds with `publish.sh`.

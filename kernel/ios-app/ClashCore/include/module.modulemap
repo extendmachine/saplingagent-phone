@@ -1,8 +1,0 @@
-module SaplingClash {
-    header "SaplingClash.h"
-    link "saplingclash"
-    link "resolv"
-    link framework "CoreFoundation"
-    link framework "Security"
-    export *
-}

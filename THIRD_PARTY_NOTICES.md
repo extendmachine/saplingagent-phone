@@ -28,10 +28,6 @@ User-generated code and applications are not automatically relicensed by this pr
 
 - **apksig** (Android SDK Build-Tools 36.0.0): The Android Open Source Project, Apache License 2.0. It is compiled into the Android APKs to sign apps packaged on the phone. Source and license: https://android.googlesource.com/platform/tools/apksig/ (checked 2026-12-15).
 
-- **Pinky** (commit `31357d6`): DIYgod and contributors, Apache License 2.0. `kernel/ios-app/PhoneCore/build.sh` downloads it to build phone control into iOS apps that you install yourself; its source is not in this repository, and TestFlight builds contain it only with `SAPLING_PHONE_CONTROL=1`. Anyone who distributes an app built with it must include its license and those of the Go modules it uses; `publish.sh` puts these texts into the app. Source and license: https://github.com/DIYgod/pinky (checked 2026-12-24).
-
-- **mihomo** (v1.19.36) and **meta-rules-dat** (commit `0e965f0`): MetaCubeX and contributors, GNU General Public License 3.0. `kernel/ios-app/ClashCore/build.sh` downloads them to build the Clash core into the VPN extension of iOS apps signed with a paid account; their source is not in this repository, and TestFlight builds contain them only with `SAPLING_PHONE_CONTROL=1`. This project's own source stays under MIT, but an app built with the core may only be passed on under GPL-3.0 with its source code. The App Store's terms are widely considered incompatible with that license. Source and licenses: https://github.com/MetaCubeX/mihomo and https://github.com/MetaCubeX/meta-rules-dat (checked 2026-12-25).
-
 ## Project-local Go toolchain
 
 Customer launcher compilation downloads official Go1.27.2 archives from https://go.dev/dl/ with pinned SHA256 verification. Go uses its BSD-style license; the downloaded distribution includes its LICENSE/PATENTS and remains in the customer's .runtime directory. The source package ships launcher source and checksum metadata, not a Go distribution or customer-generated executable. See kernel/launcher/REFERENCES.md.
