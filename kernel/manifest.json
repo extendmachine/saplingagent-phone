@@ -1052,14 +1052,20 @@
     },
     {
       "path": "kernel/ios-app/App/Localizable.xcstrings",
-      "sha256": "9cba1e6fc1bafe416487da187f239f0bbcb580ba4008802c98bce0eb7ccd1ac1",
-      "bytes": 37013,
+      "sha256": "dc3baf3f1f9c06ef84f30a7d3f3deec34861a41d438c556fff08a7cd43fea08d",
+      "bytes": 41486,
       "executable": false
     },
     {
       "path": "kernel/ios-app/App/Phone/BackgroundKeeper.swift",
       "sha256": "c18d539147e073a0b963e43c240c7c1e99f2fdc348926994cac2b923253bd7c4",
       "bytes": 2165,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Phone/ClashProfiles.swift",
+      "sha256": "e1505b2704eb22c67e8e1e175bc000a90a21adc96c70e27f3222527acf3723a5",
+      "bytes": 4902,
       "executable": false
     },
     {
@@ -1070,8 +1076,8 @@
     },
     {
       "path": "kernel/ios-app/App/Phone/LoopbackVPN.swift",
-      "sha256": "ec0ba55049c08caea83beeba782ec2fc2509a2c0f453b9a2710b9feebb3fb63c",
-      "bytes": 3671,
+      "sha256": "3b842f3f52e6b782b8725681b180ae271743c97aa0ed2e6b03f10fbd00b24215",
+      "bytes": 5446,
       "executable": false
     },
     {
@@ -1142,8 +1148,14 @@
     },
     {
       "path": "kernel/ios-app/App/Views/PhoneSettings.swift",
-      "sha256": "6040f0a92eac955eda12cbdd9867b92d02a8a269cbe1214a19e8c408b6dc8a17",
-      "bytes": 6873,
+      "sha256": "9a8abc48b4659010bc78984f311220f7c3ae9b074c075d503b5cb23c84dadd44",
+      "bytes": 6966,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/App/Views/ProxySettings.swift",
+      "sha256": "81c966fd3f918b12deb38620c488447ab29686e875246bb18d7c97a2533d152d",
+      "bytes": 6662,
       "executable": false
     },
     {
@@ -1165,6 +1177,54 @@
       "executable": false
     },
     {
+      "path": "kernel/ios-app/ClashCore/build.sh",
+      "sha256": "bd62302ab3c546116882401332812256ee9d2f009378662cb940def96ece4fb9",
+      "bytes": 2360,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/ClashCore/core/clash_test.go",
+      "sha256": "772b48fa0636f41637f394b1f1da0ac0988e87cf82a19fa600d73e9d75c76b25",
+      "bytes": 3140,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/ClashCore/core/clash.go",
+      "sha256": "82fa4b226c0daa00cff91acfb96916f901136b03cc7fc2fa62db9785d3a60a6b",
+      "bytes": 8174,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/ClashCore/core/main.go",
+      "sha256": "e0f300ab344bc759459ce54b0ab5d1cb079700320db579495051c08460981886",
+      "bytes": 2151,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/ClashCore/go.mod",
+      "sha256": "e376202a42dc6fd1b5fc73e8cfc67d3b834594df0f5a25db40d337711d21bd5f",
+      "bytes": 7992,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/ClashCore/go.sum",
+      "sha256": "9c4968c9a5fe547242b283f6cf5e18ef86d883ffaf2410cfb2d86d9419f94c77",
+      "bytes": 33308,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/ClashCore/include/module.modulemap",
+      "sha256": "6cd32816515c061a4ce33e54044747e7073fd0cd35acc4fdf117bd4557753018",
+      "bytes": 173,
+      "executable": false
+    },
+    {
+      "path": "kernel/ios-app/ClashCore/include/SaplingClash.h",
+      "sha256": "5b3895e8b4738c1f2d199a18a0cd1a8c7f005916d92b3c7848683001a4905bf9",
+      "bytes": 379,
+      "executable": false
+    },
+    {
       "path": "kernel/ios-app/Config/App-Info.plist",
       "sha256": "14129262cea1e074193da93b4ac34afc07aec5421e8962dbc68aefa0f1f4dc69",
       "bytes": 787,
@@ -1172,8 +1232,8 @@
     },
     {
       "path": "kernel/ios-app/Config/Base.xcconfig",
-      "sha256": "11099e95c1d3348fb6f522b7a38d5af05fde895eb66246c331fa416309c0b0af",
-      "bytes": 1626,
+      "sha256": "6aa20424bde56755d7241180cb817f54af279112675a3110211c00f5d006feab",
+      "bytes": 1723,
       "executable": false
     },
     {
@@ -1195,9 +1255,15 @@
       "executable": false
     },
     {
+      "path": "kernel/ios-app/go.sh",
+      "sha256": "15593cccb676fcdb3aae45ac3d14c52d44ef1eea306a184ca977b87bebbddcdd",
+      "bytes": 2485,
+      "executable": false
+    },
+    {
       "path": "kernel/ios-app/LoopbackVPN/PacketTunnelProvider.swift",
-      "sha256": "cefa3e81e2e56b700f6679dc0865d9724a76b3d0feb4e806bde0f337c372715c",
-      "bytes": 1612,
+      "sha256": "9b9e3ad83dbd6f254a72a4a31ccebdcf7b1ee9671d3fa422056472ce10ff80c1",
+      "bytes": 6899,
       "executable": false
     },
     {
@@ -1244,8 +1310,8 @@
     },
     {
       "path": "kernel/ios-app/PhoneCore/build.sh",
-      "sha256": "1aedeca481ffed139d51000095ed54f30ecddb6ba0aef0da8685ff6e6d289700",
-      "bytes": 3470,
+      "sha256": "12ed4841429bb2717b525198192eba7019943a1a16effd906e564a3b2d1b0ce4",
+      "bytes": 1821,
       "executable": true
     },
     {
@@ -1274,26 +1340,26 @@
     },
     {
       "path": "kernel/ios-app/publish.sh",
-      "sha256": "a92f5837f77c4690a0ea0e32c9a3a741b8318ddd5fefb98c2aaa3068d67b56a8",
-      "bytes": 5793,
+      "sha256": "81e7f2fc8c3436567c567353482080e114ab97649eac69b45b42b66399f3d3e8",
+      "bytes": 5965,
       "executable": true
     },
     {
       "path": "kernel/ios-app/README.md",
-      "sha256": "451f9ae4f662bd7b7c69efa671e30911b41380abfd3ccaceea8cc58b28dd2fb5",
-      "bytes": 11577,
+      "sha256": "06681cb28f731a5e4f76e5c115858780f73ed9681faa93d1dcda517d0517fadc",
+      "bytes": 12531,
       "executable": false
     },
     {
       "path": "kernel/ios-app/REFERENCES.md",
-      "sha256": "20163b11859e7c32a8adb6684ba642e7746152444e9fffd6334d7fbb07fc0b64",
-      "bytes": 2392,
+      "sha256": "1225f2fac6a7676f7734c889768629fad45c35b06987cfbbfe0b98764d398cd5",
+      "bytes": 2883,
       "executable": false
     },
     {
       "path": "kernel/ios-app/run.sh",
-      "sha256": "d7f7a6b0ffa255998519ab9ba50c97717c0666a019d1ee3f7ad3d1f6ab5f83b6",
-      "bytes": 7582,
+      "sha256": "810208b574d5309d44151a0d608ec760c8b2a15796e6af643ccd8515fa96b50e",
+      "bytes": 7699,
       "executable": true
     },
     {
@@ -1316,8 +1382,8 @@
     },
     {
       "path": "kernel/ios-app/Tests/CoreTests.swift",
-      "sha256": "3f3b161a182ff72943e2f61a2f0929cca965d7d87339d232ff484333395c21ea",
-      "bytes": 11101,
+      "sha256": "793197b338fb22f9abe95661eee0c97369c0029f94b94a7e47ed9b8cd09de854",
+      "bytes": 12161,
       "executable": false
     },
     {

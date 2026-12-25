@@ -8,7 +8,7 @@ SAPLING_TEST_AI =
 // PHONE_CORE builds in phone control without a Mac (PhoneCore/, iPhone only).
 SAPLING_PHONE_CORE =
 // LOOPBACK_VPN builds in the loopback VPN extension, which Apple allows only to paid accounts.
-// Otherwise the extension is neither signed nor put into the app.
+// It contains the Clash core (ClashCore/). Otherwise the extension is neither signed nor put into the app.
 SAPLING_VPN =
 SAPLING_VPN_SIGNED = $(SAPLING_VPN_SIGNED_$(SAPLING_VPN))
 SAPLING_VPN_SIGNED_ = NO
@@ -22,8 +22,8 @@ SAPLING_VPN_EXCLUDED_LOOPBACK_VPN =
 #include? "../build/Local.xcconfig"
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(SAPLING_PHONE_CORE) $(SAPLING_VPN)
-SWIFT_INCLUDE_PATHS = $(SRCROOT)/PhoneCore/include
-LIBRARY_SEARCH_PATHS[sdk=iphoneos*] = $(SRCROOT)/build/PhoneCore
+SWIFT_INCLUDE_PATHS = $(SRCROOT)/PhoneCore/include $(SRCROOT)/ClashCore/include
+LIBRARY_SEARCH_PATHS[sdk=iphoneos*] = $(SRCROOT)/build/PhoneCore $(SRCROOT)/build/ClashCore
 
 IPHONEOS_DEPLOYMENT_TARGET = 17.0
 SWIFT_VERSION = 5.0

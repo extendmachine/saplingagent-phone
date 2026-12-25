@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- iOS: the built-in VPN can also run your own Clash profile (YAML file or subscription link), so the proxy and phone control work at the same time.
 - Fix page and phone screenshots never reaching the model with the Codex engine.
 - Android: fix phone control and the AI wake lock staying off when the app is reopened after its 30-minute background stop.
 - Android: while the AI operates another app, a translucent floating window shows what it is doing, with a Stop button. Turn it off on the settings page ("AI floating window").

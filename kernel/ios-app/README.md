@@ -9,7 +9,8 @@ your own Apple account and is not made for the App Store.
 | `App/` | The app: chat, settings, the AI tool loop and the page view |
 | `App/Starter/` | The page a new install starts with |
 | `PhoneCore/` | Phone control without a Mac: actions in Go on top of Pinky's iOS driver |
-| `LoopbackVPN/` | The built-in loopback VPN extension (paid developer accounts) |
+| `LoopbackVPN/` | The built-in VPN extension: loopback and proxy (paid developer accounts) |
+| `ClashCore/` | The Clash core of that extension, for the user's own proxy profile |
 | `PhoneControl/` | The older way: a UI test that never ends, started from a Mac |
 | `Tests/` | Unit tests for protocols, history and project files |
 | `run.sh` | Builds, installs and pairs |
@@ -56,8 +57,9 @@ record with the same bundle ID (`org.saplingagent.ios`, or `SAPLING_BUNDLE_ID`) 
 exist there first, and the team must have accepted Apple's current agreements.
 
 - By default this build has no phone control, floating window or background audio.
-  `SAPLING_PHONE_CONTROL=1` includes them and the built-in loopback VPN. Apple may refuse that
-  in its review. Each tester needs iOS 27, Developer Mode, an iPhone that was connected to Xcode
+  `SAPLING_PHONE_CONTROL=1` includes them and the built-in VPN. Apple may refuse that
+  in its review. The VPN contains the GPL-3.0 Clash core, so whoever passes such a build on must
+  also offer its source code; the license page in the app links to it. Each tester needs iOS 27, Developer Mode, an iPhone that was connected to Xcode
   once, and pairs in the app. The build then contains its own encryption, so App Store Connect
   asks about export rules; the publisher answers. License texts are in Settings > Phone control.
 - If `local-secrets/api-keys/ios-test-ai.json` exists, its key is built in. Every tester
@@ -117,11 +119,19 @@ when the phone is first connected to it. Without iOS 27 use `run.sh control` (be
   phone. The app keeps it in the keychain; the Mac copy is in `local-secrets/ssh/`, which Git ignores.
 - **Loopback.** There are two ways; iOS runs one VPN at a time.
   - *Built-in* (`LoopbackVPN/`): turn it on in Settings > Phone control > Set up the loopback VPN.
-    It routes only 10.7.0.1 and sends its packets back to the phone; other traffic does not pass it.
-    It turns off a proxy VPN. If another VPN replaces it, it comes back when the AI next acts.
+    Without a proxy profile it routes only 10.7.0.1 and sends its packets back to the phone; other
+    traffic does not pass it. It turns off other VPN apps. If another VPN replaces it, it comes back when the AI next acts.
     Apple allows VPN extensions only with a **paid** developer account, so `run.sh` asks Xcode what
     kind the team is and leaves the extension out for free accounts.
-  - *Clash Mi*, for free accounts and for people who need their proxy at the same time: the app
+  - *Your proxy in the built-in VPN.* On the same page, import a Clash profile (a YAML file or a
+    subscription link) and select it. All traffic then follows the profile's rules while the AI can
+    still operate the phone. "Choose servers" switches and tests servers while the VPN is on.
+    The proxies, groups, rules and DNS servers of the profile are used; its ports, external
+    controller, TUN and log settings are not. DNS servers named `system` become 223.5.5.5.
+    NaiveProxy, Tailscale, ZeroTier and EasyTier servers are left out, and `IP-ASN` rules download
+    their list. iOS ends a VPN that uses more than 50 MB; the page shows the current use. Profiles
+    are kept in the app's private folder and are not sent to the AI.
+  - *Clash Mi*, for free accounts: the app
     saves `saplingagent-loopback.yaml`; import it under Core Settings > Overwrite and select it.
     Your profile, proxies and rules stay, so other traffic uses the proxy chosen there. To keep
     Clash Mi's own overrides as before, set "append overwrite" of that entry to the built-in

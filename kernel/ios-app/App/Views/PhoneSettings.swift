@@ -97,8 +97,9 @@ private struct LoopbackView: View {
                     })) { HStack { Text("Built-in VPN"); if working { ProgressView() } } }.disabled(working)
                     if let problem = vpn.problem { Text(problem).foregroundStyle(.red) }
                 } header: { Text("Built-in (recommended)") } footer: {
-                    Text("Needs no other app. It only leads this app back to this phone; your other traffic does not go through it. iOS runs one VPN at a time, so turning it on turns off your proxy app. The first time, iOS asks for permission. If another VPN replaced it, it turns on again when the AI needs it.")
+                    Text("Leads this app back to this phone, so the AI can operate it. Without a proxy profile, your other traffic does not go through it. iOS runs one VPN at a time, so turning it on turns off other VPN apps. The first time, iOS asks for permission. If another VPN replaced it, it turns on again when the AI needs it.")
                 }
+                ProxySection(working: $working, changed: changed)
             }
             Section {
                 Text("1. Install Clash Mi from the App Store. A profile you already use there keeps its proxies and rules.")
@@ -109,7 +110,7 @@ private struct LoopbackView: View {
                 }
                 Text("3. Turn on the VPN in Clash Mi.")
                 Button("Turn on the VPN in Clash Mi") { UIApplication.shared.open(URL(string: "clashmi://connect")!) }
-            } header: { Text("With Clash Mi, if you need your proxy at the same time") } footer: {
+            } header: { Text(LoopbackVPN.isBuiltIn ? "Or with Clash Mi" : "With Clash Mi") } footer: {
                 Text("iOS only opens its control services to a paired computer. The loopback leads the address 10.7.0.1 back to this phone, so this app can take that place. iOS runs one VPN at a time.")
             }
         }

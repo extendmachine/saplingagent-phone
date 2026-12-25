@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds the app for TestFlight. SAPLING_PHONE_CONTROL=1 includes phone control and its loopback VPN.
+# Builds the app for TestFlight. SAPLING_PHONE_CONTROL=1 includes phone control and its VPN
+# with the Clash core, which is GPL-3.0: pass such a build on only with its source code.
 #   publish.sh          build and check build/TestFlight/Saplingagent.ipa
 #   publish.sh upload   build, check and upload it to App Store Connect
 # Settings: SAPLING_TEAM (paid Apple team ID, required), SAPLING_BUNDLE_ID, SAPLING_BUILD.
@@ -34,6 +35,8 @@ core="" vpn=""
 if [[ -n "$phone" ]]; then
   bash PhoneCore/build.sh
   bash PhoneCore/build.sh licenses
+  bash ClashCore/build.sh
+  bash ClashCore/build.sh licenses
   core=PHONE_CORE vpn=LOOPBACK_VPN
 fi
 
@@ -90,7 +93,7 @@ if [[ -n "$phone" ]]; then
   [[ -d "$app/PlugIns/LoopbackVPN.appex" && "$(ls "$app/PlugIns")" == LoopbackVPN.appex ]] || fail "The build lacks the loopback VPN or contains test code."
   # The app carries its own encryption here, so whoever publishes it answers Apple's export question.
   /usr/libexec/PlistBuddy -c "Delete :ITSAppUsesNonExemptEncryption" "$app/Info.plist"
-  cp build/PhoneCore/Licenses.txt "$app/Licenses.txt"
+  cat build/PhoneCore/Licenses.txt build/ClashCore/Licenses.txt > "$app/Licenses.txt"
 else
   [[ -z "$(value UIBackgroundModes)" && -z "$(value NSBonjourServices)" && ! -d "$app/PlugIns" ]] || fail "The build still contains phone control."
 fi

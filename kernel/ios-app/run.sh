@@ -70,6 +70,8 @@ if [[ -n "$core" ]]; then
   if defaults export com.apple.dt.Xcode - 2>/dev/null | plutil -extract IDEProvisioningTeamByIdentifier json -o - - 2>/dev/null |
     tr '{' '\n' | grep "\"teamID\":\"$team\"" | grep -q '"isFreeProvisioningTeam":false'; then
     vpn=LOOPBACK_VPN
+    echo "Building the Clash core for the VPN… / 正在构建 VPN 的 Clash 内核…"
+    bash ClashCore/build.sh
   else
     echo "Without a paid Apple developer account the app has no loopback VPN of its own; use Clash Mi. / 没有付费的 Apple 开发者账号，App 不含内置回环 VPN，请使用 Clash Mi。"
   fi

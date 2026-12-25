@@ -14,6 +14,9 @@ Checked 2026-12-24, TASK-20261224-001. No sign-in is needed to read these pages.
 | https://github.com/DIYgod/pinky (commit `31357d6`, Apache-2.0) | `PhoneCore/` builds on its iOS driver and pairing code; the port search follows its `PairingPort.swift` (2026-12-24, TASK-20261224-007) |
 | https://github.com/StikDebug/StikDebug | The loopback setting for Clash Mi, from `loopback.yaml` (2026-12-24) |
 | https://developer.apple.com/documentation/networkextension/nepackettunnelprovider | The built-in loopback VPN. Address not opened; the API was checked against Xcode 27.3's headers, and that free teams lack the capability by Xcode's own error (2026-12-24, TASK-20261224-011) |
+| https://github.com/MetaCubeX/mihomo (v1.19.36, GPL-3.0) | `ClashCore/`: the proxy core of the built-in VPN, unchanged, fetched at build time (2026-12-25, TASK-20261225-001) |
+| https://github.com/MetaCubeX/meta-rules-dat (commit `0e965f0`, GPL-3.0) | Address and site lists for GEOIP and GEOSITE rules (2026-12-25, TASK-20261225-001) |
+| https://developer.apple.com/forums/thread/73148 | The memory limit of VPN extensions, through search; the owner's iPhone reported 50 MB (2026-12-25) |
 | https://github.com/KaringX/clashmi | How Clash Mi imports and merges overrides (source read, no code used, 2026-12-24) |
 | https://go.dev/dl/ | Go 1.27.3, downloaded with its checksum when the Mac has no Go |
 | https://github.com/appium/WebDriverAgent | Reference for running a server inside a UI test. No code was copied |

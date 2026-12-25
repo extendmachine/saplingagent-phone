@@ -197,4 +197,25 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(StreamParser.withoutThinking("<thi", partial: true), "")
         XCTAssertEqual(StreamParser.withoutThinking("<b>x", partial: true), "<b>x")
     }
+
+    // MARK: Clash profiles
+
+    @MainActor func testClashProfiles() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let profiles = ClashProfiles(folder: folder)
+        XCTAssertEqual(profiles.selectedText, Data())
+        let first = Data("port: 1\nproxies:\n  - {name: A}\n".utf8), second = Data("proxy-providers: {}\n".utf8)
+        let one = try profiles.add(first, name: "One")
+        try profiles.add(second, name: "")
+        XCTAssertEqual(profiles.selectedText, second)
+        for wrong in ["", "<html>proxies: </html>", "dmxlc3M6Ly8="] { XCTAssertThrowsError(try profiles.add(Data(wrong.utf8), name: "x")) }
+        profiles.select(one.id)
+        let again = ClashProfiles(folder: folder)
+        XCTAssertEqual(again.profiles.map(\.name), ["One", "Clash"])
+        XCTAssertEqual(again.selectedText, first)
+        again.delete(one.id)
+        XCTAssertNil(again.selected)
+        XCTAssertEqual(again.selectedText, Data())
+    }
 }

@@ -272,6 +272,12 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261225-001 — Clash profiles in the iOS edition's own VPN
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-25: merge Clash into the built-in VPN and let users import their profiles, so the proxy and phone control work at the same time. The same request asks for a plan (no code) for commands in the phone edition.
+- Scope: kernel/ios-app, kernel/manifest.json, THIRD_PARTY_NOTICES.md, CHANGELOG.md, TODO.md.
+- Status: implemented and installed; proxy and phone control worked together on the owner's iPhone. Open checks and test profiles left on the phone: see TODO.md. Human acceptance not performed.
+
 ### TASK-20261224-012 — TestFlight build with phone control
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-24: publish the latest version to TestFlight.
