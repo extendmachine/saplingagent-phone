@@ -1,5 +1,13 @@
 # Current progress of SeedAgent
 
+## Sign-in with an assigned AI in the Android app — TASK-20261226-001
+
+- 2026-12-26, Claude Code, `main`. Owner request: after signing in the app reaches our AI through its own encrypted link and the AI is assigned; without an account users enter their own API key; conversations stay on the phone. Launcher revision 8 (versionCode 1000408). Described in `kernel/android-app/ACCOUNT.md`.
+- Checks with a test server on the Mac (account API, WireGuard, Claude-style AI) and Android 15 ARM64 emulators: upgrade and fresh install; wrong password, 6-digit code, device limit with removal; a dead line is skipped; answers stream through the link; session renewal, revoked session; offline and back; killed link process back within 6 s; reopening the app; the link works while the Clash VPN runs with a proxy that cannot carry UDP; another account, OpenAI-type group; signing out keeps conversations and own AI settings, signing in again continues them; skipping. The account file is encrypted, no key or token in the logs. Core tests and the packaging test pass.
+- Not verified: the real server with a real account (it had no AI account and no users), a phone, a network in mainland China (UDP may be limited), long use and battery, IPv6, an app packaged on the phone.
+- Needed on the server before use: an AI account in the group, users with balance, a decision about the default model.
+- [ ] Captcha, registration and password reset are not in the app.
+
 ## Command line and Clash VPN in the Android app — TASK-20261225-004
 
 - 2026-12-25, Claude Code, `main`. Owner request: a command line that the AI may use for its own tests, and a Clash VPN that runs the user's imported profile. Launcher revision 7 (versionCode 1000407). Described in `kernel/android-app/README.md`.

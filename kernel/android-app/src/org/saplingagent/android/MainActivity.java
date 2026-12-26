@@ -167,7 +167,7 @@ public final class MainActivity extends Activity {
         connectionScreen = makeConnectionScreen();
         frame.addView(connectionScreen, new FrameLayout.LayoutParams(-1, -1));
         setContentView(frame);
-        if (standalone && state == null) askToRunInBackground();
+        if (standalone && Account.of(this).undecided()) openAccount();
     }
 
     /**
@@ -252,6 +252,10 @@ public final class MainActivity extends Activity {
             vpn.setText(R.string.vpn_title);
             vpn.setOnClickListener(view -> startActivity(new Intent(this, VpnActivity.class)));
             tools.addView(vpn);
+            Button account = new Button(this);
+            account.setText(R.string.account_title);
+            account.setOnClickListener(view -> openAccount());
+            tools.addView(account);
             screen.addView(tools);
         }
         if (standalone) screen.addView(makeLogPanel(), new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -336,7 +340,20 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        // The sign-in page comes first; the project starts after it.
+        if (standalone && Account.of(this).undecided()) {
+            web.onResume();
+            return;
+        }
         visible = true;
+        if (standalone) askToRunInBackground();
+        if (standalone && StandaloneService.restartWanted) {
+            StandaloneService.restartWanted = false;
+            loadedPort = 0;
+            loadedInstance = "";
+            recovery.resumed();
+            startProject(false);
+        }
         if (standalone && StandaloneService.idleStopped) {
             // The project stopped itself after a long time in the background; start it again.
             StandaloneService.idleStopped = false;
@@ -617,6 +634,8 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void openAccount() { startActivity(new Intent(this, AccountActivity.class)); }
+
     private void openTermux() {
         Intent intent = getPackageManager().getLaunchIntentForPackage(TERMUX);
         if (intent == null) status.setText(R.string.termux_missing);
@@ -685,7 +704,7 @@ public final class MainActivity extends Activity {
             String picker = selectSheet();
             if (picker != null && inApp(address)) view.evaluateJavascript("(" + picker + ")(document);", null);
             if (!standalone || !"/__saplingagent/runtime".equals(address.getPath())) return;
-            view.evaluateJavascript("(function(label,onLabel,offLabel,windowOn,windowOff,consoleLabel,vpnLabel){var b=document.getElementById('package-app');"
+            view.evaluateJavascript("(function(label,onLabel,offLabel,windowOn,windowOff,consoleLabel,vpnLabel,accountLabel){var b=document.getElementById('package-app');"
                 + "if(!b){var a=document.querySelector('.actions');if(!a)return;b=document.createElement('button');"
                 + "b.id='package-app';b.type='button';b.textContent=label;a.appendChild(b);}"
                 + "b.hidden=false;b.onclick=function(){window.SaplingagentAndroid.packageApp();};"
@@ -700,14 +719,15 @@ public final class MainActivity extends Activity {
                 + "var open=function(id,name,text){if(document.getElementById(id))return;var k=document.createElement('button');"
                 + "k.id=id;k.type='button';k.className=b.className;k.textContent=text;"
                 + "k.onclick=function(){window.SaplingagentAndroid[name]();};b.parentNode.appendChild(k);};"
-                + "open('open-console','openConsole',consoleLabel);open('open-vpn','openVpn',vpnLabel);})("
+                + "open('open-console','openConsole',consoleLabel);open('open-vpn','openVpn',vpnLabel);open('open-account','openAccount',accountLabel);})("
                 + org.json.JSONObject.quote(getString(R.string.package_app)) + ","
                 + org.json.JSONObject.quote(getString(R.string.keep_resident_on)) + ","
                 + org.json.JSONObject.quote(getString(R.string.keep_resident_off)) + ","
                 + org.json.JSONObject.quote(getString(R.string.floating_window_on)) + ","
                 + org.json.JSONObject.quote(getString(R.string.floating_window_off)) + ","
                 + org.json.JSONObject.quote(getString(R.string.console_title)) + ","
-                + org.json.JSONObject.quote(getString(R.string.vpn_title)) + ")", null);
+                + org.json.JSONObject.quote(getString(R.string.vpn_title)) + ","
+                + org.json.JSONObject.quote(getString(R.string.account_title)) + ")", null);
         }
 
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -803,6 +823,10 @@ public final class MainActivity extends Activity {
         /** The command line and the VPN page. They only open; the user acts there. */
         @JavascriptInterface public void openConsole() {
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, ConsoleActivity.class)));
+        }
+
+        @JavascriptInterface public void openAccount() {
+            runOnUiThread(MainActivity.this::openAccount);
         }
 
         @JavascriptInterface public void openVpn() {

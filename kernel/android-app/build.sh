@@ -12,7 +12,7 @@ output="${2:-$root/dist/Saplingagent-Android.apk}"
 payload="${SAPLING_ANDROID_STANDALONE_PAYLOAD:-}"
 manifest="$native/AndroidManifest.xml"
 # Bump only for a launcher-only rebuild of the same kernel version (0-99).
-launcher_revision=7
+launcher_revision=8
 standalone=false
 link_options=()
 if [[ -n "$payload" ]]; then
@@ -20,7 +20,7 @@ if [[ -n "$payload" ]]; then
   manifest="$native/standalone/AndroidManifest.xml"
   standalone=true
   link_options+=(--rename-manifest-package org.saplingagent.android.standalone)
-  for item in assets/debian.tar.gz assets/project.tar.gz assets/start.sh assets/licenses.txt \
+  for item in assets/debian.tar.gz assets/project.tar.gz assets/start.sh assets/assign-ai.mjs assets/licenses.txt \
     lib/arm64-v8a/libproot.so lib/arm64-v8a/libproot_loader.so \
     lib/arm64-v8a/libtalloc.so lib/arm64-v8a/libandroid-shmem.so \
     lib/arm64-v8a/libsaplingclash.so; do
@@ -92,8 +92,14 @@ cp -R "$native/res" "$stage/res"
 # The touch picker for <select> fields, shared with the kernel pages; injected into every page.
 mkdir -p "$stage/res/raw"
 sed -e '/^\/\//d' -e 's/^export function /function /' "$root/kernel/ui/setup/select-sheet.mjs" > "$stage/res/raw/select_sheet.js"
-printf '<resources><string name="project_folder" translatable="false">%s</string><bool name="standalone">%s</bool></resources>\n' \
-  "$folder" "$standalone" > "$stage/res/values/project.xml"
+# Accounts are signed in to and served from here (ACCOUNT.md). Tests use a server on this computer.
+account_server="${SAPLING_ACCOUNT_SERVER:-https://clawtask.shop}"
+if [[ ! "$account_server" =~ ^(https://[A-Za-z0-9.-]+(:[0-9]+)?|http://127\.0\.0\.1:[0-9]+)$ ]]; then
+  printf '%s\n' 'SAPLING_ACCOUNT_SERVER must be an https:// address without a path.' >&2
+  exit 1
+fi
+printf '<resources><string name="account_server" translatable="false">%s</string><string name="project_folder" translatable="false">%s</string><bool name="standalone">%s</bool></resources>\n' \
+  "$account_server" "$folder" "$standalone" > "$stage/res/values/project.xml"
 mkdir -p "$stage/gen" "$stage/classes" "$stage/dex"
 env JAVA_HOME="$jdk" "$tools/aapt2" compile --dir "$stage/res" -o "$stage/res.zip"
 env JAVA_HOME="$jdk" "$tools/aapt2" link -I "$platform" \

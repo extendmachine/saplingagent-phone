@@ -33,7 +33,12 @@ export SAPLING_SINGLE_PROCESS=1 SAPLING_FRONTEND_MODE=auto
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-semi-space-size=4"
 if [[ "$mode" == prepare ]]; then
   install_grok
-  exec /bin/bash "$project/kernel/scripts/linux/bootstrap.sh" ensure-dependencies
+  /bin/bash "$project/kernel/scripts/linux/bootstrap.sh" ensure-dependencies
+  # The engine of the AI that signing in assigns; Codex is already part of the dependencies.
+  cd "$project"
+  exec node --input-type=module -e '
+    const { prepareProviderTools } = await import(process.argv[1] + "/kernel/tooling/providers.mjs");
+    await prepareProviderTools(process.argv[1], ["claude"]);' "$project"
 fi
 install_grok &
 # The APK binds its app-private secret here. With it, the project answers only

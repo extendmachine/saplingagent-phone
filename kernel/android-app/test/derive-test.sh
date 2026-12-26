@@ -18,6 +18,7 @@ mkdir -p "$payload/assets/empty" "$payload/lib/arm64-v8a"
 tar -czf "$payload/assets/debian.tar.gz" -C "$payload/assets/empty" .
 cp "$payload/assets/debian.tar.gz" "$payload/assets/project.tar.gz"
 printf '#!/bin/bash\n' > "$payload/assets/start.sh"
+cp "$native/standalone/assign-ai.mjs" "$payload/assets/"
 printf 'licenses\n' > "$payload/assets/licenses.txt"
 for lib in libproot libproot_loader libtalloc libandroid-shmem libsaplingclash; do printf 'ELF' > "$payload/lib/arm64-v8a/$lib.so"; done
 SAPLING_ANDROID_STANDALONE_PAYLOAD="$payload" bash "$native/build.sh" Saplingagent "$work/base.apk" >/dev/null
@@ -32,7 +33,7 @@ mkdir -p "$work/apksig" "$work/classes" "$work/gen"
 cp -R "$native/res" "$work/res"
 mkdir -p "$work/res/raw"
 sed -e '/^\/\//d' -e 's/^export function /function /' "$native/../ui/setup/select-sheet.mjs" > "$work/res/raw/select_sheet.js"
-printf '<resources><string name="project_folder" translatable="false">Saplingagent</string><bool name="standalone">true</bool></resources>\n' > "$work/res/values/project.xml"
+printf '<resources><string name="account_server" translatable="false">https://example.test</string><string name="project_folder" translatable="false">Saplingagent</string><bool name="standalone">true</bool></resources>\n' > "$work/res/values/project.xml"
 "$tools/aapt2" compile --dir "$work/res" -o "$work/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest "$native/standalone/AndroidManifest.xml" --java "$work/gen" \
   --min-sdk-version 26 --target-sdk-version 34 -o "$work/r.apk" "$work/res.zip"
@@ -54,6 +55,7 @@ grep -q "package: name='org.saplingagent.android.standalone.d01abc123'" <<<"$bad
 grep -q "application-label:'Saplingagent（本机）.01-修改'" <<<"$badging" || fail 'label'
 grep -q "icon='res/mipmap-anydpi[^']*/ic_package_icon.xml'" <<<"$badging" || fail 'picked icon in manifest'
 grep -q "icon='res/drawable[^']*/ic_sapling.xml'" <<<"$("$tools/aapt2" dump badging "$work/base.apk")" || fail 'base icon unchanged'
+cmp -s <(unzip -p "$derived" assets/assign-ai.mjs) "$native/standalone/assign-ai.mjs" || fail 'assign-ai.mjs'
 cmp -s <(unzip -p "$derived" "$(cat "$work/icon-entry.txt")") "$work/icon.png" || fail 'picked icon image'
 xml="$("$tools/aapt2" dump xmltree --file AndroidManifest.xml "$derived")"
 grep -q 'authorities.*"org.saplingagent.android.standalone.d01abc123.share"' <<<"$xml" || fail 'provider authority'

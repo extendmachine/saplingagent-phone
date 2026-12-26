@@ -69,6 +69,31 @@ final class StandaloneRuntime {
         return command;
     }
 
+    /** Runs assign-ai.mjs on the unpacked project, which must be stopped, and returns its answer. */
+    org.json.JSONObject assignAi(org.json.JSONObject request) throws IOException, InterruptedException {
+        File script = new File(files, ".android-runtime/assign-ai.mjs");
+        try (InputStream source = context.getAssets().open("assign-ai.mjs"); OutputStream target = new FileOutputStream(script)) {
+            copy(source, target);
+        }
+        String inside = "/opt/saplingagent/" + folder;
+        // The key goes through standard input: arguments and files could be read later.
+        Process process = linux(new File(files, "debian-v1"), new File(files, folder),
+            "-b", script.getPath() + ":/run/saplingagent-assign-ai.mjs", "-w", inside,
+            "/usr/bin/env", "-i", "HOME=/root", "LANG=C.UTF-8", "PATH=/usr/local/bin:/usr/bin:/bin",
+            "/usr/local/bin/node", "/run/saplingagent-assign-ai.mjs", inside)
+            .redirectError(ProcessBuilder.Redirect.appendTo(StartupLog.runtimeLog(context))).start();
+        try {
+            try (OutputStream input = process.getOutputStream()) { input.write(request.toString().getBytes(StandardCharsets.UTF_8)); }
+            String answer = new String(ClashProfiles.read(process.getInputStream()), StandardCharsets.UTF_8);
+            if (process.waitFor() != 0) throw new IOException("The AI of the account could not be saved in the project.");
+            return new org.json.JSONObject(answer);
+        } catch (org.json.JSONException unexpected) {
+            throw new IOException("The AI of the account could not be saved in the project.");
+        } finally {
+            process.destroy();
+        }
+    }
+
     /**
      * A shell for the command line, in the same Linux system and project folder but in its own PRoot,
      * so it also works while the project is stopped. Null before the first start has unpacked them.

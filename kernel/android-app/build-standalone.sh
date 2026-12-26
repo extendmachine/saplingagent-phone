@@ -110,7 +110,7 @@ docker run --rm --platform linux/arm64 --mount "type=bind,src=$libraries,dst=/ap
       --exclude=./.dockerenv --exclude=./apk-libs --exclude=./src --exclude=./build --exclude=./out --exclude=./seed \
       --exclude=./tmp/* --exclude=./usr/local/lib/node_modules/yarn -C / -czf /out/debian.tar.gz .
   '
-cp "$native/standalone/start.sh" "$assets/start.sh"
+cp "$native/standalone/start.sh" "$native/standalone/assign-ai.mjs" "$assets/"
 bash "$native/clash/build.sh" "$stage/clash"
 cp "$stage/clash/libsaplingclash.so" "$libraries/"
 cp "$stage/clash/licenses.txt" "$assets/"

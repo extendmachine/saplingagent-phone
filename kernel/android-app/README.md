@@ -156,6 +156,10 @@ shows the app, the current step and the one before it, with a Stop button.
 - Code: `PhoneOverlayState` (when and what, tested by
   `test/PhoneOverlayStateTest.java`), `PhoneOverlay` (views), `PhoneStep` (texts).
 
+### Account and assigned AI (standalone only)
+
+Signing in connects to our AI and sets it up without a choice; it can be skipped. See [ACCOUNT.md](ACCOUNT.md).
+
 ### Command line (standalone only)
 
 "Command line" on the start screen and on the settings page opens a Bash shell in

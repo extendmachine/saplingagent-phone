@@ -6,7 +6,7 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** The Clash core (clash/core). Loaded only in the VPN's own process. */
+/** The Clash core (clash/core). Loaded only in the VPN's and the AI link's own processes. */
 final class ClashCore {
     static { System.loadLibrary("saplingclash"); }
 
@@ -16,6 +16,11 @@ final class ClashCore {
 
     /** Called by the core for each of its own connections, which must not enter the VPN again. */
     static boolean protect(int descriptor) {
+        if (AiLinkService.here) {
+            // Past the user's own VPN when that is on. Android refuses without one, which does no harm.
+            new android.net.VpnService().protect(descriptor);
+            return true;
+        }
         ClashVpnService service = ClashVpnService.current;
         return service != null && service.protect(descriptor);
     }

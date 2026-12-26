@@ -48,6 +48,8 @@ public final class StandaloneService extends Service {
     static volatile long backgroundSince;
     /** Set when the background stop ended the project, so reopening the app starts it again. */
     static volatile boolean idleStopped;
+    /** Set when the account page stopped the project so that it starts with other AI settings. */
+    static volatile boolean restartWanted;
     static volatile boolean aiActive;
     private static final Object PREPARATION = new Object();
     private static final Object SIGNAL = new Object();
@@ -153,7 +155,9 @@ public final class StandaloneService extends Service {
                 LinuxRuntime.end();
                 if (stopping) return;
                 startPhoneBridge();
-                ProcessBuilder command = new StandaloneRuntime(this).prepare();
+                StandaloneRuntime runtime = new StandaloneRuntime(this);
+                ProcessBuilder command = runtime.prepare();
+                assignAi(runtime);
                 synchronized (lifecycle) {
                     if (stopping) return;
                     process = command.start();
@@ -161,6 +165,9 @@ public final class StandaloneService extends Service {
                 }
             }
             monitor.execute(this::watchAi);
+            Thread update = new Thread(Account.of(this)::update, "account-update");
+            update.setDaemon(true);
+            update.start();
             int code = process.waitFor();
             if (code != 0 && !stopping) throw new IOException("Linux runtime exited with code " + code);
         } catch (IOException | InterruptedException | RuntimeException failure) {
@@ -174,6 +181,26 @@ public final class StandaloneService extends Service {
         } finally {
             if (wake.isHeld()) wake.release();
             stopSelf();
+        }
+    }
+
+    /** Opens the signed-in user's link and puts the assigned AI into the project's settings when it changed. */
+    private void assignAi(StandaloneRuntime runtime) throws InterruptedException {
+        Account account = Account.of(this);
+        try {
+            account.openLink();
+        } catch (IOException | RuntimeException failure) {
+            StartupLog.append(this, "AI link: " + StartupLog.describe(failure));
+        }
+        try {
+            account.readdress();
+            JSONObject assignment = account.assignment();
+            if (assignment == null) return;
+            StartupLog.append(this, "Setting up the AI of the account");
+            account.assigned(runtime.assignAi(assignment).optString("id"));
+        } catch (IOException | RuntimeException failure) {
+            // The project still starts; the next start tries again.
+            StartupLog.append(this, "AI of the account: " + StartupLog.describe(failure));
         }
     }
 
@@ -368,6 +395,8 @@ public final class StandaloneService extends Service {
         aiActive = false;
         PhoneOverlay.reset();
         Console.of(this).closeIfIdle();
+        // While the project restarts for new AI settings the link is still wanted.
+        if (!restartWanted) AiLink.of(this).close();
         PhoneBridge bridge;
         synchronized (lifecycle) {
             bridge = phoneBridge;

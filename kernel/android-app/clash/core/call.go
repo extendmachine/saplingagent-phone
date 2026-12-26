@@ -25,6 +25,7 @@ func handle(request []byte) (any, error) {
 	var input struct {
 		Action, Home, Profile, Group, Name string
 		Descriptor                         int
+		Link                               linkRequest
 	}
 	if err := json.Unmarshal(request, &input); err != nil {
 		return nil, err
@@ -46,6 +47,13 @@ func handle(request []byte) (any, error) {
 		return nil, choose(input.Group, input.Name)
 	case "test":
 		return nil, test(input.Group)
+	case "keys":
+		return keys()
+	case "link":
+		return startLink(input.Link)
+	case "unlink":
+		stopLink()
+		return nil, nil
 	}
 	return nil, fmt.Errorf("unknown action %q", input.Action)
 }

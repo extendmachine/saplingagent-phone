@@ -36,6 +36,11 @@
             android:label="@string/console_title" android:windowSoftInputMode="adjustResize" />
         <activity android:name="org.saplingagent.android.VpnActivity" android:exported="false"
             android:label="@string/vpn_title" />
+        <activity android:name="org.saplingagent.android.AccountActivity" android:exported="false"
+            android:label="@string/account_title" android:windowSoftInputMode="adjustResize" />
+        <!-- The link to the AI server. It is no VPN of the phone and needs no consent. -->
+        <service android:name="org.saplingagent.android.AiLinkService" android:exported="false"
+            android:process=":ailink" />
         <!-- Its own process: a failure of the proxy core cannot end the project or an AI run. -->
         <service android:name="org.saplingagent.android.ClashVpnService" android:exported="false"
             android:process=":vpn" android:permission="android.permission.BIND_VPN_SERVICE"

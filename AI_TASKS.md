@@ -272,6 +272,13 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261226-001 — Sign-in with an assigned AI in the Android app
+
+- Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-26: after signing in, the app connects to our AI by itself through its own encrypted link and the AI is assigned without a choice; without signing in, users enter their own API key. Only AI traffic uses the link. Conversations stay on the phone.
+- Scope: kernel/android-app, kernel/manifest.json, THIRD_PARTY_NOTICES.md, CHANGELOG.md, TODO.md. Server contract: `services/vpn-gateway/CONTRACT.md` in the owner's sub2api project (read only).
+- Out of scope: the server, the iOS project, release branch/tag, GitHub Releases.
+- Status: implemented; checks and open points in TODO.md. Human acceptance not performed.
+
 ### TASK-20261225-004 — Command line and Clash VPN in the Android app
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-25: a command line in the app that the AI may use for its own tests, and a built-in Clash VPN into which users import their profile. Android only.
