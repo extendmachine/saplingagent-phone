@@ -140,7 +140,10 @@ public final class AccountActivity extends Activity {
     }
 
     private void signIn() {
-        String name = email.getText().toString().trim(), secret = password.getText().toString();
+        // Chinese keyboards turn "." and "@" into full-width characters, also in an email field.
+        String name = java.text.Normalizer.normalize(email.getText(), java.text.Normalizer.Form.NFKC)
+            .replace('\u3002', '.').replaceAll("\\s", ""), secret = password.getText().toString();
+        if (!name.contentEquals(email.getText())) email.setText(name);
         if (name.isEmpty() || secret.isEmpty()) {
             say(getString(R.string.account_fill_in), RED);
             return;

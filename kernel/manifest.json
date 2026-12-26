@@ -188,8 +188,8 @@
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "8901334f53b9799a35ab3f630cabfc1dce25695f686da827d11f6497225dcd90",
-      "bytes": 6341,
+      "sha256": "abed588c30d07a77bfab6a2fc8ed5b283930a092e04ebdd1fe227d60d6ce1a12",
+      "bytes": 6342,
       "executable": false
     },
     {
@@ -314,8 +314,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/AccountActivity.java",
-      "sha256": "04b803f61ed5b4f89fe5bf4c293baf41074a7436fc904151acd160f30191ab82",
-      "bytes": 15261,
+      "sha256": "4c52395b9b71d1a2dcae9e8d63d59100783ac7f777c864981f0e4ec67638a407",
+      "bytes": 15534,
       "executable": false
     },
     {
