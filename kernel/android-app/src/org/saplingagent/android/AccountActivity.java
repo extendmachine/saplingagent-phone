@@ -145,6 +145,10 @@ public final class AccountActivity extends Activity {
             say(getString(R.string.account_fill_in), RED);
             return;
         }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(name).matches()) {
+            say(getString(R.string.account_bad_email), RED);
+            return;
+        }
         String[] second = new String[1];
         background(R.string.account_signing_in, () -> second[0] = account.signIn(name, secret), () -> {
             if (second[0] == null) prepare();

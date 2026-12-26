@@ -278,14 +278,14 @@
     },
     {
       "path": "kernel/android-app/res/values-zh/strings.xml",
-      "sha256": "2b082903b8794d23800079ff78aa4db1669f6ae9c4e791118b9970496079cede",
-      "bytes": 13103,
+      "sha256": "0618878232cfa57a09c53317cc05ad4678535914c54aa34a91b59cae8c71971b",
+      "bytes": 13174,
       "executable": false
     },
     {
       "path": "kernel/android-app/res/values/strings.xml",
-      "sha256": "c6576f1168e3e9b07aab4f1740a1ddad1b39151be0d76aec066fe679a81774bf",
-      "bytes": 13308,
+      "sha256": "2f36593f2801b23b22b2fd170c98370b8366c6039c53f41ef064248248d5af4e",
+      "bytes": 13389,
       "executable": false
     },
     {
@@ -314,8 +314,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/AccountActivity.java",
-      "sha256": "3f93bc8ff95a5ee8fef47f1099571538ad4e8bc684c295cb221aa4bf02bfd978",
-      "bytes": 15344,
+      "sha256": "1c6b8ab189baf2c6516532e2497f079c15e9cbc6b7426e959a5b59c010be4eec",
+      "bytes": 15511,
       "executable": false
     },
     {

@@ -167,4 +167,5 @@
     <string name="account_link_failed">The connection to the AI could not be started.</string>
     <string name="account_not_saved">The account could not be saved securely on this phone.</string>
     <string name="account_ai">Account AI</string>
+    <string name="account_bad_email">This is not a valid email address.</string>
 </resources>
