@@ -29,6 +29,8 @@ export SAPLING_RUNTIME_MODE=shared SAPLING_RUNTIME_HOME="$project/.runtime/andro
 # Phone memory: one Node process for launcher and runtime manager, the built
 # chat page unless front/ is being edited (config/runtime.json frontendMode
 # overrides this), and a smaller young generation in every Node process.
+# Claude Code repeats a refused request 10 times by default, which hides the reason for minutes.
+export CLAUDE_CODE_MAX_RETRIES="${CLAUDE_CODE_MAX_RETRIES:-6}"
 export SAPLING_SINGLE_PROCESS=1 SAPLING_FRONTEND_MODE=auto
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-semi-space-size=4"
 if [[ "$mode" == prepare ]]; then

@@ -177,7 +177,7 @@ public final class AccountActivity extends Activity {
             // Not reaching the server yet does not undo the sign-in; the link keeps trying.
             AiLink link = AiLink.of(this);
             if (link.state() != AiLink.State.OFF) link.await(20_000);
-            account.chooseAi();
+            account.prepareAi();
         }, () -> {
             restartProject();
             if (AiLink.of(this).state() == AiLink.State.FAILED || AiLink.of(this).state() == AiLink.State.CONNECTING) draw();
@@ -190,7 +190,6 @@ public final class AccountActivity extends Activity {
         page.addView(text(account.text("email"), 17, GREEN));
         link = text("", 16, GREY);
         page.addView(link);
-        page.addView(text(getString(R.string.account_model, account.model()), 15, GREY));
         String balance = account.text("balance");
         if (!balance.isEmpty()) page.addView(text(getString(R.string.account_balance, String.format(Locale.ROOT, "%.2f", Double.parseDouble(balance))), 15, GREY));
         message = text("", 15, RED);
@@ -201,7 +200,7 @@ public final class AccountActivity extends Activity {
             account.fetch();
             account.openLink();
             AiLink.of(this).await(20_000);
-            account.chooseAi();
+            account.prepareAi();
         }, () -> {
             // A running AI task goes on; the change then follows at the next start.
             if (account.assignment() != null && !StandaloneService.aiActive) restartProject();
@@ -293,8 +292,6 @@ public final class AccountActivity extends Activity {
             case "USER_NOT_ACTIVE": return getString(R.string.account_disabled);
             case Account.EXPIRED: return getString(R.string.account_expired);
             case Account.DEVICE_LIMIT: return getString(R.string.account_too_many);
-            case "NO_GROUP": case "NO_MODEL": return getString(R.string.account_no_ai);
-            case "PLATFORM": return getString(R.string.account_platform);
             case "NO_LINE": return getString(R.string.account_no_line);
             default:
                 if (reason.contains("CAPTCHA") || reason.contains("TURNSTILE")) return getString(R.string.account_captcha);

@@ -182,6 +182,8 @@ final class AiLink {
                     int count = next();
                     boolean all = failures % count == 0;
                     become(all ? State.FAILED : State.CONNECTING);
+                    // Not a passing gap: the server may have new lines, or may have to register this phone again.
+                    if (failures == 2 * count) Account.of(context).update();
                     if (all) pause(RETRY_SECONDS[Math.min(failures / count, RETRY_SECONDS.length) - 1] * 1_000L);
                 }
                 try { connect(); }

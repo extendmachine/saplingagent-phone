@@ -73,7 +73,6 @@ final class Account {
     /** Signed in, and an AI was assigned at least once. */
     synchronized boolean ready() { return signedIn() && saved.has("ai"); }
     synchronized String text(String field) { return saved.optString(field); }
-    synchronized String model() { return ready() ? saved.optJSONObject("ai").optString("model") : ""; }
 
     /** Neither signed in nor told to go on without an account: the app shows the sign-in page first. */
     boolean undecided() {
@@ -120,7 +119,6 @@ final class Account {
         boolean needed = api.optBoolean("vpn_required", true);
         if (needed && "rejected".equals(vpn.optString("status"))) throw new Refused(200, vpn.optString("reason"), vpn.optString("reason"));
         JSONArray nodes = vpn.optJSONArray("nodes"), lines = new JSONArray();
-        String platform = platform(api);
         try {
             for (int at = 0; nodes != null && at < nodes.length(); at++) {
                 JSONObject node = nodes.getJSONObject(at);
@@ -133,7 +131,7 @@ final class Account {
             if (needed && lines.length() == 0) throw new Refused(200, "NO_LINE", vpn.optString("status"));
             synchronized (this) {
                 saved.put("lines", needed ? lines : new JSONArray()).put("direct", needed ? "" : api.getString("base_url"))
-                    .put("key", api.getString("key")).put("platform", platform)
+                    .put("key", api.getString("key"))
                     .put("balance", object(answer, "account").optDouble("balance", 0));
                 store();
             }
@@ -162,18 +160,6 @@ final class Account {
         return authorized("POST", "/client/bootstrap", request);
     }
 
-    /** The kind of AI of the user's group. The server may name it directly later. */
-    private String platform(JSONObject api) throws IOException {
-        if (!api.optString("platform").isEmpty()) return api.optString("platform");
-        if (api.isNull("group_id")) throw new Refused(200, "NO_GROUP", "");
-        JSONArray groups = authorized("GET", "/groups/available", null).optJSONArray("list");
-        for (int at = 0; groups != null && at < groups.length(); at++) {
-            JSONObject group = groups.optJSONObject(at);
-            if (group != null && group.optLong("id") == api.optLong("group_id")) return group.optString("platform");
-        }
-        throw new Refused(200, "NO_GROUP", "");
-    }
-
     /** Opens the link with what is known. Needs no network answer; does nothing without an account. */
     void openLink() throws IOException {
         JSONArray lines;
@@ -200,71 +186,19 @@ final class Account {
         catch (JSONException impossible) { throw new IOException(impossible); }
     }
 
-    /** Decides engine and model for the project; the user has nothing to choose. The link should be up. */
-    void chooseAi() throws IOException {
-        String platform = text("platform"), base;
-        boolean claude = "anthropic".equals(platform);
-        if (!claude && !"openai".equals(platform) && !"grok".equals(platform)) throw new Refused(200, "PLATFORM", platform);
-        synchronized (this) {
-            base = saved.optString("direct").replaceAll("/+$", "");
-            if (base.isEmpty()) base = "http://127.0.0.1:" + saved.optInt("port");
-        }
-        String[] models = models(base + "/v1/models", text("key"));
-        String model = pick(models, model(), claude);
-        if (model == null) throw new Refused(200, "NO_MODEL", platform);
-        synchronized (this) {
-            try {
-                saved.put("ai", new JSONObject().put("label", context.getString(R.string.account_ai)).put("engine", claude ? "claude" : "codex")
-                    .put("protocol", claude ? "anthropic" : "responses").put("baseUrl", base + "/v1").put("model", model)
-                    .put("contextWindow", 200_000).put("maxOutput", 32_000));
-            } catch (JSONException impossible) { throw new IOException(impossible); }
-            store();
-        }
-    }
-
-    /** Keeps the current model while it is offered, otherwise takes the newest general one. */
-    static String pick(String[] offered, String current, boolean claude) {
-        if (Arrays.asList(offered).contains(current)) return current;
-        String best = null;
-        for (String model : offered) {
-            if (model.matches("(?i).*(image|embed|audio|video|tts|whisper|haiku|mini|nano).*")) continue;
-            if (best == null || rank(model) > rank(best)) best = model;
-        }
-        if (best == null && offered.length > 0) best = offered[0];
-        if (best != null) return best;
-        return !current.isEmpty() ? current : claude ? "claude-sonnet-5-6" : null;
-    }
-
-    /** Version first, so that 5-6 beats 4-6; Sonnet, the general model, wins within Claude. */
-    private static long rank(String model) {
-        java.util.regex.Matcher version = java.util.regex.Pattern.compile("(?<![0-9])([0-9]{1,2})(?:[.-]([0-9]{1,2}))?(?![0-9])").matcher(model);
-        long value = version.find() ? Long.parseLong(version.group(1)) * 100 + (version.group(2) == null ? 0 : Long.parseLong(version.group(2))) : 0;
-        return value + (model.contains("sonnet") ? 1_000_000 : 0);
-    }
-
-    /** Empty when the list is not available, for example without balance; the default is used then. */
-    private static String[] models(String address, String key) {
-        HttpURLConnection request = null;
+    /**
+     * The AI for the project; the user has nothing to choose. The server picks account and model itself
+     * for the model "auto" and converts the Claude protocol for every kind of AI it has.
+     */
+    synchronized void prepareAi() throws IOException {
+        String base = saved.optString("direct").replaceAll("/+$", "");
+        if (base.isEmpty()) base = "http://127.0.0.1:" + saved.optInt("port");
         try {
-            request = (HttpURLConnection) new URL(address).openConnection(java.net.Proxy.NO_PROXY);
-            request.setConnectTimeout(5_000);
-            request.setReadTimeout(15_000);
-            request.setInstanceFollowRedirects(false);
-            request.setRequestProperty("Authorization", "Bearer " + key);
-            request.setRequestProperty("anthropic-version", "2023-06-01");
-            request.setRequestProperty("Connection", "close");
-            if (request.getResponseCode() != 200) return new String[0];
-            try (InputStream body = request.getInputStream()) {
-                JSONArray data = new JSONObject(new String(ClashProfiles.read(body), StandardCharsets.UTF_8)).getJSONArray("data");
-                String[] names = new String[data.length()];
-                for (int at = 0; at < names.length; at++) names[at] = data.getJSONObject(at).getString("id");
-                return names;
-            }
-        } catch (IOException | JSONException | RuntimeException unavailable) {
-            return new String[0];
-        } finally {
-            if (request != null) request.disconnect();
-        }
+            saved.put("ai", new JSONObject().put("label", context.getString(R.string.account_ai)).put("engine", "claude")
+                .put("protocol", "anthropic").put("baseUrl", base + "/v1").put("model", "auto")
+                .put("contextWindow", 200_000).put("maxOutput", 32_000));
+        } catch (JSONException impossible) { throw new IOException(impossible); }
+        store();
     }
 
     /** What assign-ai.mjs should change in the project's AI settings before it starts, or null. */
@@ -296,18 +230,16 @@ final class Account {
         store();
     }
 
-    /** At every start: brings key, lines and models up to date. Failures leave the last known ones in use. */
+    /** At every start: and when the link stays down: brings key and lines up to date. Failures leave the last known ones in use. */
     void update() {
         if (!ready()) return;
         try {
             String before = text("lines");
             fetch();
             if (!before.equals(text("lines"))) openLink();
-            if (AiLink.of(context).state() == AiLink.State.OFF || AiLink.of(context).await(20_000)) chooseAi();
+            prepareAi();
         } catch (IOException failure) {
             Log.w(TAG, "Account update: " + (failure instanceof Refused ? ((Refused) failure).reason : failure.getClass().getSimpleName()));
-        } catch (InterruptedException ended) {
-            Thread.currentThread().interrupt();
         }
     }
 

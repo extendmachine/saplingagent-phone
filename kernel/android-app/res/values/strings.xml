@@ -143,7 +143,6 @@
     <string name="account_connecting">Connecting…</string>
     <string name="account_unreachable">The AI server cannot be reached. Trying again…</string>
     <string name="account_link_off">Starts with the project</string>
-    <string name="account_model">AI: %1$s</string>
     <string name="account_balance">Balance: %1$s</string>
     <string name="account_use">Start using</string>
     <string name="account_refresh">Check again</string>
@@ -157,8 +156,6 @@
     <string name="account_wrong_password">The email or password is wrong.</string>
     <string name="account_disabled">This account is disabled. Contact the administrator.</string>
     <string name="account_expired">Your sign-in has expired. Sign out and sign in again.</string>
-    <string name="account_no_ai">No AI has been assigned to this account yet. Contact the administrator.</string>
-    <string name="account_platform">This app version does not support the kind of AI assigned to this account.</string>
     <string name="account_no_line">The server offers no connection at the moment. Try again later.</string>
     <string name="account_captcha">The server asks for a verification that this app version does not support yet. Contact the administrator.</string>
     <string name="account_too_often">Too many attempts. Wait a minute and try again.</string>

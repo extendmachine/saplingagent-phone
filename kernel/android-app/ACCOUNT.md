@@ -13,7 +13,7 @@ stay on the phone in both cases.
 ## Parts
 
 - `Account`: signs in (with the 6-digit code when the user has it on), renews the session, fetches key,
-  lines and kind of AI, picks the model, signs out. State is in `files/account/state`, encrypted with a key
+  lines, signs out. State is in `files/account/state`, encrypted with a key
   of the Android keystore. Packaged apps never contain it.
 - `AiLink` / `AiLinkService`: the link, in the process `:ailink`. It is no Android VPN, asks for no consent
   and shows no VPN sign. It listens on a port of 127.0.0.1 and forwards only to the address of our AI
@@ -31,10 +31,12 @@ the project and can read it. The sign-in and the key of the link stay outside th
 
 ## Rules
 
-- Model: the current one while the server offers it; otherwise the newest Sonnet (Claude) or the newest
-  general model; without a list `claude-sonnet-5-6` for Claude.
-- `anthropic` groups use the Claude engine, `openai` and `grok` groups Codex. The APK contains both engines.
-- At every start the app fetches the settings again. If the server cannot be reached, the last known ones
+- The model is always `auto`: the server picks the account and its model (Grok, Claude, OpenAI, …) and moves to
+  another one by itself. The app shows no model and ignores the server's groups.
+- The project uses the Claude engine for it (`POST /v1/messages`); the server converts for the other kinds.
+  The APK contains this engine and Codex. A project unpacked by an older app version gets the engine from
+  the APK at the first start after signing in.
+- At every start, and when the link stays down, the app fetches the settings again. If the server cannot be reached, the last known ones
   stay in use. A change that arrives while the project runs is applied at its next start.
 - A failed renewal ends the session only when the server rejects it, not when it is unreachable.
 - When all devices of the account are taken, the page lists them so that one can be removed.

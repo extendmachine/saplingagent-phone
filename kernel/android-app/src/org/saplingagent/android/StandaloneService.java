@@ -193,6 +193,12 @@ public final class StandaloneService extends Service {
             StartupLog.append(this, "AI link: " + StartupLog.describe(failure));
         }
         try {
+            if (account.ready()) runtime.addAccountEngine();
+        } catch (IOException | RuntimeException failure) {
+            // The project then downloads the engine itself.
+            StartupLog.append(this, "AI engine: " + StartupLog.describe(failure));
+        }
+        try {
             account.readdress();
             JSONObject assignment = account.assignment();
             if (assignment == null) return;

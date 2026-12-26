@@ -143,7 +143,6 @@
     <string name="account_connecting">连接中…</string>
     <string name="account_unreachable">连不上 AI 服务器，正在重试…</string>
     <string name="account_link_off">项目启动后自动连接</string>
-    <string name="account_model">AI：%1$s</string>
     <string name="account_balance">余额：%1$s</string>
     <string name="account_use">开始使用</string>
     <string name="account_refresh">重新检查</string>
@@ -157,8 +156,6 @@
     <string name="account_wrong_password">邮箱或密码不正确。</string>
     <string name="account_disabled">账号已停用，请联系管理员。</string>
     <string name="account_expired">登录已过期，请退出后重新登录。</string>
-    <string name="account_no_ai">这个账号还没有分配 AI，请联系管理员。</string>
-    <string name="account_platform">当前 App 版本不支持这个账号分配的 AI 类型。</string>
     <string name="account_no_line">服务器暂时没有可用线路，请稍后再试。</string>
     <string name="account_captcha">服务器要求人机验证，当前 App 版本还不支持，请联系管理员。</string>
     <string name="account_too_often">尝试次数过多，请等一分钟再试。</string>

@@ -47,6 +47,7 @@ final class StandaloneRuntime {
         boolean projectExisted = new File(files, folder).isDirectory();
         File project = install("project.tar.gz", folder, log);
         KernelRefresh.run(context, project, !projectExisted);
+        if (!projectExisted) Files.write(engineMarker().toPath(), version().getBytes(StandardCharsets.UTF_8));
         File work = new File(files, ".android-runtime");
         directory(work);
         File startup = new File(work, "start.sh");
@@ -67,6 +68,47 @@ final class StandaloneRuntime {
         command.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log));
         StartupLog.append(context, "Starting the Linux runtime");
         return command;
+    }
+
+    private File engineMarker() throws IOException {
+        File work = new File(files, ".android-runtime");
+        directory(work);
+        return new File(work, "account-engine");
+    }
+
+    /** Changes with every install or update of the app. */
+    private String version() {
+        try { return String.valueOf(context.getPackageManager().getPackageInfo(context.getPackageName(), 0).lastUpdateTime); }
+        catch (android.content.pm.PackageManager.NameNotFoundException impossible) { throw new IllegalStateException(impossible); }
+    }
+
+    /**
+     * Brings the engine of the account's AI into a project unpacked by an older app version. Without it the
+     * project would download the engine, which can fail on some networks. Once per app update.
+     */
+    void addAccountEngine() throws IOException, InterruptedException {
+        File marker = engineMarker();
+        if (marker.isFile() && version().equals(new String(Files.readAllBytes(marker.toPath()), StandardCharsets.UTF_8))) return;
+        StartupLog.append(context, "Adding the AI engine of the account from this app version");
+        String inside = "/opt/saplingagent/" + folder, tools = ".runtime/android-tools";
+        // Unpacked beside the store and moved in whole, the index last, so an interruption leaves nothing half done.
+        String script = "set -e; new=.runtime/account-engine; rm -rf \"$new\"; mkdir -p \"$new\"\n"
+            + "tar -xzf - -C \"$new\" --no-same-owner --wildcards './" + tools + "/runtimes/*claude-*' './" + tools + "/index/*claude-*'\n"
+            + "for part in runtimes index; do mkdir -p " + tools + "/$part\n"
+            + "for item in \"$new\"/" + tools + "/$part/*; do target=" + tools + "/$part/${item##*/}\n"
+            + "[ -e \"$target\" ] || mv \"$item\" \"$target\"; done; done; rm -rf \"$new\"";
+        Process process = linux(new File(files, "debian-v1"), new File(files, folder), "-w", inside,
+            "/usr/bin/env", "-i", "HOME=/root", "LANG=C.UTF-8", "PATH=/usr/local/bin:/usr/bin:/bin", "/bin/bash", "-c", script)
+            .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(StartupLog.runtimeLog(context))).start();
+        try {
+            try (InputStream source = context.getAssets().open("project.tar.gz"); OutputStream target = process.getOutputStream()) {
+                copy(source, target);
+            }
+            if (process.waitFor() != 0) throw new IOException("The AI engine could not be unpacked.");
+        } finally {
+            process.destroy();
+        }
+        Files.write(marker.toPath(), version().getBytes(StandardCharsets.UTF_8));
     }
 
     /** Runs assign-ai.mjs on the unpacked project, which must be stopped, and returns its answer. */
