@@ -12,7 +12,7 @@ output="${2:-$root/dist/Saplingagent-Android.apk}"
 payload="${SAPLING_ANDROID_STANDALONE_PAYLOAD:-}"
 manifest="$native/AndroidManifest.xml"
 # Bump only for a launcher-only rebuild of the same kernel version (0-99).
-launcher_revision=10
+launcher_revision=11
 standalone=false
 link_options=()
 if [[ -n "$payload" ]]; then

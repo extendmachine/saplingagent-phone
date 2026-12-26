@@ -682,7 +682,25 @@ public final class MainActivity extends Activity {
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
+    /**
+     * While signed in the account's AI is the only one: the chat page and the settings page show nothing to
+     * choose. Done here because an APK update does not replace the project's own pages. Restarting the project
+     * after signing in or out loads the page again.
+     */
+    private static final String HIDE_AI_CHOICE = "(function(){if(document.getElementById('account-ai'))return;"
+        + "var s=document.createElement('style');s.id='account-ai';"
+        + "s.textContent='.conversation-engine-controls .engine-picker,.conversation-engine-controls .model-observation,"
+        + ".conversation-engine-controls .engine-note,.conversation-engine-controls .engine-catalog-warning,"
+        + "#configure.tile,.actions #configure{display:none!important}';"
+        + "(document.head||document.documentElement).appendChild(s);})();";
+
+    private void hideAiChoice(WebView view, String url) {
+        if (standalone && url != null && inApp(Uri.parse(url)) && Account.of(this).ready()) view.evaluateJavascript(HIDE_AI_CHOICE, null);
+    }
+
     private final class ProjectWebClient extends WebViewClient {
+        @Override public void onPageCommitVisible(WebView view, String url) { hideAiChoice(view, url); }
+
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (!request.isForMainFrame()) return false;
             Uri address = request.getUrl();
@@ -697,6 +715,7 @@ public final class MainActivity extends Activity {
          */
         @Override public void onPageFinished(WebView view, String url) {
             if (url == null) return;
+            hideAiChoice(view, url);
             Uri address = Uri.parse(url);
             // Every project page (chat, settings, AI setup, help, maintenance, the user's own
             // pages) gets the styled touch picker for <select> fields, whatever the age of the

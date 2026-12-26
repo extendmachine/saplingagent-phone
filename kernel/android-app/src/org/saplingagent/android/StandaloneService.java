@@ -203,7 +203,8 @@ public final class StandaloneService extends Service {
             JSONObject assignment = account.assignment();
             if (assignment == null) return;
             StartupLog.append(this, "Setting up the AI of the account");
-            account.assigned(runtime.assignAi(assignment).optString("id"));
+            JSONObject done = runtime.assignAi(assignment);
+            account.assigned(done.optString("id"), done.optInt("left") == 0);
         } catch (IOException | RuntimeException failure) {
             // The project still starts; the next start tries again.
             StartupLog.append(this, "AI of the account: " + StartupLog.describe(failure));

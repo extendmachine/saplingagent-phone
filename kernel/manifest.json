@@ -170,8 +170,8 @@
     },
     {
       "path": "kernel/android-app/ACCOUNT.md",
-      "sha256": "70ffe2ded915ffd778fc563f6d15f18be771ddad1ca519c4bbb4bcd88d38963a",
-      "bytes": 3237,
+      "sha256": "535fd8371fe55c9f0383fa6d21b45961d4a6dbd02ed15a94a631c8e5d97bd771",
+      "bytes": 3551,
       "executable": false
     },
     {
@@ -188,7 +188,7 @@
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "abed588c30d07a77bfab6a2fc8ed5b283930a092e04ebdd1fe227d60d6ce1a12",
+      "sha256": "c633527483d1794e933cf9acc70e57fefb593453d0ef9e87d18c9720afb320e4",
       "bytes": 6342,
       "executable": false
     },
@@ -308,8 +308,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/Account.java",
-      "sha256": "30f0e8f10bbcebda2f975e2d6819b8a1a925690ec9ea2a91657b51b93766a96c",
-      "bytes": 19421,
+      "sha256": "c6290931376d1e26c356a3213a61c0c38fa3a2a4953cb614f817b977bab8e58c",
+      "bytes": 19538,
       "executable": false
     },
     {
@@ -416,8 +416,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/MainActivity.java",
-      "sha256": "592e54459cc2cd01bf72475bdf3b0d97ae08a3bdf17e2f3933873ed21d3ddba5",
-      "bytes": 40224,
+      "sha256": "53ae2fefab6e0d6cd0b5960cfe1beaef741808794f43ee3339c0693f81d6f0e6",
+      "bytes": 41425,
       "executable": false
     },
     {
@@ -470,8 +470,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneService.java",
-      "sha256": "d550bd014bc98802425477cb791ef2a441feccd95dcd68dfd322123867efce9a",
-      "bytes": 19979,
+      "sha256": "ef77eb775bc57c5bac75f02879d50c91f7c471539b7dd0c9ea9fc51c3291656b",
+      "bytes": 20041,
       "executable": false
     },
     {
@@ -500,8 +500,8 @@
     },
     {
       "path": "kernel/android-app/standalone/assign-ai.mjs",
-      "sha256": "2ccf395e8910567c65a4de9146cab604767eaa866ff8e666540b2f4e272685b9",
-      "bytes": 2047,
+      "sha256": "ac5336756e9b51bbfd9f2d8fe429370f8e3bb39415e007b6c281a0698fc3389d",
+      "bytes": 3243,
       "executable": false
     },
     {

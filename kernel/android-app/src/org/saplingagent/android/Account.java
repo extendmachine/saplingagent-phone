@@ -209,21 +209,22 @@ final class Account {
                 return remove.isEmpty() ? null : new JSONObject().put("remove", remove);
             }
             JSONObject wanted = wanted();
-            // Chosen once: later changes keep the scheme the user may have selected meanwhile.
             return wanted.toString().equals(saved.optString("assigned")) ? null
-                : wanted.put("remove", saved.optString("remove")).put("id", saved.optString("profile")).put("activate", saved.optString("assigned").isEmpty());
+                : wanted.put("remove", saved.optString("remove")).put("id", saved.optString("profile"));
         } catch (JSONException impossible) {
             return null;
         }
     }
 
     private JSONObject wanted() throws JSONException {
-        return new JSONObject(saved.getJSONObject("ai").toString()).put("apiKey", saved.getString("key"));
+        // "only" also brings projects up to date in which the AI could still be chosen while signed in.
+        return new JSONObject(saved.getJSONObject("ai").toString()).put("apiKey", saved.getString("key")).put("only", true);
     }
 
-    synchronized void assigned(String profile) throws IOException {
+    /** {@code complete} is false when some conversations still use another AI: the next start tries again. */
+    synchronized void assigned(String profile, boolean complete) throws IOException {
         if (ready()) {
-            try { put("assigned", wanted().toString()); } catch (JSONException impossible) { throw new IOException(impossible); }
+            try { put("assigned", complete ? wanted().toString() : ""); } catch (JSONException impossible) { throw new IOException(impossible); }
             put("profile", profile);
         }
         saved.remove("remove");

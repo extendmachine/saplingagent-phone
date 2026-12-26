@@ -22,7 +22,8 @@ stay on the phone in both cases.
   changes. Its sockets go past the user's own Clash VPN when Android allows that.
 - `standalone/assign-ai.mjs`: writes the AI into the project's settings while the project is stopped. The
   scheme keeps its id after signing out and in again, so old conversations go on. Other schemes are never
-  changed; signing out removes only this one.
+  changed; signing out removes only this one. It also makes the account's AI the active one and moves every
+  conversation to it, with its messages.
 - `AccountActivity`: the page. It comes first until the user signs in or skips it; later it opens from the
   start screen and from the settings page ("Account").
 
@@ -31,6 +32,8 @@ the project and can read it. The sign-in and the key of the link stay outside th
 
 ## Rules
 
+- While signed in there is no AI to choose: `MainActivity` hides the choice on the chat page and "Configure AI"
+  on the settings page, also in projects from older app versions. Both are back after signing out.
 - The model is always `auto`: the server picks the account and its model (Grok, Claude, OpenAI, …) and moves to
   another one by itself. The app shows no model and ignores the server's groups.
 - The project uses the Claude engine for it (`POST /v1/messages`); the server converts for the other kinds.
