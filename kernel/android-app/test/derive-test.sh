@@ -20,6 +20,7 @@ cp "$payload/assets/debian.tar.gz" "$payload/assets/project.tar.gz"
 printf '#!/bin/bash\n' > "$payload/assets/start.sh"
 cp "$native/standalone/assign-ai.mjs" "$payload/assets/"
 printf 'licenses\n' > "$payload/assets/licenses.txt"
+tar -cf "$payload/assets/network-tools.tar" -C "$payload/assets/empty" .
 for lib in libproot libproot_loader libtalloc libandroid-shmem libsaplingclash; do printf 'ELF' > "$payload/lib/arm64-v8a/$lib.so"; done
 SAPLING_ANDROID_STANDALONE_PAYLOAD="$payload" bash "$native/build.sh" Saplingagent "$work/base.apk" >/dev/null
 
@@ -56,6 +57,7 @@ grep -q "application-label:'Saplingagent（本机）.01-修改'" <<<"$badging" |
 grep -q "icon='res/mipmap-anydpi[^']*/ic_package_icon.xml'" <<<"$badging" || fail 'picked icon in manifest'
 grep -q "icon='res/drawable[^']*/ic_sapling.xml'" <<<"$("$tools/aapt2" dump badging "$work/base.apk")" || fail 'base icon unchanged'
 cmp -s <(unzip -p "$derived" assets/assign-ai.mjs) "$native/standalone/assign-ai.mjs" || fail 'assign-ai.mjs'
+unzip -l "$derived" assets/network-tools.tar >/dev/null || fail 'network tools'
 cmp -s <(unzip -p "$derived" "$(cat "$work/icon-entry.txt")") "$work/icon.png" || fail 'picked icon image'
 xml="$("$tools/aapt2" dump xmltree --file AndroidManifest.xml "$derived")"
 grep -q 'authorities.*"org.saplingagent.android.standalone.d01abc123.share"' <<<"$xml" || fail 'provider authority'

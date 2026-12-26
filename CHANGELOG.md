@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Android: sign in and the AI is ready, through an encrypted link inside the app that only AI requests use. The server picks the AI. Nothing to choose and no VPN to turn on. Signing in can be skipped to use an own API key; conversations stay on the phone.
-- Android: a command line in the app (start screen and settings page). The AI can use it too, for example to ping a server, and both see what the other ran. New installs include `ping`, `nslookup`, `dig` and `nc`.
+- Android: a command line in the app (start screen and settings page). The AI can use it too, for example to ping a server, and both see what the other ran. It includes `ping`, `telnet`, `nslookup`, `dig` and `nc`; updating the app adds them to existing installs.
 - Android: a built-in Clash VPN. Import your provider's profile (YAML file or https subscription link), turn it on, choose and test servers.
 - Fix page and phone screenshots never reaching the model with the Codex engine.
 - Android: fix phone control and the AI wake lock staying off when the app is reopened after its 30-minute background stop.

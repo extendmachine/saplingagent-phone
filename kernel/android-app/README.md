@@ -174,9 +174,9 @@ variables between commands and also works while the project does not start.
   10 minutes.
 - There is no terminal behind it: programs get no input, and full-screen
   programs (vim, top) do not work.
-- New installs contain ping, dig, nslookup and nc. An APK update does not replace
-  the Linux system, so older installs need
-  `apt-get update && apt-get install -y iputils-ping bind9-dnsutils netcat-openbsd`.
+- The Linux system contains ping, telnet, dig, nslookup and nc. An APK update does
+  not replace that system: when one of them is missing, the next start adds them
+  from the packages in the APK (`assets/network-tools.tar`), without a download.
 - Code: `Console` (shell), `ConsoleStream` and `ConsoleText` (tested by
   `test/ConsoleTest.java`), `ConsoleActivity` (page).
 

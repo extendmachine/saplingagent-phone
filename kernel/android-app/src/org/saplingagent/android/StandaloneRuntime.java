@@ -58,6 +58,7 @@ final class StandaloneRuntime {
         clientSecret(context);
         File bridge = phoneBridgeFile(context);
         if (!bridge.exists()) Files.write(bridge.toPath(), new byte[0]);
+        addNetworkTools(rootfs, project, log);
         String inside = "/opt/saplingagent/" + folder;
         ProcessBuilder command = linux(rootfs, project,
             "-b", startup.getPath() + ":/run/saplingagent-start.sh",
@@ -68,6 +69,39 @@ final class StandaloneRuntime {
         command.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log));
         StartupLog.append(context, "Starting the Linux runtime");
         return command;
+    }
+
+    /**
+     * The Linux system is unpacked once, so an app update does not bring new programs into it. This adds the
+     * network tools from the packages in the APK, without a download. The project also starts without them.
+     */
+    private void addNetworkTools(File rootfs, File project, File log) throws InterruptedException {
+        boolean complete = true;
+        for (String tool : Arrays.asList("ping", "nslookup", "dig", "nc", "telnet")) {
+            // Some are links into the Linux system, which do not resolve from here.
+            complete &= Files.exists(new File(rootfs, "usr/bin/" + tool).toPath(), LinkOption.NOFOLLOW_LINKS);
+        }
+        if (complete) return;
+        StartupLog.append(context, "Adding ping, telnet and other network tools");
+        // The first command finishes an installation that was interrupted before.
+        String script = "set -e; export DEBIAN_FRONTEND=noninteractive; new=$(mktemp -d); trap 'rm -rf \"$new\"' EXIT\n"
+            + "tar -xf - -C \"$new\"; dpkg --configure -a; dpkg --force-confold --refuse-downgrade -iE \"$new\"/*.deb";
+        try {
+            Process process = linux(rootfs, project, "-w", "/root",
+                "/usr/bin/env", "-i", "HOME=/root", "LANG=C.UTF-8", "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "/bin/bash", "-c", script)
+                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log)).start();
+            try {
+                try (InputStream source = context.getAssets().open("network-tools.tar"); OutputStream target = process.getOutputStream()) {
+                    copy(source, target);
+                }
+                if (process.waitFor() != 0) StartupLog.append(context, "The network tools could not be added; the next start tries again");
+            } finally {
+                process.destroy();
+            }
+        } catch (IOException failure) {
+            StartupLog.append(context, "Network tools: " + failure.getMessage());
+        }
     }
 
     private File engineMarker() throws IOException {

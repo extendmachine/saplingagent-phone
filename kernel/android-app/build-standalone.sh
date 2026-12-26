@@ -70,8 +70,15 @@ docker run --rm --platform linux/arm64 --mount "type=bind,src=$libraries,dst=/ap
   -e "FOLDER=$folder" "$image" \
   /bin/bash -euc '
     apt-get update -qq >&2
-    apt-get install -y -qq --no-install-recommends ca-certificates curl git patchelf \
-      iputils-ping bind9-dnsutils netcat-openbsd >&2
+    # The network tools also travel as packages: an APK update does not replace the
+    # Linux system of an existing install, which adds them from here (StandaloneRuntime).
+    network=(iputils-ping bind9-dnsutils netcat-openbsd inetutils-telnet)
+    mkdir -p /tmp/network-tools/partial
+    apt-get install -y -qq --no-install-recommends --download-only \
+      -o Dir::Cache::archives=/tmp/network-tools "${network[@]}" >&2
+    tar -C /tmp/network-tools --exclude=./partial --exclude=./lock -cf /out/network-tools.tar .
+    rm -rf /tmp/network-tools
+    apt-get install -y -qq --no-install-recommends ca-certificates curl git patchelf "${network[@]}" >&2
     patchelf --replace-needed libtalloc.so.2 libtalloc.so /apk-libs/libproot.so
     for lib in libproot libtalloc libandroid-shmem; do patchelf --remove-rpath "/apk-libs/$lib.so"; done
     apt-get purge -y -qq patchelf >&2

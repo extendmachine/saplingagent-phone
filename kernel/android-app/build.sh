@@ -12,7 +12,7 @@ output="${2:-$root/dist/Saplingagent-Android.apk}"
 payload="${SAPLING_ANDROID_STANDALONE_PAYLOAD:-}"
 manifest="$native/AndroidManifest.xml"
 # Bump only for a launcher-only rebuild of the same kernel version (0-99).
-launcher_revision=11
+launcher_revision=12
 standalone=false
 link_options=()
 if [[ -n "$payload" ]]; then
@@ -20,7 +20,7 @@ if [[ -n "$payload" ]]; then
   manifest="$native/standalone/AndroidManifest.xml"
   standalone=true
   link_options+=(--rename-manifest-package org.saplingagent.android.standalone)
-  for item in assets/debian.tar.gz assets/project.tar.gz assets/start.sh assets/assign-ai.mjs assets/licenses.txt \
+  for item in assets/debian.tar.gz assets/project.tar.gz assets/start.sh assets/assign-ai.mjs assets/network-tools.tar assets/licenses.txt \
     lib/arm64-v8a/libproot.so lib/arm64-v8a/libproot_loader.so \
     lib/arm64-v8a/libtalloc.so lib/arm64-v8a/libandroid-shmem.so \
     lib/arm64-v8a/libsaplingclash.so; do
