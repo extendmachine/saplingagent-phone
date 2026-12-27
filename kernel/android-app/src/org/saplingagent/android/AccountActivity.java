@@ -87,17 +87,21 @@ public final class AccountActivity extends Activity {
 
     private final Runnable poll = new Runnable() {
         @Override public void run() {
-            watcher.execute(() -> {
-                AiLink ai = AiLink.of(AccountActivity.this);
-                AiLink.State state = ai.state();
-                String line = ai.lineName();
-                handler.post(() -> {
-                    if (!visible) return;
-                    if (link != null) link.setText(describe(state, line));
-                    handler.removeCallbacks(poll);
-                    handler.postDelayed(poll, 1_000);
+            try {
+                watcher.execute(() -> {
+                    AiLink ai = AiLink.of(AccountActivity.this);
+                    AiLink.State state = ai.state();
+                    String line = ai.lineName();
+                    handler.post(() -> {
+                        if (!visible) return;
+                        if (link != null) link.setText(describe(state, line));
+                        handler.removeCallbacks(poll);
+                        handler.postDelayed(poll, 1_000);
+                    });
                 });
-            });
+            } catch (RejectedExecutionException closed) {
+                // The page is closing.
+            }
         }
     };
 
@@ -229,14 +233,18 @@ public final class AccountActivity extends Activity {
         JSONArray[] found = new JSONArray[1];
         background(R.string.account_checking, () -> found[0] = account.devices(), () -> {
             say("", GREY);
-            String[] names = new String[found[0].length()];
-            for (int at = 0; at < names.length; at++) {
+            java.util.List<JSONObject> items = new java.util.ArrayList<>();
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            for (int at = 0; at < found[0].length(); at++) {
                 JSONObject device = found[0].optJSONObject(at);
-                names[at] = device.optString("name", "?") + " · " + device.optString("platform")
-                    + (account.isThisDevice(device) ? " · " + getString(R.string.account_this_device) : "");
+                if (device == null) continue;
+                items.add(device);
+                labels.add(device.optString("name", "?") + " · " + device.optString("platform")
+                    + (account.isThisDevice(device) ? " · " + getString(R.string.account_this_device) : ""));
             }
+            String[] names = labels.toArray(new String[0]);
             new AlertDialog.Builder(this).setTitle(afterRemoval == null ? R.string.account_devices : R.string.account_too_many)
-                .setItems(names, (dialog, which) -> removeDevice(found[0].optJSONObject(which), names[which], afterRemoval))
+                .setItems(names, (dialog, which) -> removeDevice(items.get(which), names[which], afterRemoval))
                 .setNegativeButton(R.string.package_close, null).show();
         });
     }

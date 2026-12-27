@@ -37,6 +37,7 @@ final class AiLink {
 
     private final Context context;
     private final Object signal = new Object();
+    private final Object connectLock = new Object();
     private ServiceConnection connection;
     private IBinder service;
     private Thread monitor;
@@ -76,49 +77,68 @@ final class AiLink {
      * Opens the link, first over the line used last, and returns its local port: the wanted one unless
      * another program has it. The server has not answered yet; see {@link #await}.
      */
-    synchronized int open(JSONArray lines, String privateKey, int wanted) throws IOException {
+    int open(JSONArray lines, String privateKey, int wanted) throws IOException {
         if (lines.length() == 0) throw new IOException(context.getString(R.string.account_no_line));
-        this.lines = lines;
-        this.privateKey = privateKey;
-        String last = context.getSharedPreferences("android-app", Context.MODE_PRIVATE).getString("ai-line", "");
-        line = 0;
-        for (int at = 0; at < lines.length(); at++) if (last.equals(lines.optJSONObject(at).optString("id"))) line = at;
-        state = State.CONNECTING;
-        port = wanted;
-        try { connect(); }
-        catch (IOException taken) {
+        synchronized (this) {
+            this.lines = lines;
+            this.privateKey = privateKey;
+            String last = context.getSharedPreferences("android-app", Context.MODE_PRIVATE).getString("ai-line", "");
+            line = 0;
+            for (int at = 0; at < lines.length(); at++) if (last.equals(lines.optJSONObject(at).optString("id"))) line = at;
+            state = State.CONNECTING;
+            port = wanted;
+        }
+        try {
+            connect();
+        } catch (IOException taken) {
             if (wanted == 0) throw taken;
-            port = 0;
+            synchronized (this) { port = 0; }
             connect();
         }
-        if (monitor == null) {
-            monitor = new Thread(this::watch, "ai-link");
-            monitor.setDaemon(true);
-            monitor.start();
-        } else {
-            check();
+        synchronized (this) {
+            if (this.lines != lines) throw new IOException(context.getString(R.string.account_link_failed));
+            if (monitor == null) {
+                monitor = new Thread(this::watch, "ai-link");
+                monitor.setDaemon(true);
+                monitor.start();
+            } else {
+                check();
+            }
+            return port;
         }
-        return port;
     }
 
-    private synchronized void connect() throws IOException {
-        if (lines == null) return;
-        JSONObject node = lines.optJSONObject(line);
-        try {
-            String endpoint = node.getString("endpoint");
-            int split = endpoint.lastIndexOf(':');
-            // The core has no name resolution of its own here; Android's follows the current network.
-            InetAddress address = InetAddress.getByName(endpoint.substring(0, split));
-            String host = address.getHostAddress();
-            if (address instanceof java.net.Inet6Address) host = "[" + host + "]";
-            JSONObject answer = new JSONObject(ask(new JSONObject().put("action", "link").put("link", new JSONObject()
-                .put("port", port).put("privateKey", privateKey).put("address", node.getString("address"))
-                .put("publicKey", node.getString("server_public_key")).put("endpoint", host + endpoint.substring(split))
-                .put("target", node.getString("target")).put("mtu", node.optInt("mtu", 1380))
-                .put("keepalive", node.optInt("persistent_keepalive", 25)))));
-            port = answer.getInt("result");
-        } catch (JSONException | RuntimeException wrong) {
-            throw new IOException(context.getString(R.string.account_no_line));
+    private void connect() throws IOException {
+        synchronized (connectLock) {
+            JSONArray usedLines;
+            JSONObject node;
+            String usedKey;
+            int usedPort;
+            synchronized (this) {
+                if (lines == null) return;
+                usedLines = lines;
+                node = lines.optJSONObject(line);
+                usedKey = privateKey;
+                usedPort = port;
+            }
+            try {
+                String endpoint = node.getString("endpoint");
+                int split = endpoint.lastIndexOf(':');
+                // The core has no name resolution of its own here; Android's follows the current network.
+                InetAddress address = InetAddress.getByName(endpoint.substring(0, split));
+                String host = address.getHostAddress();
+                if (address instanceof java.net.Inet6Address) host = "[" + host + "]";
+                JSONObject request = new JSONObject().put("action", "link").put("link", new JSONObject()
+                    .put("port", usedPort).put("privateKey", usedKey).put("address", node.getString("address"))
+                    .put("publicKey", node.getString("server_public_key")).put("endpoint", host + endpoint.substring(split))
+                    .put("target", node.getString("target")).put("mtu", node.optInt("mtu", 1380))
+                    .put("keepalive", node.optInt("persistent_keepalive", 25)));
+                synchronized (this) { if (lines != usedLines) return; }
+                int opened = new JSONObject(ask(request)).getInt("result");
+                synchronized (this) { if (lines == usedLines) port = opened; }
+            } catch (JSONException | RuntimeException wrong) {
+                throw new IOException(context.getString(R.string.account_no_line));
+            }
         }
     }
 
@@ -143,15 +163,20 @@ final class AiLink {
         }
     }
 
-    synchronized void close() {
-        lines = null;
-        privateKey = null;
-        monitor = null;
-        state = State.OFF;
+    void close() {
+        ServiceConnection old;
+        synchronized (this) {
+            lines = null;
+            privateKey = null;
+            monitor = null;
+            state = State.OFF;
+            old = connection;
+            connection = null;
+            service = null;
+            notifyAll();
+        }
         check();
-        if (connection != null) context.unbindService(connection);
-        connection = null;
-        service = null;
+        if (old != null) context.unbindService(old);
     }
 
     private void watch() {
@@ -267,13 +292,14 @@ final class AiLink {
             connection = made;
             context.bindService(new Intent(context, AiLinkService.class), made, Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT);
         }
+        ServiceConnection active = connection;
         try {
             long until = SystemClock.elapsedRealtime() + 10_000;
-            for (long left = 10_000; service == null && left > 0; left = until - SystemClock.elapsedRealtime()) wait(left);
+            for (long left = 10_000; service == null && connection == active && left > 0; left = until - SystemClock.elapsedRealtime()) wait(left);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
         }
-        if (service == null) throw new IOException(context.getString(R.string.account_link_failed));
+        if (service == null || connection != active) throw new IOException(context.getString(R.string.account_link_failed));
         return service;
     }
 

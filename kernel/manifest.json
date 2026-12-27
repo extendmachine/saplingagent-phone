@@ -188,7 +188,7 @@
     },
     {
       "path": "kernel/android-app/build.sh",
-      "sha256": "eb8e6dbd0bf601e26d78ef0efa6be32cebf95d8e0473cf955c018a7633a5940b",
+      "sha256": "9c256de1b2711394163153ca528b129366f80bf969c09bf0521265d9912265e6",
       "bytes": 6367,
       "executable": false
     },
@@ -308,20 +308,20 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/Account.java",
-      "sha256": "c6290931376d1e26c356a3213a61c0c38fa3a2a4953cb614f817b977bab8e58c",
-      "bytes": 19538,
+      "sha256": "a534360bb7b9a3f17e88f6ef43df25c1155c02658c76ffeff25d6f991eface68",
+      "bytes": 21968,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/AccountActivity.java",
-      "sha256": "4c52395b9b71d1a2dcae9e8d63d59100783ac7f777c864981f0e4ec67638a407",
-      "bytes": 15534,
+      "sha256": "4faa5966e331d411096cccdf0b75d50e8b26f5a83ef8076093b41cbb33c9e089",
+      "bytes": 15930,
       "executable": false
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/AiLink.java",
-      "sha256": "8990cfed2197d415fa8df0fdd0573a392a6516fb51ac7954234e10a86d936e45",
-      "bytes": 11899,
+      "sha256": "0c464390548aa536dbdf3ac0aae734601fa7ce8a5b3ddef2aeab20823aab3ed6",
+      "bytes": 12975,
       "executable": false
     },
     {
@@ -464,8 +464,8 @@
     },
     {
       "path": "kernel/android-app/src/org/saplingagent/android/StandaloneRuntime.java",
-      "sha256": "8d8e433ef524c854c99fbcbf0504b31f66dc9160f9975ed5cb16cd583e448ef6",
-      "bytes": 18123,
+      "sha256": "fddcaed0865b94ac5b6d9b2ec900eb6f865f2407d1b3e48aa70b81e75653fc89",
+      "bytes": 18318,
       "executable": false
     },
     {

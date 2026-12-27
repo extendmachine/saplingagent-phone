@@ -54,6 +54,7 @@ final class Account {
     private final Context context;
     private final String server;
     private final Object tokens = new Object();
+    private long session;
     private JSONObject saved;
 
     private Account(Context context) {
@@ -97,22 +98,36 @@ final class Account {
         begin(send("POST", "/auth/login/2fa", json("temp_token", token, "totp_code", code), null), email);
     }
 
+    private synchronized long session() { return session; }
+
+    private void requireSession(long expected) throws Refused {
+        if (session != expected) throw new Refused(401, EXPIRED, "");
+    }
+
     private void begin(JSONObject answer, String email) throws IOException {
+        long expected;
         synchronized (this) {
+            session++;
+            expected = session;
             // The server ties a link key to one account.
             if (!email.equalsIgnoreCase(saved.optString("email"))) for (String old : new String[] { "private", "public", "ai", "assigned" }) saved.remove(old);
             put("email", email);
         }
-        keep(answer);
+        keep(answer, expected);
     }
 
     /** Fetches everything the AI needs. Safe to repeat: the server returns the same key and address. */
-    void fetch() throws IOException {
-        JSONObject answer = bootstrap();
+    void fetch() throws IOException { fetch(session()); }
+
+    private void fetch(long expected) throws IOException {
+        JSONObject answer = bootstrap(expected);
         JSONObject vpn = object(answer, "vpn");
         if ("rejected".equals(vpn.optString("status")) && "VPN_PUBLIC_KEY_IN_USE".equals(vpn.optString("reason"))) {
-            synchronized (this) { saved.remove("private"); }
-            answer = bootstrap();
+            synchronized (this) {
+                requireSession(expected);
+                saved.remove("private");
+            }
+            answer = bootstrap(expected);
             vpn = object(answer, "vpn");
         }
         JSONObject api = object(answer, "api");
@@ -123,13 +138,17 @@ final class Account {
             for (int at = 0; nodes != null && at < nodes.length(); at++) {
                 JSONObject node = nodes.getJSONObject(at);
                 URI inside = URI.create(node.optString("api_base_url", api.getString("base_url")));
-                node.put("target", inside.getHost() + ":" + (inside.getPort() < 0 ? 80 : inside.getPort()));
+                String host = inside.getHost();
+                if (host == null || host.isEmpty()) throw unexpected();
+                int defaultPort = "https".equalsIgnoreCase(inside.getScheme()) ? 443 : 80;
+                node.put("target", host + ":" + (inside.getPort() < 0 ? defaultPort : inside.getPort()));
                 node.remove("private_key");
                 node.remove("config");
                 lines.put(node);
             }
             if (needed && lines.length() == 0) throw new Refused(200, "NO_LINE", vpn.optString("status"));
             synchronized (this) {
+                requireSession(expected);
                 saved.put("lines", needed ? lines : new JSONArray()).put("direct", needed ? "" : api.getString("base_url"))
                     .put("key", api.getString("key"))
                     .put("balance", object(answer, "account").optDouble("balance", 0));
@@ -140,43 +159,52 @@ final class Account {
         }
     }
 
-    private JSONObject bootstrap() throws IOException {
+    private JSONObject bootstrap(long expected) throws IOException {
         JSONObject request;
         synchronized (this) {
+            requireSession(expected);
             if (!saved.has("device")) put("device", UUID.randomUUID().toString());
         }
         if (text("private").isEmpty()) {
             JSONObject keys = AiLink.of(context).newKeys();
             synchronized (this) {
+                requireSession(expected);
                 put("private", keys.optString("private"));
                 put("public", keys.optString("public"));
             }
         }
         synchronized (this) {
+            requireSession(expected);
             store();
             request = json("device_id", saved.optString("device"), "device_name", (Build.MANUFACTURER + " " + Build.MODEL).trim(),
                 "platform", "android", "wg_public_key", saved.optString("public"));
         }
-        return authorized("POST", "/client/bootstrap", request);
+        return authorized("POST", "/client/bootstrap", request, expected);
     }
 
     /** Opens the link with what is known. Needs no network answer; does nothing without an account. */
-    void openLink() throws IOException {
+    void openLink() throws IOException { openLink(session()); }
+
+    private void openLink(long expected) throws IOException {
         JSONArray lines;
         String key;
         int port;
         synchronized (this) {
-            if (!signedIn() || saved.optJSONArray("lines") == null || saved.optJSONArray("lines").length() == 0) return;
+            if (session != expected || !signedIn() || saved.optJSONArray("lines") == null || saved.optJSONArray("lines").length() == 0) return;
             lines = saved.optJSONArray("lines");
             key = saved.optString("private");
             port = saved.optInt("port");
         }
         int opened = AiLink.of(context).open(lines, key, port);
+        boolean stale;
         synchronized (this) {
-            if (opened == port) return;
-            try { saved.put("port", opened); } catch (JSONException impossible) { throw new IOException(impossible); }
-            store();
+            stale = session != expected;
+            if (!stale && opened != port) {
+                try { saved.put("port", opened); } catch (JSONException impossible) { throw new IOException(impossible); }
+                store();
+            }
         }
+        if (stale) AiLink.of(context).close();
     }
 
     /** The link had to take another local port: the project's AI settings follow it. */
@@ -190,9 +218,15 @@ final class Account {
      * The AI for the project; the user has nothing to choose. The server picks account and model itself
      * for the model "auto" and converts the Claude protocol for every kind of AI it has.
      */
-    synchronized void prepareAi() throws IOException {
+    synchronized void prepareAi() throws IOException { prepareAi(session); }
+
+    private synchronized void prepareAi(long expected) throws IOException {
+        if (session != expected) return;
         String base = saved.optString("direct").replaceAll("/+$", "");
-        if (base.isEmpty()) base = "http://127.0.0.1:" + saved.optInt("port");
+        if (base.isEmpty()) {
+            if (saved.optInt("port") == 0) return;
+            base = "http://127.0.0.1:" + saved.optInt("port");
+        }
         try {
             saved.put("ai", new JSONObject().put("label", context.getString(R.string.account_ai)).put("engine", "claude")
                 .put("protocol", "anthropic").put("baseUrl", base + "/v1").put("model", "auto")
@@ -233,12 +267,23 @@ final class Account {
 
     /** At every start: and when the link stays down: brings key and lines up to date. Failures leave the last known ones in use. */
     void update() {
-        if (!ready()) return;
+        long expected;
+        String beforeLines, beforeKey;
+        synchronized (this) {
+            if (!ready()) return;
+            expected = session;
+            beforeLines = saved.optString("lines");
+            beforeKey = saved.optString("private");
+        }
         try {
-            String before = text("lines");
-            fetch();
-            if (!before.equals(text("lines"))) openLink();
-            prepareAi();
+            fetch(expected);
+            boolean changed;
+            synchronized (this) {
+                if (session != expected) return;
+                changed = !beforeLines.equals(saved.optString("lines")) || !beforeKey.equals(saved.optString("private"));
+            }
+            if (changed) openLink(expected);
+            prepareAi(expected);
         } catch (IOException failure) {
             Log.w(TAG, "Account update: " + (failure instanceof Refused ? ((Refused) failure).reason : failure.getClass().getSimpleName()));
         }
@@ -249,14 +294,19 @@ final class Account {
         try {
             JSONArray devices = devices();
             for (int at = 0; at < devices.length(); at++) {
-                if (isThisDevice(devices.optJSONObject(at))) removeDevice(devices.optJSONObject(at).optLong("id"));
+                JSONObject device = devices.optJSONObject(at);
+                if (isThisDevice(device)) removeDevice(device.optLong("id"));
             }
+        } catch (IOException unreachable) {
+            Log.w(TAG, "The server did not confirm removing this device");
+        }
+        try {
             send("POST", "/auth/logout", json("refresh_token", text("refresh")), text("access"));
         } catch (IOException unreachable) {
             Log.w(TAG, "The server did not confirm the sign-out");
         }
-        AiLink.of(context).close();
         synchronized (this) {
+            session++;
             JSONObject rest = new JSONObject();
             // The scheme keeps its id, so that conversations go on after signing in again.
             try { rest.put("device", saved.optString("device")).put("profile", saved.optString("profile")).put("remove", saved.optString("profile")); }
@@ -265,6 +315,7 @@ final class Account {
             try { store(); }
             catch (IOException failure) { if (!file().delete()) Log.w(TAG, "The saved account could not be removed"); }
         }
+        AiLink.of(context).close();
         skip(false);
     }
 
@@ -275,29 +326,38 @@ final class Account {
 
     void removeDevice(long id) throws IOException { authorized("DELETE", "/client/devices/" + id, null); }
 
-    boolean isThisDevice(JSONObject device) { return device.optString("device_id").equals(text("device")); }
+    boolean isThisDevice(JSONObject device) { return device != null && device.optString("device_id").equals(text("device")); }
 
     // The server.
 
     private JSONObject authorized(String method, String path, JSONObject body) throws IOException {
-        String token = token(null);
+        return authorized(method, path, body, session());
+    }
+
+    private JSONObject authorized(String method, String path, JSONObject body, long expected) throws IOException {
+        String token = token(null, expected);
         try {
             return send(method, path, body, token);
         } catch (Refused refused) {
             if (refused.status != 401) throw refused;
-            return send(method, path, body, token(token));
+            return send(method, path, body, token(token, expected));
         }
     }
 
     /** A valid access token. Renewing invalidates the old refresh token, so only one renewal runs and it is saved first. */
-    private String token(String rejected) throws IOException {
+    private String token(String rejected, long expected) throws IOException {
         synchronized (tokens) {
-            String access = text("access");
+            String access, refresh;
             long expires;
-            synchronized (this) { expires = saved.optLong("expires"); }
+            synchronized (this) {
+                requireSession(expected);
+                access = saved.optString("access");
+                refresh = saved.optString("refresh");
+                expires = saved.optLong("expires");
+            }
             if (!access.isEmpty() && !access.equals(rejected) && System.currentTimeMillis() < expires - 60_000) return access;
             try {
-                keep(send("POST", "/auth/refresh", json("refresh_token", text("refresh")), null));
+                keep(send("POST", "/auth/refresh", json("refresh_token", refresh), null), expected);
             } catch (Refused refused) {
                 if (refused.status == 401 || refused.status == 403) throw new Refused(refused.status, EXPIRED, refused.reason);
                 throw refused;
@@ -306,9 +366,10 @@ final class Account {
         }
     }
 
-    private void keep(JSONObject answer) throws IOException {
+    private void keep(JSONObject answer, long expected) throws IOException {
         if (answer.optString("access_token").isEmpty() || answer.optString("refresh_token").isEmpty()) throw unexpected();
         synchronized (this) {
+            requireSession(expected);
             try {
                 saved.put("access", answer.getString("access_token")).put("refresh", answer.getString("refresh_token"))
                     .put("expires", System.currentTimeMillis() + answer.optLong("expires_in", 3_600) * 1_000);

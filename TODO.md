@@ -1,5 +1,21 @@
 # Current progress of SeedAgent
 
+## Bug fixes in Android account, link and runtime helpers — TASK-20261226-002
+
+- 2026-12-26, Antigravity, `main`, starting from `4acdab2`. Owner request: fix the bugs found in the previous code review while respecting intentional behaviors from project history. Launcher revision 13 (`versionCode` 1000413).
+- Fixed:
+  - `Account.java`: added a `session` epoch counter so an in-flight `update()`/`fetch()`/`token()`/`openLink()`/`prepareAi()` cannot write stale tokens, lines, keys, balance or AI settings back after `signOut()` (or across account switches); `update()` now also reopens `AiLink` when the WireGuard private key changes (e.g. after `VPN_PUBLIC_KEY_IN_USE`), not only when `lines` changes; `fetch()` validates `api_base_url` host and defaults `https` URLs to port 443; `prepareAi()` skips writing `http://127.0.0.1:0/v1` when neither `direct` nor `port` is set; `signOut()` separates device removal from `/auth/logout` so a failed device call does not skip logout, reads the current tokens right before logout, and null-checks `device` in `isThisDevice()`.
+  - `AiLink.java`: moved DNS resolution and binder IPC outside `this` using a dedicated `connectLock` (keeping `open()` lock-free before `connect()`, unbinding outside `this`, and waking `bound()` when `close()` runs) so slow DNS/IPC does not block `close()`, `lineName()` or `state()`.
+  - `AccountActivity.java`: caught `RejectedExecutionException` in `poll` when racing with `onDestroy()`, and filtered `null` device entries safely in `showDevices()`.
+  - `StandaloneRuntime.java`: replaced `process.destroy()` with `if (process.isAlive()) process.destroyForcibly()` in the `finally` blocks of `addNetworkTools()`, `addAccountEngine()` and `assignAi()` because PRoot ignores SIGTERM.
+- Deliberately kept unchanged (confirmed intentional from git history and docs):
+  - `MainActivity.java`: host-only `sapling_client` cookie on `http://127.0.0.1`, `inApp()` allowing any `127.0.0.1` port in standalone mode (`c0df4c3`, needed for dynamic AI settings/maintenance ports), and `HIDE_AI_CHOICE` (`dec93fc`).
+  - `assign-ai.mjs`: outer `catch` for workspace load errors leaves `left` unchanged so a customer-modified workspace does not cause an infinite startup retry loop (`dec93fc`).
+  - `link.go`: unauthenticated `127.0.0.1:<port>` forwarding for `/health` and the Claude engine (`ACCOUNT.md`).
+  - `AccountActivity.java`: `onBackPressed()` moving task to back while undecided, `signOut()` resetting skip state, and Refresh setting `restartWanted` while staying on the account page (`95376c3`, `ACCOUNT.md`).
+- Self-checks on host: `bash kernel/android-app/test/derive-test.sh` compiled all Android Java sources against Android 35 and passed (`derive-test: OK (derived.apk)`); `AiWakePolicyTest`, `ConsoleTest`, `PhoneOverlayStateTest` and `RuntimeRecoveryTest` compiled and passed; `node kernel/build-manifest.mjs --maintainer` and `--check` passed (416 owned source files).
+- Not verified / pending: standalone APK rebuild and on-device testing of sign-in, sign-out race, `VPN_PUBLIC_KEY_IN_USE` recovery and slow-DNS link close. Human acceptance not performed.
+
 ## Sign-in with an assigned AI in the Android app — TASK-20261226-001
 
 - 2026-12-26, Claude Code, `main`. Owner request: after signing in the app reaches our AI through its own encrypted link and the AI is assigned; without an account users enter their own API key; conversations stay on the phone. Launcher revision 8 (versionCode 1000408). Described in `kernel/android-app/ACCOUNT.md`.

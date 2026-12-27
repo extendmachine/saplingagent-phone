@@ -97,7 +97,8 @@ final class StandaloneRuntime {
                 }
                 if (process.waitFor() != 0) StartupLog.append(context, "The network tools could not be added; the next start tries again");
             } finally {
-                process.destroy();
+                // PRoot ignores SIGTERM, so force-stop a child that is still running on error paths.
+                if (process.isAlive()) process.destroyForcibly();
             }
         } catch (IOException failure) {
             StartupLog.append(context, "Network tools: " + failure.getMessage());
@@ -140,7 +141,7 @@ final class StandaloneRuntime {
             }
             if (process.waitFor() != 0) throw new IOException("The AI engine could not be unpacked.");
         } finally {
-            process.destroy();
+            if (process.isAlive()) process.destroyForcibly();
         }
         Files.write(marker.toPath(), version().getBytes(StandardCharsets.UTF_8));
     }
@@ -166,7 +167,7 @@ final class StandaloneRuntime {
         } catch (org.json.JSONException unexpected) {
             throw new IOException("The AI of the account could not be saved in the project.");
         } finally {
-            process.destroy();
+            if (process.isAlive()) process.destroyForcibly();
         }
     }
 

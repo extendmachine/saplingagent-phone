@@ -272,6 +272,15 @@ TASK-20261010-013 through 018 / Codex/root / sequential detached candidate .work
 - Not changed: the old repository's branches, tags and GitHub Releases; 18 tracked files still name github.com/extendmachine/Saplingagent (installer/source downloads, docs); its default branch is `main`. GitHub Release v1.0.4 with the same 10 assets was created there afterwards on owner request and download-verified.
 - Status: completed for the push and remote switch.
 
+### TASK-20261226-002 — Fix verified bugs in Android account and runtime helpers
+
+- Execution AI / authority: Antigravity, root `AI_TASKS.md` (no `.worktrees/coordination/` present).
+- Source request: owner asked to fix the bugs found in the previous review while checking project history so intentional behaviors stay intact.
+- Branch / checkout: `main`, root checkout, starting from `4acdab2`.
+- Allowed scope: `kernel/android-app/src/org/saplingagent/android/{Account,AiLink,AccountActivity,StandaloneRuntime}.java`, `kernel/android-app/build.sh` (only if bumping launcher revision), `kernel/manifest.json`, `TODO.md`, `AI_TASKS.md`.
+- Out of scope: intentional behaviors confirmed from history (`MainActivity` localhost cookie / `inApp` / `HIDE_AI_CHOICE`, `assign-ai.mjs` outer workspace catch, `link.go` loopback forwarding, `AccountActivity` back/skip/refresh flow), `release` branch, tags, GitHub Releases, server, iOS project.
+- Status: implemented and self-checked on host; pending device/human acceptance. Launcher revision 13 (`versionCode` 1000413).
+
 ### TASK-20261226-001 — Sign-in with an assigned AI in the Android app
 
 - Execution AI / authority: Claude Code, main AI_TASKS.md. Owner request 2026-12-26: after signing in, the app connects to our AI by itself through its own encrypted link and the AI is assigned without a choice; without signing in, users enter their own API key. Only AI traffic uses the link. Conversations stay on the phone.
